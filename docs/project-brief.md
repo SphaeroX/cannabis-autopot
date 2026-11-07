@@ -59,7 +59,6 @@ Behaviour details: [control-loop.md](control-loop.md). Parts, pins, geometry:
 - **Measurement history storage:** on the device (flash ring buffer), only in the app, or both.
 - **App state management and packages:** BLE, mDNS, charts. Decided when the app is created.
 - **Calibration values** and light thresholds: measured with the real substrate and grow light.
-- **Host C++ compiler on Windows** for native firmware tests (MinGW-w64/WinLibs), see `docs/testing.md`.
 
 ---
 Maintenance: update when goals or scope change.

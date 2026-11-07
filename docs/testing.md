@@ -39,9 +39,11 @@ flutter test --plain-name "reports tank empty"      # one test
 flutter test --coverage                             # coverage to coverage/lcov.info
 ```
 
-**Prerequisite on Windows:** `pio test -e native` needs a host GCC/G++ on `PATH`. None
-was installed at setup. Install MinGW-w64, e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`.
+**Prerequisite on Windows:** `pio test -e native` needs a host GCC/G++ on `PATH`.
+Installed: WinLibs MinGW-w64 (GCC 16.2, `winget install BrechtSanders.WinLibs.POSIX.UCRT`),
+whose `mingw64\bin` is on the user `PATH`. Shells opened before the install do not see it yet.
 With no tests, the expected output is `Nothing to build ... put your test suites`.
+The first native build per session takes about a minute; later runs are faster.
 
 ## Which tests to run
 
