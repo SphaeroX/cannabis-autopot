@@ -48,6 +48,12 @@ cd app && flutter analyze && dart format .                           # app lint 
 C/C++ formatting commands are in `docs/code-style.md`. Native firmware tests need a host
 GCC on Windows (see `docs/testing.md`).
 
+## Roadmap
+
+Work on roadmap tasks follows [Roadmap/AGENTS.md](Roadmap/AGENTS.md). Open and running
+task files are in `Roadmap/Tasks/`, the project status is in `Roadmap/README.md`. The
+roadmap files are written in German at the owner's request; everything else stays English.
+
 ## Documentation (load only what you need)
 
 - [docs/project-brief.md](docs/project-brief.md): read when goal, scope, non-goals or open decisions are unclear.
