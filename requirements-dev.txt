@@ -1,0 +1,5 @@
+# Developer tooling for this repo. Install only into the project-local .venv:
+#   .venv/Scripts/python.exe -m pip install -r requirements-dev.txt   (Windows)
+#   .venv/bin/python -m pip install -r requirements-dev.txt           (Linux/macOS)
+platformio==6.2.0
+clang-format==23.1.5

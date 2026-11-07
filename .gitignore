@@ -1,0 +1,52 @@
+# Python tooling environment (PlatformIO, clang-format)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local secrets (template .env.example is versioned)
+.env
+
+# PlatformIO / ESP-IDF build output
+firmware/.pio/
+firmware/sdkconfig.*.old
+firmware/managed_components/
+firmware/dependencies.lock.bak
+firmware/compile_commands.json
+
+# Flutter / Dart (app/)
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/coverage/
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+app/ios/Pods/
+app/ios/Flutter/Generated.xcconfig
+app/ios/Flutter/flutter_export_environment.sh
+*.jks
+*.keystore
+
+# CAD (meshes and slicer output are reproducible from the design file / STEP)
+*.gcode
+*.3mf.bak
+
+# IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local agent files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Logs
+*.log

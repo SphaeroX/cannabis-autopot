@@ -1,0 +1,88 @@
+# Testing Strategy
+
+> When to read: before writing tests or changing test configuration.
+
+## Test suites
+
+- **Firmware: Unity via PlatformIO.**
+  - Unity is ESP-IDF's own test framework and is built into `pio test`.
+  - The `native` env runs the logic core on the PC in seconds, which makes the TDD loop fast.
+  - On-target tests (`esp32dev` env) are added later for the adapters.
+- **App: `flutter_test` + `mocktail`.**
+  - `flutter_test` is the Flutter standard for unit and widget tests.
+  - `mocktail` mocks the BLE/HTTP clients without code generation.
+- **CAD:** no automated tests. Verify every stage in SolidCraft with `measure`
+  (volume, bounding box) against the values in `docs/hardware.md`.
+
+## TDD loop (mandatory, see AGENTS.md)
+
+1. Red: write the test, run it, see it fail for the expected reason.
+2. Green: write the minimal code that passes it.
+3. Refactor: clean up while the tests stay green.
+
+## Commands
+
+Firmware (run inside `firmware/`; on Linux/macOS use `../.venv/bin/pio`):
+
+```bash
+../.venv/Scripts/pio.exe test -e native                       # all logic tests
+../.venv/Scripts/pio.exe test -e native -f test_watering      # one test folder
+../.venv/Scripts/pio.exe test -e esp32dev -f test_adc_board   # on-target (board connected)
+```
+
+App (run inside `app/`):
+
+```bash
+flutter test                                        # all
+flutter test test/status/status_parser_test.dart    # one file
+flutter test --plain-name "reports tank empty"      # one test
+flutter test --coverage                             # coverage to coverage/lcov.info
+```
+
+**Prerequisite on Windows:** `pio test -e native` needs a host GCC/G++ on `PATH`. None
+was installed at setup. Install MinGW-w64, e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`.
+With no tests, the expected output is `Nothing to build ... put your test suites`.
+
+## Which tests to run
+
+- Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.
+- Changes in a shared header or interface used by several components → `pio test -e native`.
+- Changes in `firmware/src/` (adapters) → build `pio run -e esp32dev`, plus the related
+  on-target test if one exists.
+- Changes in `app/lib/<feature>/` → the tests in `app/test/<feature>/`. Shared models or
+  API client → `flutter test`.
+
+## Definition of done (mechanically checkable)
+
+1. The affected tests are green (commands above).
+2. Firmware: `pio run -e esp32dev` builds. Formatting is clean
+   (`clang-format --dry-run --Werror`, see `docs/code-style.md`). `pio check -e esp32dev`
+   reports no new defects.
+3. App: `dart format --output=none --set-exit-if-changed .` and `flutter analyze` are clean.
+4. No existing test was changed, deleted or weakened unless explicitly requested.
+5. Docs in `docs/` reflect the change.
+
+## Hard rules
+
+- A failing test means the implementation gets fixed, not the test.
+- At most 3 repair attempts per failing test. Then stop and report: which test, what was
+  tried, the suspected cause.
+- If an existing test really is wrong, state the reason and wait for approval.
+- Logic in `firmware/lib/` must not depend on ESP-IDF headers. If a test needs hardware,
+  introduce an interface and a fake instead.
+
+## Structure and naming
+
+- Firmware:
+  - `firmware/test/test_<component>/test_main.cpp`, one folder per component (PlatformIO convention).
+  - Test functions are named `test_<unit>_<behaviour>`, e.g. `test_empty_tank_detects_no_moisture_rise`.
+- App: `app/test/` mirrors `app/lib/`, and files end in `_test.dart`. `test()` names describe
+  the behaviour in plain English.
+- Fakes:
+  - Firmware fakes (clock, sensor, pump, notifier) live in `firmware/test/support/`.
+  - App mocks are `mocktail` classes next to the tests or in `app/test/support/`.
+- Time is always injected (fake clock), never read directly in logic, so the 10–20 min
+  delays are testable instantly.
+
+---
+Maintenance: update immediately when test suites, commands or strategy change.

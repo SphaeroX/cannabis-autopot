@@ -1,0 +1,86 @@
+# Tech Stack and Architecture
+
+> When to read: before structural changes, new components or new dependencies.
+
+## Repository layout (monorepo)
+
+| Folder | Content |
+|---|---|
+| `firmware/` | PlatformIO project, ESP-IDF, C++17 |
+| `app/` | Flutter app (created by the first implementation step) |
+| `cad/` | SolidCraft design file(s) plus exported STEP/STL of every printed part (created with the first CAD work) |
+| `docs/` | Project documentation; `docs/research/` holds background research |
+
+## Firmware
+
+- **Framework:** ESP-IDF via PlatformIO (`firmware/platformio.ini`), language **C++17**.
+  The board is the "ESP-DO" (classic ESP32, `board = esp32dev`).
+- **Architecture: logic core + hardware adapters.**
+  - `firmware/lib/<component>/` holds **hardware-independent logic**:
+    - the watering state machine
+    - empty-tank detection
+    - the light gate
+    - filters, calibration math and config validation
+
+    No ESP-IDF includes are allowed here, so the code compiles and is tested on the PC
+    (`native` env).
+  - `firmware/src/` holds ESP-IDF adapters and wiring:
+    - ADC with `adc_cali`, motor PWM (LEDC), GPIO/button/LEDs
+    - NVS config, Wi-Fi, BLE provisioning, HTTP REST server, mDNS
+    - Telegram client (`esp_http_client` over TLS with the certificate bundle)
+    - OTA (`esp_https_ota`, two OTA slots)
+
+    Adapters talk to the core through small interfaces (time source, sensor reader,
+    pump driver, notifier), so the core can be tested with fakes.
+- **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat
+  id go through a custom provisioning endpoint or the REST API, and are stored in NVS.
+  After provisioning, release the BT memory, because classic ESP32 RAM is tight with
+  Wi-Fi, BLE and TLS together.
+- **Local API:** REST/JSON over HTTP on the LAN, discovered via mDNS. It serves the app's
+  status, history, config, manual pump and OTA endpoints.
+
+## App
+
+- **Flutter (Dart), Android + iOS**, one codebase.
+- Talks BLE only for setup. Afterwards it uses HTTP to the pot on the local network.
+- Notifications in the app are local only, shown while it can reach the pot. There is no push service.
+- Package choices (BLE, mDNS, charts, state management) are made and recorded here when
+  the app is created.
+
+## CAD
+
+- Modelled with **SolidCraft** (driven by the agent through its tool interface).
+- Versioned: the native design file plus STEP and STL exports per printed part.
+  G-code is not versioned.
+- Geometry baseline and constraints: [hardware.md](hardware.md).
+
+## Environment
+
+- **Python tooling venv:** `.venv/` in the repo root holds PlatformIO and clang-format
+  (pinned in `requirements-dev.txt`). Always run them from `.venv`, never from a global
+  install. Windows: `.venv/Scripts/pio.exe`; Linux/macOS: `.venv/bin/pio`.
+- **Flutter SDK:** the global Flutter stable install (3.47 at setup). Pin the version in
+  `app/pubspec.yaml` (`environment`) when the app is created.
+- **Secrets:** at runtime, Wi-Fi and Telegram credentials live only in NVS and are entered
+  through the app.
+  - For bench development, optional defaults come from the root `.env`. The template is
+    [`.env.example`](../.env.example) and lists the variables.
+  - A PlatformIO `extra_scripts` hook passes them as build flags. Builds without `.env`
+    must still work. That hook is part of the first firmware step.
+  - Never hard-code or log secrets.
+
+## First implementation steps (not executed during setup)
+
+1. Firmware ESP-IDF skeleton: in `firmware/`, create the CMake files ESP-IDF needs
+   (`CMakeLists.txt`, `src/CMakeLists.txt`) and pin the `espressif32` platform version in
+   `platformio.ini` after the first successful build.
+2. App: `flutter create --org <reverse-domain> --platforms android,ios app`, then add
+   `mocktail` as a dev dependency and keep `flutter_lints`.
+3. CAD: create the SolidCraft design and the `cad/` folder.
+
+## Open decisions
+
+See [project-brief.md](project-brief.md#open-decisions).
+
+---
+Maintenance: update immediately when stack, structure or dependencies change.
