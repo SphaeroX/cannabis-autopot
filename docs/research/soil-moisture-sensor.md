@@ -8,10 +8,11 @@ Status: 2026-09-10 (legacy repo), translated and condensed 2026-11-07.
 
 **Capacitive Soil Moisture Sensor v1.2 with LDO, analog output, powered from 3.3 V.**
 
-**Selected (owner, 2026-11-08):** Aideepen capacitive soil moisture sensor, Amazon
-[B08GCRZVSR](https://www.amazon.de/dp/B08GCRZVSR). ⚠ Pack size, board version and the IC
-fitting (LDO, TLC555 vs NE555) not verified, the product page could not be fetched; check
-every sensor on arrival as described below.
+**Selected (owner, 2026-11-08):** Aideepen capacitive soil moisture sensor V1.2, 6-pack,
+Amazon [B08GCRZVSR](https://www.amazon.de/dp/B08GCRZVSR) (8.99 EUR). Product page: built-in
+voltage regulator, 3.3–5.5 V supply, output 0–3.0 V, 3-pin 2.54 mm ("PH2.54-3P") plug.
+⚠ The IC fitting (TLC555 vs NE555) is not stated; check every sensor on arrival as
+described below.
 
 - Capacitive sensing means no bare metal in the soil, so no corrosion. A resistive fork
   corrodes within weeks in fertilised soil.

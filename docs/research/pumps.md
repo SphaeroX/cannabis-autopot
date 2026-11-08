@@ -28,11 +28,11 @@ Status: legacy repo (2026-09-14/15), condensed 2026-11-07.
 
 ## Air pump (tank aeration, board connector M1)
 
-- **Selected (owner, 2026-11-08):** 5 V USB mini aquarium air pump, Amazon
-  [B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF). This is the pump that was 3D-scanned
-  (silicone sleeve with a hanging eyelet). ⚠ Scope of delivery (tubing, air stone, check
-  valve) not verified, the product page could not be fetched.
-  - Expected for this class: 5 V, ~1 W (0.2 A), < 35 dB.
+- **Selected (owner, 2026-11-08):** lenpestia 5 V USB mini aquarium air pump, black,
+  Amazon [B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF) (10.99 EUR). This is the pump
+  that was 3D-scanned (silicone sleeve with a hanging eyelet).
+  - Product page (checked 2026-11-08): 1 W, up to 210 l/h, USB cable 136 cm, 150 g,
+    comes with an air stone and a silicone tube. No check valve included.
   - Earlier candidate: B0FXB5BMTT (with 1.15 m tubing and air stone).
   - Measured (3D model `cad/reference/air_pump_body.step`): cylinder Ø 30 × 65, air hose
     outer Ø 4.7 at the bottom, cable at the top.

@@ -28,45 +28,46 @@ show the old side bulge and battery. The authoritative dimensions are in
 
 ## Shopping list (V1)
 
-Everything you need to build one pot. Links are the parts used in this project; equivalent
-parts work if the dimensions in [docs/hardware.md](docs/hardware.md#measured-part-dimensions)
-match. ⚠ = not bought or not verified yet.
+Everything you need to build one pot. The links are the parts chosen for this project
+(checked on amazon.de on 2026-11-08; prices change). Equivalent parts work if they match the
+dimensions in [docs/hardware.md](docs/hardware.md#measured-part-dimensions).
+⚠ = not tested in the pot yet.
 
 **Electronics**
 
 | Qty | Part | What to buy | Notes |
 |---|---|---|---|
 | 1 | Controller | "ESP-DO" ESP32 board, UNO-style with 2 motor outputs ([eBay 166726373546](https://www.ebay.de/itm/166726373546)) | CH340 USB, DC jack 3–6 V |
-| 1 | Power supply | 5 V DC, **at least 3 A**, barrel plug **5.5 × 2.1 mm**, centre positive | never more than 6 V |
-| 1 | Watering pump | CONQUERALL 5 V peristaltic pump ([amazon.de B0DHVMZ27Y](https://www.amazon.de/dp/B0DHVMZ27Y)) | a 2-pack gives you a spare |
-| 1 | Air pump | 5 V USB mini aquarium air pump with silicone sleeve ([amazon.de B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF)) | USB plug is cut off; hangs by its eyelet |
-| 1 | Soil moisture sensor | Aideepen capacitive soil moisture sensor v1.2 ([amazon.de B08GCRZVSR](https://www.amazon.de/dp/B08GCRZVSR)) | test every sensor on arrival ([why](docs/research/soil-moisture-sensor.md)) |
-| 1 | Light sensor ⚠ | Analog ambient light breakout with **ALS-PT19** (e.g. Adafruit 2748), 2.5–5.5 V, max 7.8 × 10.6 mm | fits the 8.1 × 11.2 mm well in the rim band |
-| 1 | Refill button ⚠ | Momentary push button, normally open, **12 mm panel mount** | lid is 1.6 mm thick |
-| 1 + 1 | LEDs ⚠ | 5 mm LED **red** and 5 mm LED **green** | press-fit in Ø 5.1 holes |
-| 2 | LED resistors ⚠ | 220 Ω, 1/4 W | ~5 mA at 3.3 V; final values in Task 11 |
-| 2 | Motor plugs ⚠ | JST PH 2.0, 2-pin, with leads | for the board's M1/M2 connectors |
-| 1 set | Jumper wires | Dupont jumper wires (female–female, female–male) + about 1 m of thin 3-core cable | sensors, button, LEDs |
+| 1 | Power supply | Waveshare 5 V / 4 A, DC jack 5.5 × 2.1 mm ([amazon.de B0B81YPZ8K](https://www.amazon.de/dp/B0B81YPZ8K)), ~16 € | short-circuit/over-current protection; any 5 V supply with ≥ 3 A and a 5.5 × 2.1 mm centre-positive plug works (e.g. Mean Well 5 V 4 A at BerryBase); never more than 6 V; check for an EU plug |
+| 1 | Watering pump | CONQUERALL 5 V peristaltic pump ([amazon.de B0DHVMZ27Y](https://www.amazon.de/dp/B0DHVMZ27Y)), ~11 € | 0.4 A running, 3 A inrush, ≤ 150 ml/min, tube 3 × 5 mm |
+| 1 | Air pump | lenpestia 5 V USB mini aquarium air pump, 1 W, black ([amazon.de B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF)), ~11 € | comes with an air stone and silicone tube; USB plug is cut off; hangs by its silicone eyelet |
+| 1 pack | Soil moisture sensor | Aideepen capacitive soil moisture sensor V1.2, 6-pack ([amazon.de B08GCRZVSR](https://www.amazon.de/dp/B08GCRZVSR)), ~9 € | 3.3–5.5 V, output 0–3.0 V, 3-pin 2.54 mm plug; test every sensor on arrival ([why](docs/research/soil-moisture-sensor.md)) |
+| 1 | Light sensor | Adafruit ALS-PT19 analog light sensor breakout, ADA2748 ([amazon.de B01GQFV4WK](https://www.amazon.de/dp/B01GQFV4WK)), ~9 € | 2.5–5.5 V, 7.8 × 10.6 mm, fits the 8.1 × 11.2 mm well in the rim band; cheaper clones may have other board sizes |
+| 1 pack | Refill button | Gebildet 12 mm stainless momentary push button, pre-wired, 5-pack ([amazon.de B08L49F7DV](https://www.amazon.de/dp/B08L49F7DV)), ~7 € | 12 mm hole, M12 thread, on while pressed; lid hole is Ø 12.2 |
+| 1 kit | LEDs + resistors | 5 mm LED and resistor kit, 200 LEDs + 600 resistors 10 Ω–1 MΩ ([amazon.de B07YWX42RJ](https://www.amazon.de/dp/B07YWX42RJ)), ~13 € | use one red and one green 5 mm LED (press-fit in Ø 5.1); about 220 Ω each at 3.3 V, final values in Task 11 |
+| 1 pack | Motor plugs ⚠ | JST PH 2.0 2-pin plug + socket with 150 mm 22 AWG leads, 50 sets ([amazon.de B0CBX13ZS2](https://www.amazon.de/dp/B0CBX13ZS2)), ~8 € | for the board's M1/M2 connectors; check the connector pitch on your board first |
+| 1 set | Jumper wires | ELEGOO jumper wires 3 × 40 × 20 cm, M-M/F-M/F-F ([amazon.de B01EV70C78](https://www.amazon.de/dp/B01EV70C78)), ~7 € | sensors, button, LEDs; the light sensor needs about 30 cm, so join two |
 
 **Water and air**
 
 | Qty | Part | What to buy | Notes |
 |---|---|---|---|
-| ~0.8 m | Pump tubing ⚠ | Silicone tube **3 mm inner / 5 mm outer** | suction line and line to the drip ring; check what comes with the pump |
-| ~0.8 m | Air tubing ⚠ | Standard aquarium air tube, 4 mm inner | often included with the air pump |
-| 1 | Check valve ⚠ | Aquarium check valve for 4 mm air tube | stops water from running back into the air pump |
-| 1 | Air stone ⚠ | Small aquarium air stone | often included with the air pump |
+| 1 | Pump tubing | Black silicone tube 3 mm ID × 5 mm OD, 3 m ([amazon.de B0GWM4K6XP](https://www.amazon.de/dp/B0GWM4K6XP)), ~9 € | black keeps light out (less algae in the line); about 0.8 m needed |
+| 1 | Check valve | Pawfly aquarium check valve, black, for 4/6 mm air tube ([amazon.de B0CKXKP9W3](https://www.amazon.de/dp/B0CKXKP9W3)), ~4.50 € | stops water from running back into the air pump; fit it close to the tank |
+| – | Air tube and air stone | come with the air pump | the air duct takes tubes up to Ø 7 mm |
 
 **Mechanics and growing**
 
 | Qty | Part | What to buy | Notes |
 |---|---|---|---|
-| 6 | Screws | M3 × 8, self-tapping for plastic | 4 × board, 2 × peristaltic pump |
+| 1 pack | Screws | M3 × 8 mm black Torx pan-head self-tapping screws, 20 pieces ([amazon.de B0G69HXVZF](https://www.amazon.de/dp/B0G69HXVZF)), ~5 € | 6 needed: 4 × board, 2 × peristaltic pump; the printed pilot holes are Ø 2.5 mm |
 | ~0.8 kg | Filament | PETG, black (all parts ≈ 0.7 kg) | 0.6 mm nozzle, no supports; see [print rules](docs/hardware.md#modelled-parts-tasks-0205) |
 | ~0.5 L | Clay pebbles | Expanded clay, grain **4–8 mm** | drainage layer; drain holes are Ø 3 mm |
 | ~2.5 L | Substrate | Light potting soil for cannabis | no liquid fertiliser in the tank |
 
-The printed parts are in [`cad/export/`](cad/export) (STL already in print orientation).
+Parts total (without board, filament and soil): about 110 €, most of it for multi-packs
+that leave spares. The printed parts are in [`cad/export/`](cad/export) (STL already in
+print orientation).
 
 ## Getting started (development)
 
