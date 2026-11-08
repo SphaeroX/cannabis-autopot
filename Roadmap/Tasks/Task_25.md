@@ -35,7 +35,7 @@ Der fertige Topf läuft mit Pflanze im Echtbetrieb: Alle gedruckten Teile sind m
 ## Umsetzungsschritte
 
 1. Montageanleitung aus den CAD-Tasks zusammenstellen und den Nutzer bei der Montage begleiten.
-2. Dichtheitstest mit gefülltem Tank vor dem Einbau der Elektronik.
+2. Dichtheitstest mit gefülltem Tank vor dem Einbau der Elektronik. Dabei die offene Druckprüfung aus Task 05 abhaken (Liste in `Roadmap/README.md`, "Druckprüfung offen").
 3. Kalibrierung im eingebauten Zustand prüfen und ggf. per App anpassen.
 4. 48-h-Echtbetrieb starten; Verlauf und Ereignisse aus der App auswerten.
 5. Leertank-Test durchführen und protokollieren.

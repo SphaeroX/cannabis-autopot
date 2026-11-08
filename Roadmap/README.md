@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–04 erledigt. Task 05 läuft: alle CAD-Teile konstruiert und exportiert, **wartet auf die gesammelte Druckprüfung des Nutzers** (Tasks 02–05).
+Stand: 2026-11-08 – Tasks 01–05 erledigt, CAD abgeschlossen (die Druckprüfung übernimmt der Nutzer, siehe Auffälligkeiten). Als nächster Task ist Task 06 (Firmware-Durchstich) begonnen; der Nutzer setzt die Firmware später fort.
 
 | Task | Titel | Status |
 |---|---|---|
@@ -22,8 +22,8 @@ Stand: 2026-11-08 – Tasks 01–04 erledigt. Task 05 läuft: alle CAD-Teile kon
 | 02 | CAD-Basis: Tank und Füße | erledigt |
 | 03 | Erdtopf, Filtergitter, Kragen | erledigt |
 | 04 | Tropfring und Pumpen-/Schlauchführung | erledigt |
-| 05 | Elektronikgehäuse und Sensorhalter | läuft (wartet auf Druckprüfung) |
-| 06 | Firmware-Durchstich | offen |
+| 05 | Elektronikgehäuse und Sensorhalter | erledigt |
+| 06 | Firmware-Durchstich | läuft |
 | 07 | Konfiguration und NVS | offen |
 | 08 | Feuchtemessung und Kalibrierung | offen |
 | 09 | Light-Gate | offen |
@@ -68,6 +68,7 @@ Globale Informationen, Architekturentscheidungen und Wissen, das für das gesamt
 - **[Task 04] Seitenaufteilung am Topf:** Einfüllstutzen +X, Pumpenhalter (über den Rand gehängt) und Schlauchdurchführung (Ring + Gitter) +Y, Sensorkabel −X. Pumpe sitzt außen, nicht im Elektronikgehäuse.
 - **[Task 04] Kollisionsprüfung:** `inspect.interference` liefert an gekrümmten Kontaktflächen Fehlalarme; Gegenprobe mit `solid.combine` (cut) an einer Kopie.
 - **[Task 05 v2] Gestaltung:** Randband (U-Profil mit Kabelkanal) als durchgehendes Element oben; Elektronikgehäuse (−X) und Pumpengehäuse (+Y, Peristaltik- + Luftpumpe) hängen mit runder Rückseite am Topf und tragen ein Bandstück. Alle Kabel laufen im Bandkanal ins Gehäuse, Schläuche im Schacht bei 112,9°. DC/USB von unten. Alles stützenfrei (Fasen, Tropfenlöcher), schwarzes PETG. ⚠ Board-Antenne jetzt unten nahe der Erde: WLAN in Task 14/25 prüfen.
+- **[Task 05] Luftpumpe:** hängt entkoppelt an der Öse ihrer Silikonhülle in einem Schacht direkt neben dem Elektronikgehäuse (210,5°, Teil von `rim_band_main`); eigene Luftschlauch-Röhre zur Ring-/Gitterkerbe bei 210,5°. Pumpengehäuse (+Y) enthält nur noch die Peristaltikpumpe.
 - **[Task 05, erste Fassung, ersetzt]** Elektronik am Topf: Gehäuse an −X über den Rand gehängt, Board steht mit DC/USB-Kante oben (Antenne oben, Stecker von oben), Taster + LEDs im Deckel unten. Feuchtesensor-Hülse bei 215° (Elektrodenmitte 88 mm tief), Lichtsensor-Clip bei −Y, Luftpumpe hängt an einem Zapfen am Gehäuse. Kabelwege für Task 06 ff.: Sensorkabel durch die Randkerbe direkt ins Gehäuse, alle übrigen Kabel durch den Bodenschlitz.
 - **[Task 02] CAD-Datei:** ein Design `cad/autopot.sc`, ein Körper pro Druckteil. SolidCraft speichert/öffnet nur in seinem Temp-Ordner: dort arbeiten, danach nach `cad/` kopieren. STEP in Einbaulage, STL in Drucklage (Bodies vor dem STL-Export mit `solid.move` drehen, danach `undo`).
 - **[Roadmap-Planung] Sprache:** Die Roadmap-Dateien sind auf ausdrücklichen Wunsch des Nutzers deutsch. Code, Kommentare, `docs/` und Commit-Messages bleiben englisch.
@@ -82,4 +83,5 @@ Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkung
 - **RAM ist knapp** (klassischer ESP32 mit WLAN + BLE + TLS). Den BT-Speicher nach dem Provisioning freigeben (Task 14).
 - **iOS-Builds brauchen macOS/Xcode.** Entwickelt wird unter Windows. App-Tests laufen plattformunabhängig, echte Geräte-Tests zunächst auf Android (Task 17).
 - **Refill-Taster (entschieden 2026-11-08):** eigener 12-mm-Einbautaster in der Gehäusewand. Der Board-Taster ist Reset (EN), nicht als Eingang lesbar, und ein Neustart sieht auf dem klassischen ESP32 aus wie ein Power-On. Der Nutzer hat zugestimmt.
+- **[Task 05] Druckprüfung offen:** Tasks 02–05 wurden ohne Probedruck abgeschlossen (Nutzerentscheidung). Der Nutzer druckt alles in schwarzem PETG. Zu prüfen: Tank dicht, Deckel und Belüftung, Ring-Lippe und Topf-Sitz, Blähton hält, Schlauchwege, Board/Taster/LEDs passen, Stecker von unten steckbar, Luftpumpe hängt frei. Befunde → Korrektur in `cad/autopot.sc`; spätestens in Task 25 abhaken.
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).

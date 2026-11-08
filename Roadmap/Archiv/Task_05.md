@@ -120,6 +120,10 @@ Messwerte v2: `electronics_housing` 31 108 mm³ (40 g), `housing_lid` 12 412 mm�
 - Kernel: Die Verbindung Schacht ↔ Elektronikgehäuse scheiterte („implausible result volume“, „no result“), daher hängt der Schacht am Randband (0,3 mm Spalt zum Gehäuse). Die Röhre musste vor dem Verschmelzen in den Bauverlauf eingefügt werden (`timeline.roll_to`), danach dauerte der Neuaufbau ~12 min.
 - Prüfung: Scan der Luftpumpe (`ref_air_pump`) eingesetzt; Stift läuft frei durch die Öse, Pumpenkörper ohne Kontakt; gemeldete Berührungen nur durch das steife Kabelstück des Scans (real flexibel, läuft zum Kabelloch). Schnittbild `docs/img/cad-air-pump-bay.png`. Volumen: `rim_band_main` 57 140 mm³ (74 g), `pump_pod` 45 360 mm³ (59 g).
 
+### Abschluss (2026-11-08, auf Anweisung des Nutzers)
+
+Der Nutzer hat das CAD-Thema abgenommen ("passt alles so") und Task 05 ohne vorherigen Probedruck abschließen lassen. Er druckt alle Teile jetzt selbst. **Die gesammelte Druckprüfung der Tasks 02–05 ist damit nicht durchgeführt, sondern an den Nutzer übergeben** (offener Punkt in `Roadmap/README.md`, Prüfung spätestens in Task 25 bei Dichtheitstest und Endmontage). Befunde aus dem Druck werden als Korrektur am Design `cad/autopot.sc` eingearbeitet.
+
 ### Stand
 
 Konstruktion aller Teile (Tasks 02–05) ist fertig. **Offen: die gesammelte Druckprüfung durch den Nutzer** (siehe Akzeptanzkriterien). Bis dahin bleibt dieser Task als `RUN_` liegen.
@@ -128,19 +132,17 @@ Konstruktion aller Teile (Tasks 02–05) ist fertig. **Offen: die gesammelte Dru
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, außer der gesammelten Druckprüfung (vom Nutzer übernommen, siehe "Abschluss"), Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** Elektronikgehäuse + Deckel, Pumpengehäuse (ersetzt den Pumpenhalter aus Task 04), Randband in zwei Segmenten mit integrierter Feuchtesensor-Hülse, Lichtsensor-Mulde und Luftpumpen-Schacht. Nach Design-Review des Nutzers komplett überarbeitet (v2, siehe oben), Luftpumpe nachgezogen. Abweichung: Druckprüfung nicht durchgeführt, an den Nutzer übergeben.
+- **Learnings & Stolpersteine:** Der SolidCraft-Kernel scheitert bei deckungsgleichen Flächen (gleicher Radius, gleiche Ebene) und bei Vereinigungen mit nur hauchdünner Berührung ("implausible result volume", "no result"). Abhilfe: Flächen 0,05–1 mm versetzen, Überlappung statt Berührung, Schnitte nicht genau auf Kanalhöhe legen, Teile früher im Bauverlauf verschmelzen (`timeline.roll_to`, danach dauert der Neuaufbau ~10 min). Schräge Werkzeuge als eigenen Körper bauen, mit `solid.move` drehen, mit `solid.combine` abziehen. Der volle Rebuild dauert mehrere Minuten; lange Aufrufe mit `pending` abwarten.
+- **Wichtige Entscheidungen und ihre Gründe:** Module bleiben am Rand eingehakt (Nutzerwunsch), Randband als gemeinsames Gestaltungselement mit Kabelkanal; Board mit DC/USB nach unten (Stecker verdeckt); Luftpumpe entkoppelt an der Silikon-Öse neben dem Board (kurzes Kabel); alles stützenfrei, schwarzes PETG.
+- **Auswirkungen auf Folge-Tasks:** Task 14/25: WLAN-Empfang prüfen, die Board-Antenne liegt jetzt unten nahe der feuchten Erde (⚠). Task 25: Druckprüfung und Dichtheitstest nachholen. Kabelwege für die Verdrahtung: alle Sensor- und Pumpenkabel im Bandkanal ins Gehäuse, Luftpumpenkabel durch das Seitenloch, DC/USB von unten. Pin-Belegung siehe `firmware/src/board_pins.h` und `docs/hardware.md`.
+- **Hinweise zu Tests und Befehlen:** Design im SolidCraft-Temp-Ordner öffnen (Kopie von `cad/autopot.sc`). Referenzkörper `ref_board`, `ref_peristaltic_pump`, `ref_air_pump` nie exportieren. STL in Drucklage: Ring, Gehäuse, Pumpengehäuse, Bandsegmente 180° um X; Deckel −90° um Y; Einfülldeckel 135° um Y; danach `undo`. `check_parameters` bei anderem Topf-Ø: nur `Hs2CableGate` bricht (bekannt).
