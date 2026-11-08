@@ -58,6 +58,12 @@ at boot to exercise the config fallback. Reflash a normal build afterwards.
 timeline (start 20:00, tank emptied after 24 h). Run the built program directly for
 options: `.pio/build/sim/program.exe --days 5 --empty-tank-h -1` or `--csv`.
 
+**Dry run on the board** (Task 13): flash the normal build, then
+`../.venv/Scripts/pio.exe device monitor -p COM3` (115200). The log starts at sim time 20:00
+with ×60 time-lapse; the dark phase (00:00) and the first watering come after ≈ 4 real
+minutes. Commands at the `autopot>` prompt: `speed 600`, `tank empty`, `soil 2400`,
+`light dark`, `fault moisture`, `button`, `status`, `help`.
+
 ## Which tests to run
 
 - Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.

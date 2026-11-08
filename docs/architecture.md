@@ -60,7 +60,23 @@
   - `AcceleratedClock` (time-lapse factor, continuous across changes) and the adapters
     `SimSensorReader`, `SimLightSensor`, `SimPumpDriver` (never touch hardware).
   - PC program `firmware/sim/main.cpp`, PlatformIO env **`sim`** (native, `build_src_filter`
-    takes only `sim/`): runs `Runtime` + `PlantModel` and prints a timeline or CSV. Adapter
+    takes only `sim/`): runs `Runtime` + `PlantModel` and prints a timeline or CSV.
+- **Runtime on the board** (Task 13):
+  - `app_main` (boot, pins LOW, NVS, config) then `start_control_loop(config)`
+    (`src/control_loop.*`): one FreeRTOS task "control" (6 KB stack, priority 5) ticks every
+    100 ms real time. Control time = `AcceleratedClock` over `esp_timer` (default ×60).
+    Per tick: apply queued console commands, `PlantModel::advance`, debounce the refill
+    button (real time), `Runtime::tick`, log every state change with the simulated time,
+    drive the status LED L13 with `led_on(status, real time)`.
+  - **Modes** (`op_mode`): `sim` (default) wires the simulated plant; the pump GPIOs are
+    never driven. `real` uses `NullPumpDriver` and logs that the hardware adapters are
+    missing (sensors stay simulated) until Tasks 23/24. `select_pump_driver` makes the choice.
+  - **Serial sim console** (`src/sim_console.*`): `esp_console` REPL on UART0 (prompt
+    `autopot>`), commands `speed`, `tank`, `soil`, `light`, `fault`, `button`, `status`
+    (`help` lists them). Lines go through a FreeRTOS queue to the control task; parsing and
+    applying are hardware-free (`lib/plant_sim/sim_command.*`).
+  - Alarms are logged by `LogNotifier` (Telegram in Task 16). The air pump schedule is
+    only logged (no air pump output yet). Adapter
     `src/nvs_config_store.*` implements `ConfigStore` on NVS; `app_main` initialises NVS
     (erases and re-inits on `NO_FREE_PAGES`/`NEW_VERSION_FOUND`), loads and logs the config.
 - **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat

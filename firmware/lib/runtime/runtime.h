@@ -11,6 +11,17 @@
 
 namespace autopot {
 
+// Pump driver that does nothing: used in `real` mode until the LEDC adapter exists (Task 24).
+class NullPumpDriver : public PumpDriver {
+   public:
+    void set_power_pct(int32_t /*pct*/) override {}
+};
+
+// sim -> the simulator's pump (never touches GPIOs); real -> the hardware driver.
+inline PumpDriver& select_pump_driver(OperatingMode mode, PumpDriver& sim, PumpDriver& hardware) {
+    return mode == OperatingMode::kReal ? hardware : sim;
+}
+
 struct RuntimeOutput {
     TickResult watering;
     LightGateOutput light;

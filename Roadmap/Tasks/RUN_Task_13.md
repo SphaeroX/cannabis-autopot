@@ -69,6 +69,26 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Festgelegt: Tick 100 ms Echtzeit, Task "control" mit 6 KB Stack und Priorität 5, Zeitraffer-Default ×60, Lichtabtastung alle 60 s Steuerzeit, `esp_console`-REPL (Teil von ESP-IDF, keine neue Abhängigkeit), Befehle über eine FreeRTOS-Queue (8 Zeilen à 64 Zeichen) an den Control-Task.
+- 12 native Tests in `firmware/test/test_runtime/` (Modusauswahl, Sim-Modus ruft den Hardware-Pumpentreiber nie auf, Zeitraffer ×N, Befehls-Parser und -Anwendung), zuerst rot, dann grün. Gesamt 136 Tests grün. Ein Lauf meldete einmal `test_pump_safety ERRORED` beim Bauen (vermutlich gesperrte Datei unter Windows); einzeln und im Wiederholungslauf grün.
+- `pio run -e esp32dev`: RAM 4,9 %, Flash 22,6 %. Format und `pio check` sauber.
+- **Trockenlauf am Board 2026-11-08 (COM3, ×60, Start 20:00 sim), Agent per serieller Konsole:**
+  - 1,7 s: `mode sim: simulated plant, pump GPIOs are never driven`, `[20:00] dry but bright -> deferred, soil 2100 mV`.
+  - 242,6 s (≈ 4 min echt): `[00:01] light gate -> DARK`, `[00:01] PUMP START: 50 ml / 25000 ms`, `[00:16] evaluate: moisture rose, soil 1935 mV`; zweite Portion `[00:46]`, `[01:02] moisture rose, soil 1654 mV`.
+  - 330 s: `tank empty`, `soil 2400` → `[01:32] PUMP START … tank 0 ml`, `[01:47] ALARM tank empty RAISED`, `evaluate: NO RISE`, `status -> TANK EMPTY`, danach `dry but pump blocked`.
+  - 425 s: `button` → `alarm tank empty resolved`, `tank empty acknowledged, watering resumes`; da der Tank im Modell leer blieb, folgte korrekt erneut `NO RISE` → `ALARM tank empty RAISED`.
+
+### Prüfprotokoll des Nutzers (offen)
+
+| # | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| 1 | Gießvorgang in der Dunkelphase binnen 10 min Echtzeit (×60) | `PUMP START` nach ≈ 4 min | ✅ Agent, siehe oben (242,6 s) |
+| 2 | `tank empty` → TankEmpty im Log | `ALARM tank empty RAISED`, `status -> TANK EMPTY` | ✅ Agent |
+| 3 | L13 während TankEmpty | blinkt 1 Hz (½ s an / ½ s aus) | |
+| 4 | L13 im Normalbetrieb | kurzer Blitz alle 5 s; beim Pumpen schnelles Blinken (4 Hz) | |
+| 5 | Quittieren | `button` (seriell) → `tank empty acknowledged`; echter Taster an GPIO16 sobald vorhanden | ✅ seriell (Agent); Taster offen (Teil fehlt) |
+| 6 | Spannung an M1/M2 während des ganzen Trockenlaufs (Multimeter) | ≈ 0 V | |
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".

@@ -1,0 +1,262 @@
+#include "control_loop.h"
+
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "io_panel.h"
+#include "plant_sim.h"
+#include "runtime.h"
+#include "sim_command.h"
+#include "sim_console.h"
+
+namespace autopot {
+
+namespace {
+
+const char* TAG = "control";
+
+constexpr uint32_t kTickMs = 100;       // real-time loop period
+constexpr uint32_t kDefaultSpeed = 60;  // 1 real minute = 1 simulated hour
+constexpr uint32_t kTaskStackBytes = 6144;
+constexpr UBaseType_t kTaskPriority = 5;
+constexpr UBaseType_t kQueueLength = 8;
+constexpr uint64_t kRoutineRepeatMs = 3ULL * 60ULL * 60ULL * 1000ULL;
+
+uint64_t real_ms() {
+    return static_cast<uint64_t>(esp_timer_get_time() / 1000);
+}
+
+const char* event_name(WateringEvent event) {
+    switch (event) {
+        case WateringEvent::kNone:
+            return "";
+        case WateringEvent::kMeasured:
+            return "measured, not dry";
+        case WateringEvent::kDeferred:
+            return "dry but bright -> deferred";
+        case WateringEvent::kBlocked:
+            return "dry but pump blocked";
+        case WateringEvent::kPumpStarted:
+            return "PUMP START";
+        case WateringEvent::kPumpStopped:
+            return "pump stop";
+        case WateringEvent::kMoistureRose:
+            return "evaluate: moisture rose";
+        case WateringEvent::kNoRise:
+            return "evaluate: NO RISE";
+        case WateringEvent::kSensorFault:
+            return "moisture sensor fault";
+    }
+    return "?";
+}
+
+const char* gate_name(GateState state) {
+    switch (state) {
+        case GateState::kBright:
+            return "bright";
+        case GateState::kDark:
+            return "DARK";
+        case GateState::kFailsafe:
+            return "FAILSAFE";
+    }
+    return "?";
+}
+
+const char* status_name(SystemStatus status) {
+    switch (status) {
+        case SystemStatus::kNormal:
+            return "normal";
+        case SystemStatus::kWatering:
+            return "watering";
+        case SystemStatus::kTankEmpty:
+            return "TANK EMPTY";
+        case SystemStatus::kFault:
+            return "FAULT";
+    }
+    return "?";
+}
+
+const char* alarm_name(Alarm alarm) {
+    switch (alarm) {
+        case Alarm::kTankEmpty:
+            return "tank empty";
+        case Alarm::kMoistureSensor:
+            return "moisture sensor";
+        case Alarm::kLightSensor:
+            return "light sensor";
+    }
+    return "?";
+}
+
+bool is_routine(WateringEvent event) {
+    return event == WateringEvent::kMeasured || event == WateringEvent::kDeferred ||
+           event == WateringEvent::kBlocked;
+}
+
+// Logs alarms; Telegram replaces/extends this in Task 16.
+class LogNotifier : public Notifier {
+   public:
+    void set_alarm(Alarm alarm, bool active) override {
+        if (active) {
+            ESP_LOGW(TAG, "ALARM %s RAISED", alarm_name(alarm));
+        } else {
+            ESP_LOGI(TAG, "alarm %s resolved", alarm_name(alarm));
+        }
+    }
+};
+
+struct ControlContext {
+    OperatingMode mode;
+    Config config;
+    QueueHandle_t queue;
+};
+
+void log_status(const PlantModel& model, const Runtime& runtime, const AcceleratedClock& clock,
+                uint64_t sim_ms, SystemStatus status) {
+    const int32_t m = model.minutes_of_day(sim_ms);
+    ESP_LOGI(TAG,
+             "status: sim %02d:%02d x%lu | soil %ld mV | light %ld mV, gate %s | tank %ld ml, "
+             "pumped %ld ml | %s | pending %ld ml",
+             static_cast<int>(m / 60), static_cast<int>(m % 60),
+             static_cast<unsigned long>(clock.factor()), static_cast<long>(model.soil_mv()),
+             static_cast<long>(model.light_mv()), gate_name(runtime.light().state),
+             static_cast<long>(model.tank_ml()), static_cast<long>(model.pumped_total_ml()),
+             status_name(status), static_cast<long>(runtime.watering().pending_water_ml()));
+}
+
+void control_task(void* arg) {
+    auto* ctx = static_cast<ControlContext*>(arg);
+
+    static PlantModel model{PlantSimParams{}};
+    static SimSensorReader sensor(model);
+    static SimLightSensor light(model);
+    static SimPumpDriver sim_pump(model);
+    static NullPumpDriver null_pump;  // real mode until the LEDC adapter exists (Task 24)
+    static LogNotifier notifier;
+    static IoPanel io;
+    static ButtonDebouncer debouncer(kButtonDebounceMs);
+    static AcceleratedClock clock(kDefaultSpeed);
+
+    PumpDriver& pump = select_pump_driver(ctx->mode, sim_pump, null_pump);
+    static Runtime runtime(ctx->config, sensor, light, pump, notifier);
+    io.init();
+
+    if (ctx->mode == OperatingMode::kReal) {
+        ESP_LOGW(TAG,
+                 "mode real: hardware sensor/pump adapters are missing (Tasks 23/24); "
+                 "sensors are simulated and the pump output is disabled");
+    } else {
+        ESP_LOGI(TAG, "mode sim: simulated plant, pump GPIOs are never driven");
+    }
+    ESP_LOGI(TAG, "time-lapse x%lu, tick %lu ms; type 'help' for sim commands",
+             static_cast<unsigned long>(clock.factor()), static_cast<unsigned long>(kTickMs));
+
+    const uint64_t real_start = real_ms();
+    GateState last_gate = GateState::kBright;
+    SystemStatus last_status = SystemStatus::kNormal;
+    bool last_air = false;
+    bool first = true;
+    WateringEvent last_routine = WateringEvent::kNone;
+    uint64_t last_routine_ms = 0;
+
+    for (;;) {
+        const uint64_t now_real = real_ms() - real_start;
+
+        bool serial_button = false;
+        char line[kConsoleLineMax];
+        while (xQueueReceive(ctx->queue, line, 0) == pdTRUE) {
+            const SimCommand cmd = parse_sim_command(line);
+            if (cmd.kind == SimCommandKind::kInvalid || cmd.kind == SimCommandKind::kHelp) {
+                if (cmd.kind == SimCommandKind::kInvalid) {
+                    ESP_LOGW(TAG, "unknown command '%s'", line);
+                }
+                ESP_LOGI(TAG, "commands: %s", kSimCommandHelp);
+                continue;
+            }
+            apply_sim_command(cmd, model, clock, now_real, &serial_button);
+            if (cmd.kind != SimCommandKind::kStatus && cmd.kind != SimCommandKind::kButton) {
+                ESP_LOGI(TAG, "sim: %s", line);
+            }
+            if (cmd.kind == SimCommandKind::kStatus) {
+                log_status(model, runtime, clock, clock.now(now_real), last_status);
+            }
+        }
+
+        const uint64_t sim_ms = clock.now(now_real);
+        model.advance(sim_ms);
+
+        const bool hw_press = debouncer.update(io.button_pressed(), now_real);
+        if (hw_press || serial_button) {
+            ESP_LOGI(TAG, "refill button pressed (%s)", hw_press ? "GPIO" : "serial");
+        }
+        const RuntimeOutput out =
+            runtime.tick(sim_ms, model.minutes_of_day(sim_ms), hw_press || serial_button);
+
+        const int32_t m = model.minutes_of_day(sim_ms);
+        if (out.refill_acknowledged) {
+            ESP_LOGI(TAG, "[%02d:%02d] tank empty acknowledged, watering resumes",
+                     static_cast<int>(m / 60), static_cast<int>(m % 60));
+        }
+        if (out.light_sampled && (first || out.light.state != last_gate)) {
+            ESP_LOGI(TAG, "[%02d:%02d] light gate -> %s (%ld mV)", static_cast<int>(m / 60),
+                     static_cast<int>(m % 60), gate_name(out.light.state),
+                     static_cast<long>(model.light_mv()));
+            last_gate = out.light.state;
+        }
+        const WateringEvent event = out.watering.event;
+        bool print_event = event != WateringEvent::kNone;
+        if (is_routine(event)) {
+            print_event = event != last_routine || sim_ms - last_routine_ms >= kRoutineRepeatMs;
+            if (print_event) {
+                last_routine = event;
+                last_routine_ms = sim_ms;
+            }
+        } else if (event != WateringEvent::kNone) {
+            last_routine = WateringEvent::kNone;
+        }
+        if (print_event) {
+            const int32_t mv =
+                out.watering.has_reading ? out.watering.reading.median_mv : model.soil_mv();
+            if (event == WateringEvent::kPumpStarted) {
+                ESP_LOGI(TAG, "[%02d:%02d] %s: %ld ml / %lu ms, soil %ld mV, tank %ld ml",
+                         static_cast<int>(m / 60), static_cast<int>(m % 60), event_name(event),
+                         static_cast<long>(out.watering.portion_ml),
+                         static_cast<unsigned long>(out.watering.run_ms), static_cast<long>(mv),
+                         static_cast<long>(model.tank_ml()));
+            } else {
+                ESP_LOGI(TAG, "[%02d:%02d] %s, soil %ld mV, tank %ld ml", static_cast<int>(m / 60),
+                         static_cast<int>(m % 60), event_name(event), static_cast<long>(mv),
+                         static_cast<long>(model.tank_ml()));
+            }
+        }
+        if (first || out.status != last_status) {
+            ESP_LOGI(TAG, "[%02d:%02d] status -> %s", static_cast<int>(m / 60),
+                     static_cast<int>(m % 60), status_name(out.status));
+            last_status = out.status;
+        }
+        if (first || out.air_pump_on != last_air) {
+            ESP_LOGI(TAG, "[%02d:%02d] air pump %s (sim, output not driven)",
+                     static_cast<int>(m / 60), static_cast<int>(m % 60),
+                     out.air_pump_on ? "on" : "off");
+            last_air = out.air_pump_on;
+        }
+        first = false;
+
+        io.set_status_led(led_on(out.status, now_real));
+        vTaskDelay(pdMS_TO_TICKS(kTickMs));
+    }
+}
+
+}  // namespace
+
+void start_control_loop(const Config& config) {
+    static ControlContext ctx{config.operating_mode(), config, nullptr};
+    ctx.queue = xQueueCreate(kQueueLength, kConsoleLineMax);
+    configASSERT(ctx.queue != nullptr);
+    start_sim_console(ctx.queue);
+    xTaskCreate(&control_task, "control", kTaskStackBytes, &ctx, kTaskPriority, nullptr);
+}
+
+}  // namespace autopot

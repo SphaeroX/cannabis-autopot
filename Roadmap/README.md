@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–12 erledigt (CAD abgeschlossen, Druckprüfung beim Nutzer; Firmware-Logik komplett und als PC-Simulation lauffähig). Nächster Task: 13 (Sim-Modus auf dem Board).
+Stand: 2026-11-08 – Tasks 01–12 erledigt. Task 13 läuft: Sim-Modus läuft auf dem Board (Trockenlauf mit Gießen, TankEmpty und Quittierung im Log belegt), **wartet auf die Prüfung durch den Nutzer** (L13-Blinkmuster, 0 V an M1/M2).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -30,7 +30,7 @@ Stand: 2026-11-08 – Tasks 01–12 erledigt (CAD abgeschlossen, Druckprüfung b
 | 10 | Gießzyklus und Luftpumpe | erledigt |
 | 11 | Leertank, Fehlerreaktionen, Taster, Status-LED | erledigt |
 | 12 | Pflanzensimulator und PC-Sim | erledigt |
-| 13 | Sim-Modus auf dem Board | offen |
+| 13 | Sim-Modus auf dem Board | läuft (wartet auf Prüfung durch den Nutzer) |
 | 14 | WLAN- und BLE-Provisioning | offen |
 | 15 | REST-API v1, mDNS, docs/api.md | offen |
 | 16 | Telegram-Alarme | offen |
@@ -87,4 +87,5 @@ Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkung
 - **[Task 05] Druckprüfung offen:** Tasks 02–05 wurden ohne Probedruck abgeschlossen (Nutzerentscheidung). Der Nutzer druckt alles in schwarzem PETG. Zu prüfen: Tank dicht, Deckel und Belüftung, Ring-Lippe und Topf-Sitz, Blähton hält, Schlauchwege, Board/Taster passen, L13 durch das Deckelfenster sichtbar, Stecker von unten steckbar, Luftpumpe hängt frei. Befunde → Korrektur in `cad/autopot.sc`; spätestens in Task 25 abhaken.
 - **[Task 06] Erster Flash bestätigt:** USB-UART ist ein CH340 (Windows braucht den WCH-Treiber CH341SER, Board = COM3). Flash ist **8 MB**, die Firmware nutzt bisher nur 4 MB (Warnung `Detected size(8192k) larger…` im Boot-Log). Für Verlauf (Task 20) und OTA (Task 22) die Flash-Größe in `sdkconfig` auf 8 MB stellen und eine eigene Partitionstabelle anlegen. Ein Reset über EN/RTS meldet `power-on`, nicht `external pin`. **Motorstecker laut Aufdruck: GPIO27/13 (DIP 1/2) = M2, GPIO4/2 (DIP 3/4) = M1** (umgekehrt zur alten Annahme). GPIO13 (blaue LED) hat nach Reset einen Pull-up und blitzt beim Booten. **Entscheidung (Nutzer): Pumpen nur vorwärts, DIP 1/3 ON, DIP 2/4 OFF**; Gießpumpe an M2 (GPIO27), Luftpumpe an M1 (GPIO4). Ein kleiner Vorwärts-Ruckler beim Boot ist akzeptiert (Prüfung mit echter Pumpe in Task 24). In der späteren Anleitung (Task 25) erwähnen.
 - **[Task 07] Pumpen-Maximallaufzeit 30 s** (Nutzerentscheidung) ist eine feste Firmware-Obergrenze (`kPumpRuntimeCeilingS`); die Config kann sie nur senken. Config-Keys stehen in `docs/control-loop.md`; ungesetzte Keys = Default, ungültige werden geloggt und gelöscht.
+- **[Task 13] Sim-Konsole auf dem Board:** `pio device monitor -p COM3`, Prompt `autopot>`, Befehle `speed`, `tank`, `soil`, `light`, `fault`, `button`, `status`, `help`. Start bei Sim-Zeit 20:00 mit ×60; erstes Gießen nach ≈ 4 min echt. Bis die App existiert, ist das der Weg, die Regelung am Board zu beobachten.
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).

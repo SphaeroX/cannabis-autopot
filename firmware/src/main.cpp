@@ -1,11 +1,11 @@
 #include "board_pins.h"
 #include "config.h"
+#include "control_loop.h"
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "nvs_config_store.h"
 #include "nvs_flash.h"
-#include "pump_safety.h"
 
 namespace {
 
@@ -130,8 +130,8 @@ extern "C" void app_main() {
     ESP_LOGI(TAG, "mode: %s",
              config.operating_mode() == autopot::OperatingMode::kSim ? "sim" : "real");
 
-    const autopot::PumpSafety pump_safety(config.pump_max_run_ms());
-    ESP_LOGI(TAG, "pump safety: hard max runtime %lu ms, pump %s",
-             static_cast<unsigned long>(pump_safety.max_runtime_ms()),
-             pump_safety.is_on(0) ? "ON" : "OFF");
+    ESP_LOGI(TAG, "pump safety: hard max runtime %lu ms per run",
+             static_cast<unsigned long>(config.pump_max_run_ms()));
+
+    autopot::start_control_loop(config);
 }
