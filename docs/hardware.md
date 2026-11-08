@@ -33,7 +33,8 @@ Provisional mapping (Task 06). The firmware header is `firmware/src/board_pins.h
 | Air pump, connector M1, IN1 (forward) | 4 | DIP 3 **ON** |
 | (M1 IN2, reverse) | 2 | DIP 4 **OFF**: not connected; GPIO2 (strapping pin) stays unused |
 | Status LED (onboard L13) | 13 | the same GPIO13 as above; free for the LED because DIP 2 is OFF |
-| Moisture, light, refill button | open | assigned in Tasks 08, 09 and 11 |
+| Refill button | 16 | provisional (Task 11): to GND, internal pull-up; part not bought yet |
+| Moisture sensor, light sensor | open | ADC1 only, assigned in Task 23 |
 
 **DIP switch setting (required): 1 and 3 ON, 2 and 4 OFF.** Both pumps only run forward,
 so each uses only its IN1 input. Why (Task 06): GPIO13 has a pull-up after reset and goes

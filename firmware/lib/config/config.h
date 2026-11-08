@@ -23,6 +23,7 @@ struct Config {
     int32_t moist_hyst_mv;    // hysteresis against flapping
     int32_t moist_samples;    // samples per measurement (median)
     int32_t rise_min_mv;      // min drop after watering that counts as "moisture rose"
+    int32_t refill_drop_mv;   // in TankEmpty: a drop this large counts as refilled
     int32_t sens_min_mv;      // below: sensor fault
     int32_t sens_max_mv;      // above: sensor fault
     int32_t settle_s;         // wait for the wet front before re-measuring
@@ -55,7 +56,7 @@ struct ConfigField {
     const char* unit;
 };
 
-constexpr size_t kConfigFieldCount = 24;
+constexpr size_t kConfigFieldCount = 25;
 
 const std::array<ConfigField, kConfigFieldCount>& config_fields();
 

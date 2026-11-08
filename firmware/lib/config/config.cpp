@@ -14,6 +14,7 @@ const std::array<ConfigField, kConfigFieldCount> kFields = {{
     {"moist_hyst_mv", &Config::moist_hyst_mv, 20, 500, 120, "mV"},
     {"moist_samples", &Config::moist_samples, 5, 31, 15, "count"},
     {"rise_min_mv", &Config::rise_min_mv, 10, 1000, 50, "mV"},
+    {"refill_drop_mv", &Config::refill_drop_mv, 20, 2000, 240, "mV"},
     {"sens_min_mv", &Config::sens_min_mv, 0, 1000, 100, "mV"},
     {"sens_max_mv", &Config::sens_max_mv, 2000, 3300, 2900, "mV"},
     {"settle_s", &Config::settle_s, 60, 3600, 900, "s"},

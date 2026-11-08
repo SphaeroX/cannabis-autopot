@@ -45,7 +45,9 @@
     via the `SensorReader` interface: power, settle delay, read mV), `lib/light_gate/`
     (rolling 24 h maximum, dark confirmation, plausibility, failsafe window),
     `lib/watering/` (state machine, `PumpDriver` interface, soft start), `lib/air_pump/`
-    (duty cycle). Adapter
+    (duty cycle), `lib/safety/` (TankEmpty, fault block, `Notifier` interface, button
+    debounce, status LED blink patterns). Adapter `src/io_panel.*` reads the refill button
+    and drives the status LED L13. Adapter
     `src/nvs_config_store.*` implements `ConfigStore` on NVS; `app_main` initialises NVS
     (erases and re-inits on `NO_FREE_PAGES`/`NEW_VERSION_FOUND`), loads and logs the config.
 - **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat

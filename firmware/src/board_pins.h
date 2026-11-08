@@ -24,6 +24,11 @@ constexpr gpio_num_t kAirPumpIn1 = GPIO_NUM_4;
 // Onboard blue LED. Pulled up during boot (it flashes), driven LOW (off) by the firmware.
 constexpr gpio_num_t kOnboardLed = GPIO_NUM_13;
 
+// Status LED: the onboard L13 above (kOnboardLed) is the only status LED (owner decision
+// 2026-11-08), blink patterns per state. Refill button (Task 11): PROVISIONAL pin, part not
+// bought yet; free, no strapping pin, no ADC1. Switches to GND, internal pull-up enabled.
+constexpr gpio_num_t kRefillButton = GPIO_NUM_16;
+
 // Outputs driven LOW first thing in app_main: both pump inputs and the onboard LED.
 constexpr gpio_num_t kOffAtBootPins[] = {kPumpIn1, kAirPumpIn1, kOnboardLed};
 

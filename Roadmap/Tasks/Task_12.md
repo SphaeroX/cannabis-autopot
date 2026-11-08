@@ -66,6 +66,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - Modellparameter (Austrocknungsrate, Verzögerung, Rücklauf-Anteil) sind plausible Schätzungen, keine Messungen. Sie werden als Config bzw. Konstanten benannt und in Task 23 ggf. mit echten Werten abgeglichen.
 - Der Nutzer wünscht, dass die App auch ohne Board gegen die PC-Sim testen kann. Dafür braucht das PC-Programm einen HTTP-Server, also eine neue Abhängigkeit (z. B. eine Header-only-HTTP-Lib). Das wird in Task 15 beim Nutzer erfragt, nicht hier.
+- Aus Tasks 10/11: Interfaces `SensorReader` (`moisture.h`), `PumpDriver` (`watering.h`), `Notifier` (`safety.h`); Komponenten `WateringController`, `LightGate`, `SafetySupervisor`, `AirPumpSchedule`.
 - Ort des PC-`main` (Annahme `firmware/sim/`) und Env-Name werden hier festgelegt und in `docs/architecture.md` dokumentiert.
 
 ## Notizen zu diesem Task

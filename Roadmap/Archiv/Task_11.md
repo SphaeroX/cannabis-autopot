@@ -75,23 +75,26 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Annahmen (Nutzerauftrag: durcharbeiten, am Ende zusammenfassen): Taster GPIO16 (vorläufig, Teil noch nicht gekauft); "klarer Anstieg" = 240 mV (`refill_drop_mv`); Blinkmuster für L13 wie in `docs/control-loop.md`.
+- Während der Arbeit hat die CAD-Session (Commit `ef6ae75`) entschieden: keine externen LEDs, nur die Board-LED L13 an GPIO13. Die erste Fassung mit roter/grüner LED (GPIO25/26) wurde noch vor dem Commit auf eine einzelne LED mit Blinkmustern umgebaut; die LED-Tests wurden dafür neu geschrieben (rot gesehen, dann grün).
+- 18 native Tests in `firmware/test/test_safety/`, zuerst rot (Header fehlte), dann grün; einer prüft mit dem echten `WateringController`, dass nach `kNoRise` in 24 h kein weiterer Pumpenlauf startet. Gesamt 110 Tests grün. Build, Format, `pio check` sauber.
+- **Prüfprotokoll Taster/L13 am Board: offen.** Die L13-Muster werden in Task 13 im Sim-Trockenlauf geprüft; der Taster ist noch nicht gekauft, dafür gibt es in Task 13 einen seriellen Ersatzbefehl. Der echte Taster an GPIO16 wird nachgetragen, sobald er da ist.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `firmware/lib/safety/`: `SafetySupervisor` (TankEmpty bei `kNoRise`, Ausstieg per Taster oder Abfall ≥ `refill_drop_mv`, Feuchtesensor-Fehler sperrt, Lichtsensor-Fehler alarmiert), Interface `Notifier` (einmal pro Eintritt/Aufhebung), `ButtonDebouncer` (50 ms), `led_on` (Blinkmuster für L13), `SystemStatus`. Adapter `src/io_panel.*` (GPIO16 Eingang mit Pull-up, L13 an GPIO13). Config `refill_drop_mv`. Abweichung: Das Prüfprotokoll am Board ist nach Task 13 verschoben.
+- **Learnings & Stolpersteine:** Die Sicherheitslogik ist eine eigene Komponente neben dem Controller; der Controller kennt nur den Eingang `pump_allowed`. Das Zusammenspiel prüft ein Test mit echtem Controller und Fake-Sensor. Parallel arbeitende Sessions können Anforderungen ändern (hier die LED): vor dem Abschluss `git log` und die Task-Datei erneut lesen.
+- **Wichtige Entscheidungen und ihre Gründe:** TankEmpty hat bei der LED Vorrang vor Sensorfehlern (wichtigste Nutzeraktion: nachfüllen). Normalbetrieb nur als kurzer Herzschlag, damit die blaue LED die Dunkelphase der Pflanze kaum stört. Ein Lichtsensor-Fehler sperrt die Pumpe nicht (das Light-Gate regelt den Failsafe). Taster-Pin weder Strapping- noch ADC1-Pin.
+- **Auswirkungen auf Folge-Tasks:** Task 12/13: Laufzeit-Komponente verbindet Controller, Light-Gate, Supervisor und Luftpumpe; Notifier-Implementierung loggt. Task 13 braucht einen seriellen Befehl als Taster-Ersatz und prüft die L13-Muster. Task 16: Telegram implementiert `Notifier`. Task 21: Override von TankEmpty/Fehlern geht über den Supervisor. Task 23: Sensor-Pins auf ADC1; Taster-Pin bei Bedarf anpassen.
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_safety`.

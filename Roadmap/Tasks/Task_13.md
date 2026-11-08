@@ -60,6 +60,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 ## Offene Fragen / Annahmen
 
+- Aus Task 11: Prüfprotokoll Taster/L13 ist offen. Hier einen seriellen Taster-Ersatzbefehl anbieten, die L13-Muster prüfen und den Taster an GPIO16 testen, sobald er da ist; `src/io_panel.*` existiert.
 - Abbildung der seriellen Befehle (eigener UART-Parser oder `esp_console`): Annahme `esp_console`, da Teil von ESP-IDF.
 - Scheduler-Periode und Task-Stack-Größen werden hier festgelegt.
 

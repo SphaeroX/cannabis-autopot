@@ -80,6 +80,23 @@ run goes through `PumpSafety` (hard cap `pump_max_run_s`, firmware ceiling 30 s)
 - Pressing the refill button acknowledges the alarm and resumes watering.
 - Or: a clear rise in moisture in a later cycle counts as refilled even without the button.
 
+Implemented in `firmware/lib/safety/` (`SafetySupervisor`):
+
+- `kNoRise` from the watering controller → TankEmpty, pump blocked (`pump_allowed()` false),
+  the reading at that moment is the reference.
+- Leaving: button press (debounced 50 ms, `ButtonDebouncer`) or a later reading at least
+  `refill_drop_mv` (default 240 mV = 2 × hysteresis, assumed) below the reference.
+- Moisture sensor fault (any reading with status ≠ OK) → pump blocked and alarm; the next
+  valid reading resolves it. Light sensor fault (from the light gate) → alarm only; the
+  gate handles the failsafe itself.
+- Every alarm (`kTankEmpty`, `kMoistureSensor`, `kLightSensor`) is sent to the `Notifier`
+  once when it becomes active and once when it is resolved, never per measurement.
+
+**Status LED** (onboard L13 on GPIO13, the only LED; `led_on`): TankEmpty = 1 Hz blinking
+(500/500 ms); sensor fault = double flash every 2 s; pumping = 4 Hz; normal = 100 ms
+heartbeat every 5 s (mostly dark during the plant's dark phase). TankEmpty has priority
+over a fault, a fault over pumping.
+
 ## Faults
 
 | Fault | Detection | Reaction |
@@ -104,6 +121,7 @@ values are estimates until the real sensors and pumps are measured (Tasks 23/24)
 | `moist_hyst_mv` | 120 | 20–500 | mV | hysteresis against flapping |
 | `moist_samples` | 15 | 5–31 | count | samples per measurement (median) |
 | `rise_min_mv` | 50 | 10–1000 | mV | minimum fall after watering that counts as "moisture rose", assumed |
+| `refill_drop_mv` | 240 | 20–2000 | mV | in TankEmpty: a fall this large counts as refilled, assumed |
 | `sens_min_mv` | 100 | 0–1000 | mV | below: moisture sensor fault |
 | `sens_max_mv` | 2900 | 2000–3300 | mV | above: moisture sensor fault |
 | `settle_s` | 900 | 60–3600 | s | wait for the wet front before re-measuring |
