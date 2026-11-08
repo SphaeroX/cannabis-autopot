@@ -12,7 +12,7 @@
 | Air pump | 5 V USB aquarium pump + air stone + check valve, on **M2** | outside the housing |
 | Soil moisture | Capacitive v1.2 with LDO, 3.3 V, analog | [research/soil-moisture-sensor.md](research/soil-moisture-sensor.md) |
 | Light sensor | Analog phototransistor breakout ALS-PT19 (Adafruit 2748 type) on a 3-wire cable | placed where the grow light hits; not bought yet |
-| Refill button | Momentary push button, 12 mm panel mount (assumed standard part) | acknowledges "tank refilled"; see open point under the dimension table |
+| Refill button | Momentary push button, 12 mm panel mount (assumed standard part) | acknowledges "tank refilled"; the board's reset button cannot do this |
 | LEDs | 5 mm LEDs, red = tank empty (blinking), green = status | visible from outside; not bought yet |
 
 No step-up converter is needed. The board takes 3–6 V and both pumps are 5 V types.
@@ -51,9 +51,8 @@ bought yet: verify when it arrives and update this table. All values in mm.
 | LEDs | 5 mm LED; bore Ø 5.1 for a press fit, or Ø 6.5 with a plastic LED holder | 2 wires each, series resistor | Assumed |
 | Power plug | Barrel plug 5.5 / 2.1, plug body ≈ Ø 10 × 30 incl. strain relief | Opening in the housing ≥ Ø 12 in front of the board's jack | Assumed (standard plug) |
 
-Open point (Task 01): the owner suggests using the button already on the board instead of
-a separate refill button. That is the EN/reset button; see `Roadmap/README.md` for the
-outcome.
+The board's own button is EN/reset and cannot be read as an input, so the refill button is
+a separate 12 mm panel-mount part.
 
 ## Geometry baseline (CAD in SolidCraft, printed on a Sovol SV08, 350 × 350 × 345 mm)
 

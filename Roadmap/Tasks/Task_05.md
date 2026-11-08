@@ -62,7 +62,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - Belüftung gegen Kondenswasser und Spritzschutz: Umfang mit dem Nutzer klären.
 - Task 01 hat entschieden: kein MOSFET-Platz (siehe `Roadmap/README.md`).
-- Offen: Refill-Taster eigenständig (12 mm) oder Board-Taster per Stößel (nur sinnvoll, wenn das Board einen BOOT-Taster an GPIO0 hat). Vor Schritt 4 mit dem Nutzer klären, siehe `Roadmap/README.md`.
+- Refill-Taster: eigener 12-mm-Einbautaster (entschieden in Task 01, siehe `Roadmap/README.md`).
 
 ## Notizen zu diesem Task
 
