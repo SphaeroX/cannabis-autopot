@@ -71,23 +71,28 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- **Nutzerentscheidungen 2026-11-08:** alle vorgeschlagenen pub-Pakete freigegeben; App-ID `com.sphaerox.autopot`; Testgerät Android (kein Mac, iOS nur über Tests); **kein API-Schutz** (betrifft Tasks 21/22); Auftrag: Tasks bis zur fertigen App und reibungsloser Simulation selbstständig abarbeiten, der Nutzer testet danach real.
+- `permission_handler` wieder entfernt (Version 13 braucht Android SDK 37; flutter_blue_plus fragt die Rechte selbst an).
+- 26 App-Tests (Protobuf 6, Security 1 4 inkl. Referenzvektor, Provisioning 7, Setup-Controller 6, Setup-Seite 3). Reihenfolge: Protokoll-Tests zuerst rot, dann grün. **Abweichung von TDD:** `SetupController` wurde vor seinem Test geschrieben; die Tests wurden direkt danach, vor der UI, ergänzt.
+- Gefundene Fehler: oneof-Felder mit Wert 0 müssen gesendet werden (protobuf-c), `ProtoWriter.varintPresent`; das Warten auf das Scan-Ende blockierte die Auswahl im Widget-Test → Formular sofort, Scan-Stopp im Hintergrund.
+- `flutter analyze` sauber, `dart format` sauber, Debug-APK baut (`flutter build apk --debug`).
+- **Prüfprotokoll auf dem Handy: offen** (Nutzer testet am Ende real): Board ohne `.env`-WLAN bauen, `wifi_reset`, App → "Set up a new pot" → `AUTOPOT_XXXX`, Kopplungscode aus dem Boot-Log, WLAN und optional Telegram → "The pot is online at …".
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** Flutter-App `app/` (`com.sphaerox.autopot`), Theme aus den Design-Tokens, Lokalisierung (EN), `AppPrefs`, Feature `lib/setup/` mit eigener Implementierung von protocomm Security 1 und network_provisioning-Nachrichten über flutter_blue_plus, Setup-Seite mit Scan, Formular (inkl. Telegram), Fortschritt und Fehlertexten, App-Shell `app.dart` (ohne bekannten Topf → Einrichten). Android-Rechte und Gradle-Anpassung, iOS-Info.plist. Abweichung: Handy-Test offen (Nutzer testet am Ende), `permission_handler` entfernt.
+- **Learnings & Stolpersteine:** Security 1 nutzt EINEN AES-CTR-Schlüsselstrom für alle Nachrichten in beiden Richtungen (Reihenfolge entscheidend); `cryptography`s `DartAesCtr` zählt wie mbedtls über alle 16 Byte und unterstützt `keyStreamIndex`. protobuf-c sendet oneof-Skalare auch mit Wert 0. Windows: mit Git Bash angelegte Ordner können für Flutter nicht beschreibbar wirken; `build\unit_test_assets` kann nach Gradle gesperrt sein. flutter_blue_plus 1.34.5 braucht compileSdk ≥ 34 für alle Plugins.
+- **Wichtige Entscheidungen und ihre Gründe:** Eigenes Provisioning-Protokoll in Dart statt fertigem Paket, weil der eigene `telegram`-Endpunkt verschlüsselt im selben Security-1-Kanal laufen muss und die gängigen Pakete keine eigenen Endpunkte erlauben. Telegram wird VOR `apply` gesendet, weil die Firmware das Provisioning nach erfolgreichem WLAN beendet. State-Management ohne Paket.
+- **Auswirkungen auf Folge-Tasks:** Task 18 baut `lib/api/`, Discovery und die Tab-Shell (Status, History, Settings) und ersetzt `_PlaceholderHome` in `app.dart`. Für den Handy-Test die WLAN-Werte aus `.env` entfernen und am Board `wifi_reset`. Font Manrope ist noch nicht gebündelt (Plattform-Schrift, `kFontFamily`).
+- **Hinweise zu Tests und Befehlen:** `cd app && flutter test`, `flutter analyze`, `dart format --output=none --set-exit-if-changed .`, `flutter build apk --debug`. Referenzvektor: `~/.platformio/penv/.espidf-6.1.0/Scripts/python.exe app/tool/gen_security1_vector.py`.

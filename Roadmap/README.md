@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–16 erledigt: CAD abgeschlossen (Druckprüfung beim Nutzer), Firmware komplett im Sim-Modus (Regelung, BLE-Provisioning, REST-API mit mDNS, Telegram-Alarme am Handy bestätigt). Nächster Task: 17 (App-Durchstich und BLE-Setup).
+Stand: 2026-11-08 – Tasks 01–17 erledigt: Firmware komplett im Sim-Modus, Flutter-App angelegt mit BLE-Einrichtung (Handy-Test durch den Nutzer am Ende). Nutzerauftrag: Tasks bis zur fertigen App selbstständig abarbeiten. Nächster Task: 18 (Dashboard und Sim-Panel).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -34,7 +34,7 @@ Stand: 2026-11-08 – Tasks 01–16 erledigt: CAD abgeschlossen (Druckprüfung b
 | 14 | WLAN- und BLE-Provisioning | erledigt |
 | 15 | REST-API v1, mDNS, docs/api.md | erledigt |
 | 16 | Telegram-Alarme | erledigt |
-| 17 | App-Durchstich und BLE-Setup | offen |
+| 17 | App-Durchstich und BLE-Setup | erledigt (Handy-Test am Ende) |
 | 18 | Dashboard und Sim-Panel | offen |
 | 19 | Einstellungen und Kalibrierung | offen |
 | 20 | Verlauf end-to-end | offen |
@@ -90,4 +90,5 @@ Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkung
 - **[Task 13] Sim-Konsole auf dem Board:** `pio device monitor -p COM3`, Prompt `autopot>`, Befehle `speed`, `tank`, `soil`, `light`, `fault`, `button`, `status`, `help`. Start bei Sim-Zeit 20:00 mit ×60; erstes Gießen nach ≈ 4 min echt. Bis die App existiert, ist das der Weg, die Regelung am Board zu beobachten.
 - **[Task 15] Windows blockiert gelegentlich frisch gebaute Test-Programme** (`WinError 4551`, Anwendungssteuerung): eine zufällige Suite zeigt `ERRORED` ohne Compilerfehler. Einzeln mit `-f` wiederholen. Nach Änderungen an `firmware/src/idf_component.yml` ggf. `firmware/managed_components/` löschen (PermissionError).
 - **[Task 16] Bench-Betrieb:** `.env` enthält WLAN und Telegram; damit baut jede Firmware die Werte ein und überspringt die BLE-Einrichtung. Für den App-Test (Task 17) WLAN-Werte aus `.env` entfernen und am Board `wifi_reset` ausführen.
+- **[Task 17] Entscheidungen:** App-ID `com.sphaerox.autopot`; Testgerät Android (iOS nur Tests); **kein API-Schutz** (Nutzer, auch für Pumpe und OTA); pub-Pakete in `docs/architecture.md`. Für den Handy-Test WLAN-Werte aus `.env` entfernen, Board neu flashen, `wifi_reset`.
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).

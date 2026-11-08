@@ -83,6 +83,16 @@ without a compiler error. Re-run that suite with `-f test_<name>`; it is not a t
 `firmware/managed_components/` and run `touch firmware/CMakeLists.txt` so CMake reconfigures and
 fetches the components again; otherwise `mdns.h` / `network_provisioning/manager.h` are missing.
 
+**App on Windows (quirks):** folders created with Git Bash (`mkdir -p`) can carry ACLs that
+`flutter gen-l10n` rejects ("doesn't allow reading and writing"); create app folders with
+PowerShell or the editor. If `flutter test` cannot delete `build\unit_test_assets` (locked
+after a Gradle build), remove that folder and run again. Debug APK:
+`cd app && flutter build apk --debug`.
+
+**Security-1 reference vector:** `~/.platformio/penv/.espidf-6.1.0/Scripts/python.exe
+app/tool/gen_security1_vector.py` regenerates `app/test/setup/security1_vector.json`
+(ESP-IDF's Python ships `cryptography`).
+
 ## Which tests to run
 
 - Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.

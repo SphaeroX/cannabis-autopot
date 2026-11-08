@@ -132,11 +132,50 @@
 
 ## App
 
-- **Flutter (Dart), Android + iOS**, one codebase.
+- **Flutter (Dart), Android + iOS**, one codebase. Created in Task 17 with
+  `flutter create --org com.sphaerox --project-name autopot --platforms android,ios`
+  (application id **`com.sphaerox.autopot`**). SDK constraint `>=3.13.0 <4.0.0`, Flutter
+  `>=3.47.0` (developed with 3.47.9 stable). Test device: Android; iOS is covered by the
+  shared Dart tests only (no Mac).
 - Talks BLE only for setup. Afterwards it uses HTTP to the pot on the local network.
 - Notifications in the app are local only, shown while it can reach the pot. There is no push service.
-- Package choices (BLE, mDNS, charts, state management) are made and recorded here when
-  the app is created.
+- **State management:** Flutter's own `ChangeNotifier`/`ListenableBuilder`, no package.
+- **Structure** (`app/lib/`, by feature): `ui/theme.dart` (design tokens → two `ThemeData`
+  + `AutopotColors` extension), `l10n/` (English ARB, `gen-l10n`), `core/app_prefs.dart`
+  (pot address and theme on the phone), `setup/` (BLE provisioning), later `status/`,
+  `sim/`, `settings/`, `calibration/`, `history/`, `pump/`, `ota/`, `api/`.
+- **BLE provisioning in Dart** (`lib/setup/`): `protobuf.dart` (minimal proto3 writer/reader),
+  `prov_messages.dart` (protocomm session/sec1 and network_config messages, field numbers
+  from the `.proto` files), `security1.dart` (X25519 + SHA-256(PoP) XOR + AES-256-CTR with
+  the device random as full 128-bit counter, **one keystream for all messages in both
+  directions**, as in Espressif's `esp_prov`), `provisioning.dart` (session → Wi-Fi config →
+  `telegram` endpoint → apply → status polling), `ble_driver.dart` (flutter_blue_plus:
+  scan for `AUTOPOT_*`, service `1775244d-6b43-439b-877c-060f2d9bed07`, endpoints found by
+  their 0x2901 user descriptors, write-then-read per exchange, MTU 512 on Android).
+  The security-1 implementation is checked against a vector generated with the ESP-IDF
+  Python and Espressif's algorithm (`app/tool/gen_security1_vector.py`).
+- **Android build:** BLE/location permissions and cleartext HTTP in `AndroidManifest.xml`;
+  `android/build.gradle.kts` compiles all library plugins against API 36 (flutter_blue_plus
+  1.34.5 targets 33, its AndroidX dependencies need ≥ 34).
+
+### Accepted app packages (owner, 2026-11-08, Task 17; pinned exactly in `app/pubspec.yaml`)
+
+| Package | Version | Use |
+|---|---|---|
+| `flutter_blue_plus` | 1.34.5 | BLE scan/connect/GATT for provisioning (also requests the Android BLE permissions) |
+| `cryptography` | 2.9.0 | X25519, SHA-256, AES-CTR for protocomm security 1 |
+| `http` | 1.6.0 | REST client |
+| `multicast_dns` | 0.3.3+1 | mDNS discovery of `_autopot._tcp` |
+| `shared_preferences` | 2.5.6 | pot address and theme on the phone |
+| `path_provider` | 2.1.6 | local history storage |
+| `fl_chart` | 1.3.0 | history charts |
+| `file_picker` | 13.3.2 | choosing the firmware file for OTA |
+| `intl` | 0.20.3 | localisation (with `flutter_localizations`) |
+| `flutter_lints` (dev) | 6.0.0 | lints |
+| `mocktail` (dev) | 1.0.5 | mocks in tests |
+
+`permission_handler` was approved but removed again: version 13 requires Android SDK 37,
+and `flutter_blue_plus` handles the BLE permission requests itself.
 
 ## CAD
 
