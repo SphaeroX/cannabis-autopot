@@ -26,6 +26,8 @@ struct ApiState {
     QueueHandle_t sim_commands = nullptr;
     QueueHandle_t calibration_requests = nullptr;  // CalibrationRequest, length 1
     QueueHandle_t calibration_replies = nullptr;   // CalibrationOutcome, length 1
+    QueueHandle_t manual_requests = nullptr;       // ManualRequest, length 1
+    QueueHandle_t manual_replies = nullptr;        // ManualOutcome, length 1
     HistoryLog* history = nullptr;                 // nullptr if the partition is missing
     SemaphoreHandle_t history_mutex = nullptr;     // guards `history` (append vs. read)
 };

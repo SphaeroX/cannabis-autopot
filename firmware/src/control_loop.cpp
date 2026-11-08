@@ -271,6 +271,20 @@ void control_task(void* arg) {
         const uint64_t sim_ms = clock.now(now_real);
         model.advance(sim_ms);
 
+        ManualRequest manual;
+        if (xQueueReceive(ctx->api->manual_requests, &manual, 0) == pdTRUE) {
+            const ManualOutcome outcome = runtime.request_manual(manual, sim_ms);
+            if (outcome.result == ManualResult::kStarted) {
+                // From the granted runtime, so a clamped run books what was really pumped.
+                sampler.add_pumped(pumped_ml(outcome.run_ms, ctx->config.pump_flow_mlmin));
+            }
+            ESP_LOGI(TAG, "manual run (%s): result %d, %lu ms%s",
+                     manual.override_safety ? "override" : "normal",
+                     static_cast<int>(outcome.result), static_cast<unsigned long>(outcome.run_ms),
+                     outcome.clamped ? " (clamped)" : "");
+            xQueueOverwrite(ctx->api->manual_replies, &outcome);
+        }
+
         const bool raw_button = io.button_pressed();
         if (reset_gesture.update(raw_button, now_real)) {
             network_reset_and_restart();  // held 10 s: forget Wi-Fi/Telegram, re-provision
@@ -410,6 +424,8 @@ ApiState* start_control_loop(const Config& config) {
     api.calibration_requests = xQueueCreate(1, sizeof(CalibrationRequest));
     api.calibration_replies = xQueueCreate(1, sizeof(CalibrationOutcome));
     api.history_mutex = xSemaphoreCreateMutex();
+    api.manual_requests = xQueueCreate(1, sizeof(ManualRequest));
+    api.manual_replies = xQueueCreate(1, sizeof(ManualOutcome));
     static PartitionFlash history_flash;
     if (history_flash.ok()) {
         static HistoryLog history(history_flash);

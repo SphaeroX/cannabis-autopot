@@ -155,7 +155,10 @@ Fields for later tasks are added to the same table (`kFields` and `kConfigFieldC
   "Alarms and Telegram"; the values are confirmed by the owner (2026-11-08).
 - The app shows the same alarms when it reaches the pot on the local network.
 - Manual watering / pump test from the app must respect the TankEmpty and sensor-fault
-  states. The user may override them explicitly.
+  states. The user may override them explicitly. Implemented in Task 21
+  (`Runtime::request_manual`, `POST /api/v1/pump-test`): too long requests are capped at the
+  hard maximum, not refused; a manual run is never evaluated (no TankEmpty from it) and is
+  refused with `busy` while the pump runs or a run waits for its evaluation.
 
 ## Operating rules (for the user guide)
 

@@ -24,6 +24,13 @@ uint32_t portion_runtime_ms(int32_t ml, int32_t flow_ml_min) {
     return static_cast<uint32_t>(static_cast<int64_t>(ml) * 60000 / flow_ml_min);
 }
 
+int32_t pumped_ml(uint32_t run_ms, int32_t flow_ml_min) {
+    if (flow_ml_min <= 0) {
+        return 0;
+    }
+    return static_cast<int32_t>(static_cast<int64_t>(run_ms) * flow_ml_min / 60000);
+}
+
 int32_t ramp_power_pct(uint64_t elapsed_ms, uint32_t ramp_ms) {
     if (ramp_ms == 0 || elapsed_ms >= ramp_ms) {
         return 100;
@@ -66,6 +73,26 @@ TickResult WateringController::start_pump(uint64_t now_ms, int32_t ml, int32_t b
     return result;
 }
 
+uint32_t WateringController::start_manual(uint64_t now_ms, uint32_t run_ms, bool override_safety) {
+    if (busy()) {
+        return 0;
+    }
+    if (!started_) {
+        started_ = true;
+        next_measure_ms_ = now_ms;
+    }
+    const uint32_t granted = safety_.start(run_ms, now_ms);
+    if (granted == 0) {
+        return 0;
+    }
+    manual_ = true;
+    manual_override_ = override_safety;
+    pump_start_ms_ = now_ms;
+    state_ = WateringState::kPumping;
+    pump_.set_power_pct(ramp_power_pct(0, settings_.ramp_ms));
+    return granted;
+}
+
 TickResult WateringController::tick(uint64_t now_ms, const WateringInputs& inputs) {
     if (!started_) {
         started_ = true;
@@ -75,10 +102,17 @@ TickResult WateringController::tick(uint64_t now_ms, const WateringInputs& input
     TickResult result;
 
     if (state_ == WateringState::kPumping) {
-        if (!inputs.pump_allowed || !safety_.is_on(now_ms)) {
+        const bool blocked = !inputs.pump_allowed && !(manual_ && manual_override_);
+        if (blocked || !safety_.is_on(now_ms)) {
             stop_pump();
-            state_ = WateringState::kWaiting;
-            wait_until_ms_ = now_ms + settings_.settle_ms;
+            if (manual_) {
+                manual_ = false;  // manual runs are not evaluated
+                manual_override_ = false;
+                state_ = WateringState::kCooldown;
+            } else {
+                state_ = WateringState::kWaiting;
+                wait_until_ms_ = now_ms + settings_.settle_ms;
+            }
             result.event = WateringEvent::kPumpStopped;
             return result;
         }

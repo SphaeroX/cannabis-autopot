@@ -615,4 +615,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendTitle => 'Last 24 hours';
+
+  @override
+  String get waterTitle => 'Manual watering';
+
+  @override
+  String get waterHint =>
+      'Runs the pump once now. The pot\'s safety limits still apply.';
+
+  @override
+  String get waterNow => 'Water now';
+
+  @override
+  String get waterDialogTitle => 'Water now?';
+
+  @override
+  String get waterAmount => 'Amount (ml)';
+
+  @override
+  String get waterAmountInvalid => 'Enter 1 to 500 ml.';
+
+  @override
+  String get waterCancel => 'Cancel';
+
+  @override
+  String get waterConfirm => 'Water';
+
+  @override
+  String waterStarted(int ml, int seconds) {
+    return 'Pumping $ml ml ($seconds s).';
+  }
+
+  @override
+  String waterClamped(int seconds) {
+    return 'Pumping for $seconds s, the hard maximum. Less water than requested.';
+  }
+
+  @override
+  String get waterBusy => 'The pot is already watering. Try again in a moment.';
+
+  @override
+  String get waterOverrideTitle => 'Safety lock active';
+
+  @override
+  String get waterBlockedTank =>
+      'The pot reports an empty tank. Pumping dry can damage the pump.';
+
+  @override
+  String get waterBlockedSensor =>
+      'The moisture sensor reports a fault, so the pot cannot check the soil.';
+
+  @override
+  String get waterOverrideQuestion =>
+      'Pump anyway? Only do this if you have checked the pot.';
+
+  @override
+  String get waterOverride => 'Pump anyway';
 }

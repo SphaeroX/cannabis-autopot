@@ -252,6 +252,14 @@ void test_watering_sensor_fault_reports_and_does_not_pump() {
     TEST_ASSERT_EQUAL(0, rig.pump.nonzero_commands);
 }
 
+void test_pumped_ml_from_runtime() {
+    TEST_ASSERT_EQUAL_INT32(50, autopot::pumped_ml(25000, 120));
+    TEST_ASSERT_EQUAL_INT32(60, autopot::pumped_ml(30000, 120));  // clamped 100 ml request
+    TEST_ASSERT_EQUAL_INT32(0, autopot::pumped_ml(0, 120));
+    TEST_ASSERT_EQUAL_INT32(0, autopot::pumped_ml(25000, 0));
+    TEST_ASSERT_EQUAL_INT32(120, autopot::pumped_ml(60000, 120));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_watering_settings_come_from_config);
@@ -271,5 +279,6 @@ int main() {
     RUN_TEST(test_watering_blocked_pump_never_starts);
     RUN_TEST(test_watering_block_during_run_stops_pump_immediately);
     RUN_TEST(test_watering_sensor_fault_reports_and_does_not_pump);
+    RUN_TEST(test_pumped_ml_from_runtime);
     return UNITY_END();
 }

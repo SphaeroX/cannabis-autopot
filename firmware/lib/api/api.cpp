@@ -597,6 +597,89 @@ size_t write_history_json(const HistoryRecord* records, size_t count, bool more,
     return w.length();
 }
 
+namespace {
+
+struct PumpTestCtx {
+    PatchResult result;
+    ManualRequest request{0, 0, false};
+    bool has_water = false;
+    bool has_ms = false;
+};
+
+void on_pump_test_pair(const char* key, const JsonValue& value, void* raw) {
+    auto* ctx = static_cast<PumpTestCtx*>(raw);
+    int32_t parsed = 0;
+    if (std::strcmp(key, "water_ml") == 0) {
+        if (take_int(ctx->result, key, value, 1, kManualMaxWaterMl, &parsed)) {
+            ctx->request.water_ml = parsed;
+            ctx->has_water = true;
+        }
+    } else if (std::strcmp(key, "pump_ms") == 0) {
+        if (take_int(ctx->result, key, value, 1, static_cast<int32_t>(kManualMaxPumpMs), &parsed)) {
+            ctx->request.pump_ms = static_cast<uint32_t>(parsed);
+            ctx->has_ms = true;
+        }
+    } else if (std::strcmp(key, "override") == 0) {
+        if (value.kind != JsonValueKind::kBool) {
+            add_error(ctx->result, key, FieldErrorReason::kInvalidValue);
+        } else {
+            ctx->request.override_safety = value.boolean;
+        }
+    } else {
+        add_error(ctx->result, key, FieldErrorReason::kUnknownKey);
+    }
+}
+
+}  // namespace
+
+PatchResult parse_pump_test_json(const char* body, size_t len, ManualRequest* request) {
+    PumpTestCtx ctx;
+    if (!parse_flat_json(body, len, &on_pump_test_pair, &ctx)) {
+        PatchResult invalid;
+        invalid.http_status = 400;
+        invalid.invalid_json = true;
+        return invalid;
+    }
+    if (ctx.result.http_status == 200 && ctx.has_water == ctx.has_ms) {
+        add_error(ctx.result, ctx.has_water ? "pump_ms" : "water_ml",
+                  FieldErrorReason::kInvalidValue);  // exactly one amount is required
+    }
+    if (ctx.result.http_status == 200) {
+        *request = ctx.request;
+    }
+    return ctx.result;
+}
+
+int pump_test_http_status(const ManualOutcome& outcome) {
+    return outcome.result == ManualResult::kStarted ? 200 : 409;
+}
+
+size_t write_pump_test_response(const ManualOutcome& outcome, int32_t water_ml,
+                                bool override_safety, char* out, size_t cap) {
+    JsonWriter w(out, cap);
+    w.begin_object();
+    switch (outcome.result) {
+        case ManualResult::kStarted:
+            w.bool_field("started", true)
+                .int_field("run_ms", outcome.run_ms)
+                .int_field("water_ml", water_ml)
+                .bool_field("clamped", outcome.clamped)
+                .bool_field("override", override_safety);
+            break;
+        case ManualResult::kBlockedTankEmpty:
+            w.string_field("error", "blocked").string_field("reason", "tank_empty");
+            break;
+        case ManualResult::kBlockedSensorFault:
+            w.string_field("error", "blocked").string_field("reason", "moisture_fault");
+            break;
+        case ManualResult::kBusy:
+            w.string_field("error", "busy");
+            break;
+    }
+    w.end_object();
+    return w.length();
+}
+
 size_t write_restart_response(char* out, size_t cap) {
     JsonWriter w(out, cap);
     w.begin_object().bool_field("restarting", true).end_object();

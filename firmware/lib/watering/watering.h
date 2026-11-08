@@ -32,6 +32,8 @@ WateringSettings watering_settings(const Config& config);
 
 // Runtime for `ml` at `flow_ml_min`; 0 for non-positive inputs.
 uint32_t portion_runtime_ms(int32_t ml, int32_t flow_ml_min);
+// Inverse: water moved in run_ms at the given flow (0 for flow <= 0).
+int32_t pumped_ml(uint32_t run_ms, int32_t flow_ml_min);
 
 // Linear soft start: 0 % at elapsed 0, 100 % from ramp_ms on (ramp_ms 0 = full power).
 int32_t ramp_power_pct(uint64_t elapsed_ms, uint32_t ramp_ms);
@@ -78,6 +80,15 @@ class WateringController {
     // Schedules the next regular measurement for now (e.g. after a refill acknowledgement).
     void measure_now() { measure_due_ = true; }
 
+    // Manual run (Task 21): starts the pump for run_ms (capped by PumpSafety). Returns the
+    // granted runtime, 0 if busy (pumping or waiting for an evaluation). A manual run is
+    // not evaluated afterwards (no TankEmpty detection); with override_safety it keeps
+    // running even while pump_allowed is false.
+    uint32_t start_manual(uint64_t now_ms, uint32_t run_ms, bool override_safety);
+    bool busy() const {
+        return state_ == WateringState::kPumping || state_ == WateringState::kWaiting;
+    }
+
    private:
     void update_demand(int32_t mv);
     TickResult start_pump(uint64_t now_ms, int32_t ml, int32_t before_mv);
@@ -89,6 +100,8 @@ class WateringController {
     PumpSafety safety_;
     WateringState state_ = WateringState::kIdle;
     bool started_ = false;
+    bool manual_ = false;
+    bool manual_override_ = false;
     bool measure_due_ = false;
     bool demand_ = false;
     int32_t pending_ml_ = 0;

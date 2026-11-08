@@ -319,5 +319,38 @@
     }
   },
   "historyOffline": "Showing saved history; the pot is not reachable.",
-  "trendTitle": "Last 24 hours"
+  "trendTitle": "Last 24 hours",
+  "waterTitle": "Manual watering",
+  "waterHint": "Runs the pump once now. The pot's safety limits still apply.",
+  "waterNow": "Water now",
+  "waterDialogTitle": "Water now?",
+  "waterAmount": "Amount (ml)",
+  "waterAmountInvalid": "Enter 1 to 500 ml.",
+  "waterCancel": "Cancel",
+  "waterConfirm": "Water",
+  "waterStarted": "Pumping {ml} ml ({seconds} s).",
+  "@waterStarted": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "waterClamped": "Pumping for {seconds} s, the hard maximum. Less water than requested.",
+  "@waterClamped": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "waterBusy": "The pot is already watering. Try again in a moment.",
+  "waterOverrideTitle": "Safety lock active",
+  "waterBlockedTank": "The pot reports an empty tank. Pumping dry can damage the pump.",
+  "waterBlockedSensor": "The moisture sensor reports a fault, so the pot cannot check the soil.",
+  "waterOverrideQuestion": "Pump anyway? Only do this if you have checked the pot.",
+  "waterOverride": "Pump anyway"
 }

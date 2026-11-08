@@ -203,6 +203,35 @@ esp_err_t post_restart(httpd_req_t* req) {
     return ESP_OK;
 }
 
+esp_err_t post_pump_test(httpd_req_t* req) {
+    static char body[kMaxBody];
+    static char out[kMaxResponse];
+    size_t body_len = 0;
+    if (!read_body(req, body, sizeof(body), &body_len)) {
+        return ESP_OK;
+    }
+    ManualRequest request{0, 0, false};
+    const PatchResult parsed = parse_pump_test_json(body, body_len, &request);
+    if (parsed.http_status != 200) {
+        if (parsed.invalid_json) {
+            return send_error(req, 400, "invalid_json");
+        }
+        const size_t len = write_config_patch_response(parsed, out, sizeof(out));
+        return send_json(req, 400, out, len);
+    }
+    xQueueReset(g_state->manual_replies);
+    if (xQueueSend(g_state->manual_requests, &request, 0) != pdTRUE) {
+        return send_error(req, 503, "busy");
+    }
+    ManualOutcome outcome;
+    if (xQueueReceive(g_state->manual_replies, &outcome, pdMS_TO_TICKS(3000)) != pdTRUE) {
+        return send_error(req, 503, "timeout");
+    }
+    const size_t len = write_pump_test_response(outcome, request.water_ml, request.override_safety,
+                                                out, sizeof(out));
+    return send_json(req, pump_test_http_status(outcome), out, len);
+}
+
 esp_err_t get_history(httpd_req_t* req) {
     static char out[24 * 1024];  // kHistoryPageMax records at ~170 bytes each
     static HistoryRecord page[kHistoryPageMax];
@@ -268,6 +297,7 @@ void start_http_api(ApiState* state) {
     register_uri("/api/v1/calibration", HTTP_POST, &post_calibration);
     register_uri("/api/v1/restart", HTTP_POST, &post_restart);
     register_uri("/api/v1/history", HTTP_GET, &get_history);
+    register_uri("/api/v1/pump-test", HTTP_POST, &post_pump_test);
     register_uri("/api/v1/sim", HTTP_GET, &get_sim);
     register_uri("/api/v1/sim", HTTP_PUT, &put_sim);
     ESP_LOGI(TAG, "REST API v1 listening on port 80");

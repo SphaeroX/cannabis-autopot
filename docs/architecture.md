@@ -173,6 +173,12 @@
   `POST /calibration`). Firmware: calibration requests go through a queue to the control
   task, which measures fresh, validates (`apply_calibration`) and saves to NVS;
   `POST /restart` restarts after 0.5 s. Config changes apply after a restart.
+- **Manual watering (Task 21):** `WateringController::start_manual` (run not evaluated,
+  override keeps it running while `pump_allowed` is false), `Runtime::request_manual`
+  (TankEmpty / moisture fault lock, busy, cap), `POST /api/v1/pump-test` through a length-1
+  queue pair to the control task (like calibration). App `lib/pump/WaterNowCard` on the
+  status tab (`HomeShell.defaultStatusExtras`): amount dialog with the configured portion,
+  then a second, red override dialog when the pot refuses.
 - **History (Task 20):** firmware `lib/history/` (16-byte `HistoryRecord` with CRC-8,
   `HistoryLog` ring buffer over the `history` partition through `FlashBackend`: entering a
   sector erases it, torn records are skipped and never rewritten, seq → slot is computed,

@@ -9,6 +9,7 @@
 #include "light_gate.h"
 #include "moisture.h"
 #include "plant_sim.h"
+#include "runtime.h"
 #include "safety.h"
 #include "sim_command.h"
 #include "watering.h"
@@ -113,6 +114,18 @@ size_t write_calibration_request_error(const PatchResult& result, char* out, siz
 size_t write_calibration_response(const CalibrationOutcome& outcome, char* out, size_t cap);
 
 size_t write_restart_response(char* out, size_t cap);
+
+// --- Task 21: manual watering / pump test ------------------------------------------
+
+constexpr int32_t kManualMaxWaterMl = 500;
+constexpr uint32_t kManualMaxPumpMs = 600000;  // longer requests are invalid; ≤ this is capped
+
+// POST /api/v1/pump-test: exactly one of water_ml (1..500) or pump_ms (1..600000), optional
+// override (bool).
+PatchResult parse_pump_test_json(const char* body, size_t len, ManualRequest* request);
+int pump_test_http_status(const ManualOutcome& outcome);  // 200 started, 409 otherwise
+size_t write_pump_test_response(const ManualOutcome& outcome, int32_t water_ml,
+                                bool override_safety, char* out, size_t cap);
 
 // --- Task 20: history ----------------------------------------------------------------
 

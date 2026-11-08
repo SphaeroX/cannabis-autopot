@@ -5,6 +5,7 @@ import '../core/app_prefs.dart';
 import '../history/history_page.dart';
 import '../history/history_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../pump/water_now_card.dart';
 import '../settings/settings_page.dart';
 import '../status/status_controller.dart';
 import '../status/status_page.dart';
@@ -41,6 +42,18 @@ class HomeShell extends StatefulWidget {
   )?
   statusExtras;
   final TabBuilder? trend;
+
+  /// Default extras on the status tab: "Water now" (Task 21).
+  static List<Widget> defaultStatusExtras(
+    ApiClient api,
+    StatusController status,
+  ) => [
+    WaterNowCard(
+      api: api,
+      defaultMl: status.config?['portion_ml'],
+      onStarted: status.refresh,
+    ),
+  ];
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -100,7 +113,8 @@ class _HomeShellState extends State<HomeShell> {
         controller: _status,
         host: widget.host,
         extraActions:
-            widget.statusExtras?.call(context, _api, _status) ?? const [],
+            widget.statusExtras?.call(context, _api, _status) ??
+            HomeShell.defaultStatusExtras(_api, _status),
         trend:
             widget.trend?.call(context, _api, _status) ??
             TrendCard(repository: _history, config: _status.config),

@@ -1191,6 +1191,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last 24 hours'**
   String get trendTitle;
+
+  /// No description provided for @waterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual watering'**
+  String get waterTitle;
+
+  /// No description provided for @waterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs the pump once now. The pot\'s safety limits still apply.'**
+  String get waterHint;
+
+  /// No description provided for @waterNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Water now'**
+  String get waterNow;
+
+  /// No description provided for @waterDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Water now?'**
+  String get waterDialogTitle;
+
+  /// No description provided for @waterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (ml)'**
+  String get waterAmount;
+
+  /// No description provided for @waterAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 500 ml.'**
+  String get waterAmountInvalid;
+
+  /// No description provided for @waterCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get waterCancel;
+
+  /// No description provided for @waterConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get waterConfirm;
+
+  /// No description provided for @waterStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Pumping {ml} ml ({seconds} s).'**
+  String waterStarted(int ml, int seconds);
+
+  /// No description provided for @waterClamped.
+  ///
+  /// In en, this message translates to:
+  /// **'Pumping for {seconds} s, the hard maximum. Less water than requested.'**
+  String waterClamped(int seconds);
+
+  /// No description provided for @waterBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot is already watering. Try again in a moment.'**
+  String get waterBusy;
+
+  /// No description provided for @waterOverrideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety lock active'**
+  String get waterOverrideTitle;
+
+  /// No description provided for @waterBlockedTank.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot reports an empty tank. Pumping dry can damage the pump.'**
+  String get waterBlockedTank;
+
+  /// No description provided for @waterBlockedSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'The moisture sensor reports a fault, so the pot cannot check the soil.'**
+  String get waterBlockedSensor;
+
+  /// No description provided for @waterOverrideQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Pump anyway? Only do this if you have checked the pot.'**
+  String get waterOverrideQuestion;
+
+  /// No description provided for @waterOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Pump anyway'**
+  String get waterOverride;
 }
 
 class _AppLocalizationsDelegate

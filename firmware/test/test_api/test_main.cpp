@@ -505,6 +505,57 @@ void test_api_history_query_defaults_and_limits() {
     TEST_ASSERT_EQUAL(1, limit);
 }
 
+void test_api_pump_test_request_parses_volume_and_override() {
+    const std::string body = read_fixture("pump_test_request.json");
+    autopot::ManualRequest req{};
+    const PatchResult r = autopot::parse_pump_test_json(body.c_str(), body.size(), &req);
+    TEST_ASSERT_EQUAL(200, r.http_status);
+    TEST_ASSERT_EQUAL_INT32(50, req.water_ml);
+    TEST_ASSERT_EQUAL_UINT32(0, req.pump_ms);
+    TEST_ASSERT_FALSE(req.override_safety);
+    const char* ms = R"({"pump_ms": 5000, "override": true})";
+    autopot::parse_pump_test_json(ms, std::strlen(ms), &req);
+    TEST_ASSERT_EQUAL_UINT32(5000, req.pump_ms);
+    TEST_ASSERT_TRUE(req.override_safety);
+}
+
+void test_api_pump_test_request_needs_exactly_one_amount() {
+    autopot::ManualRequest req{};
+    const char* bad[] = {R"({})",
+                         R"({"water_ml": 10, "pump_ms": 100})",
+                         R"({"water_ml": 0})",
+                         R"({"water_ml": 9999})",
+                         R"({"pump_ms": 0})",
+                         R"({"pump_ms": 600001})",
+                         R"({"override": true})",
+                         R"({"water_ml": 10, "override": 1})",
+                         R"({"water_ml": 10, "x": 1})"};
+    for (const char* body : bad) {
+        const PatchResult r = autopot::parse_pump_test_json(body, std::strlen(body), &req);
+        TEST_ASSERT_EQUAL_MESSAGE(400, r.http_status, body);
+    }
+}
+
+void test_api_pump_test_responses_match_fixtures() {
+    const autopot::ManualOutcome started{autopot::ManualResult::kStarted, 25000, false};
+    size_t len = autopot::write_pump_test_response(started, 50, false, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("pump_test_response.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+    const autopot::ManualOutcome blocked{autopot::ManualResult::kBlockedTankEmpty, 0, false};
+    len = autopot::write_pump_test_response(blocked, 50, false, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("pump_test_blocked_response.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+    TEST_ASSERT_EQUAL(409, autopot::pump_test_http_status(blocked));
+    TEST_ASSERT_EQUAL(200, autopot::pump_test_http_status(started));
+    const autopot::ManualOutcome busy{autopot::ManualResult::kBusy, 0, false};
+    len = autopot::write_pump_test_response(busy, 0, false, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(R"({"error":"busy"})", std::string(g_buf, len).c_str());
+    const autopot::ManualOutcome fault{autopot::ManualResult::kBlockedSensorFault, 0, false};
+    len = autopot::write_pump_test_response(fault, 0, false, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(R"({"error":"blocked","reason":"moisture_fault"})",
+                             std::string(g_buf, len).c_str());
+}
+
 void test_api_restart_response_matches_fixture() {
     const size_t len = autopot::write_restart_response(g_buf, sizeof(g_buf));
     TEST_ASSERT_EQUAL_STRING(compact(read_fixture("restart_response.json")).c_str(),
@@ -544,6 +595,9 @@ int main() {
     RUN_TEST(test_api_calibration_request_error_has_its_own_name);
     RUN_TEST(test_api_restart_response_matches_fixture);
     RUN_TEST(test_api_history_page_matches_fixture);
+    RUN_TEST(test_api_pump_test_request_parses_volume_and_override);
+    RUN_TEST(test_api_pump_test_request_needs_exactly_one_amount);
+    RUN_TEST(test_api_pump_test_responses_match_fixtures);
     RUN_TEST(test_api_empty_history_page);
     RUN_TEST(test_api_history_query_defaults_and_limits);
     return UNITY_END();

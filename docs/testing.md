@@ -78,6 +78,8 @@ project app, Task 17).
 **Windows "WinError 4551" (application control policy):** Windows Smart App Control
 sometimes blocks a freshly built native test program, so a random suite shows `ERRORED`
 without a compiler error. Re-run that suite with `-f test_<name>`; it is not a test failure.
+If the same suite stays blocked, delete `firmware/.pio/build/native` (PowerShell
+`Remove-Item -Recurse -Force .pio\build\native`) and run it again.
 
 **Component manager "PermissionError"** (often on `espressif__json_generator\include`): delete
 `firmware/managed_components/` and run `touch firmware/CMakeLists.txt` so CMake reconfigures and

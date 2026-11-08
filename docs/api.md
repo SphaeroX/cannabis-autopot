@@ -12,8 +12,9 @@
   `_http._tcp` on port 80 with TXT records `api=v1`, `path=/api/v1`.
 - **Available** once the pot has joined the Wi-Fi (after BLE provisioning or with bench
   credentials, see `docs/architecture.md`).
-- **Authentication: none in v1** (assumption, Task 15). Must be decided before the pump test
-  (Task 21) and OTA (Task 22) endpoints exist.
+- **Authentication: none** (owner's decision, 2026-11-08), also for the pump test and OTA:
+  anyone on the home LAN can use the API. The pump stays protected by its hard maximum
+  runtime and the TankEmpty/sensor-fault lock.
 - **Secrets never appear** in any response (Wi-Fi, Telegram token/chat id, PoP).
 - Field names are `snake_case` with unit suffixes (`_mv`, `_ml`, `_s`, `_pct`, `_min`).
 - Unknown paths: `404` (ESP-IDF default body).
@@ -29,7 +30,8 @@ All error bodies are JSON objects with an `error` code:
 | 400 | `read_failed` | the request body could not be read |
 | 409 | `not_in_sim_mode` | `/sim` while `op_mode` is `real` |
 | 409 | `sensor_fault` | calibration while the moisture sensor reports a fault |
-| 503 | `busy`, `timeout` | calibration already running / no answer from the control task |
+| 409 | `blocked`, `busy` | pump test refused (see `POST /api/v1/pump-test`) |
+| 503 | `busy`, `timeout` | calibration or pump test already queued / no answer from the control task |
 | 413 | `body_too_large` | body ≥ 1 KB |
 | 500 | `save_failed`, `queue_full`, `overflow` | internal error |
 
@@ -106,6 +108,26 @@ as `moist_dry_mv` / `moist_wet_mv`; applies after a restart.
 Restarts the pot 0.5 s after answering `200` [`{"restarting": true}`](../tests/api/restart_response.json).
 Use it after config or calibration changes.
 
+## `POST /api/v1/pump-test`
+
+Manual watering / pump test. Body: exactly one of `water_ml` (1–500) or `pump_ms`
+(1–600000), optional `override` (bool, default `false`); unknown keys are rejected with
+`400 invalid_config` and a `fields` list. Example request:
+[`pump_test_request.json`](../tests/api/pump_test_request.json).
+
+- `water_ml` is converted with `pump_flow_mlmin`. Every run is **capped** (not refused) at
+  the hard maximum `pump_max_run_s` (≤ 30 s); `clamped: true` says so.
+- Without `override`, TankEmpty and a moisture-sensor fault refuse the run. With
+  `override: true` it runs anyway and keeps running while the lock is active (still capped).
+- A manual run is not evaluated afterwards (no TankEmpty detection) and is booked in the
+  history as `run_ms × flow`. In sim mode it waters the model.
+
+| HTTP | Body | When |
+|---|---|---|
+| 200 | `{"started": true, "run_ms", "water_ml", "clamped", "override"}` | started; [`pump_test_response.json`](../tests/api/pump_test_response.json) (`water_ml` 0 for a `pump_ms` request) |
+| 409 | `{"error": "blocked", "reason": "tank_empty" \| "moisture_fault"}` | locked, no override; [`pump_test_blocked_response.json`](../tests/api/pump_test_blocked_response.json) |
+| 409 | `{"error": "busy"}` | the pump runs or a run is waiting for its evaluation |
+
 ## `GET /api/v1/history?since=<seq>&limit=<n>`
 
 Stored samples (one every 10 minutes of control time; in sim mode time-lapsed), oldest
@@ -156,7 +178,7 @@ Response `200` `{"accepted": <number of commands>}`; example request/response:
 
 ## Not yet available
 
-Pump test (Task 21), OTA (Task 22).
+OTA (Task 22).
 
 ---
 Maintenance: update together with firmware and app whenever an endpoint or field changes.

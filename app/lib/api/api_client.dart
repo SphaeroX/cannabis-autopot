@@ -143,6 +143,38 @@ class ApiClient {
     throw ApiException(ApiErrorKind.server, 'HTTP ${r.statusCode}');
   }
 
+  /// Manual watering. Blocked (tank empty, sensor fault) and busy come back as results;
+  /// repeat with [override] after the user confirmed the risk.
+  Future<PumpTestResult> pumpTest({
+    required int waterMl,
+    bool override = false,
+  }) async {
+    final r = await _send(
+      _http.post(
+        _uri('pump-test'),
+        headers: _jsonHeaders,
+        body: jsonEncode({'water_ml': waterMl, 'override': override}),
+      ),
+    );
+    if (r.statusCode == 200) {
+      final j = _object(r);
+      return PumpTestResult(
+        started: j['started'] == true,
+        runMs: j['run_ms'] as int? ?? 0,
+        clamped: j['clamped'] == true,
+      );
+    }
+    if (r.statusCode == 409) {
+      final j = _object(r);
+      return PumpTestResult(
+        started: false,
+        error: j['error'] as String? ?? 'blocked',
+        reason: j['reason'] as String?,
+      );
+    }
+    throw ApiException(ApiErrorKind.server, 'HTTP ${r.statusCode}');
+  }
+
   Future<bool> restart() async {
     final r = await _send(_http.post(_uri('restart')));
     return _parse(r, (j) => j['restarting'] == true);

@@ -26,27 +26,35 @@ class MemoryStorage implements HistoryStorage {
   }
 }
 
-HistoryRecord rec(int seq, {int ts = 0, int mv = 2000, int pumped = 0, bool dark = false}) =>
-    HistoryRecord(
-      seq: seq,
-      ts: ts == 0 ? 1794168000 + seq * 600 : ts,
-      moistureMv: mv,
-      lightMv: dark ? 50 : 2200,
-      pumpedMl: pumped,
-      dark: dark,
-      pump: pumped > 0,
-      tankEmpty: false,
-      moistureFault: false,
-      lightFault: false,
-    );
+HistoryRecord rec(
+  int seq, {
+  int ts = 0,
+  int mv = 2000,
+  int pumped = 0,
+  bool dark = false,
+}) => HistoryRecord(
+  seq: seq,
+  ts: ts == 0 ? 1794168000 + seq * 600 : ts,
+  moistureMv: mv,
+  lightMv: dark ? 50 : 2200,
+  pumpedMl: pumped,
+  dark: dark,
+  pump: pumped > 0,
+  tankEmpty: false,
+  moistureFault: false,
+  lightFault: false,
+);
 
-HistoryPageData page(List<HistoryRecord> records, {bool more = false, int? newest}) =>
-    HistoryPageData(
-      records: records,
-      next: records.isEmpty ? 0 : records.last.seq,
-      more: more,
-      newest: newest ?? (records.isEmpty ? 0 : records.last.seq),
-    );
+HistoryPageData page(
+  List<HistoryRecord> records, {
+  bool more = false,
+  int? newest,
+}) => HistoryPageData(
+  records: records,
+  next: records.isEmpty ? 0 : records.last.seq,
+  more: more,
+  newest: newest ?? (records.isEmpty ? 0 : records.last.seq),
+);
 
 void main() {
   setUpAll(registerApiFallbacks);
@@ -79,8 +87,9 @@ void main() {
     });
 
     test('syncs all pages and stores them', () async {
-      when(() => api.getHistory(since: 0, limit: any(named: 'limit')))
-          .thenAnswer((_) async => page([rec(1), rec(2)], more: true, newest: 3));
+      when(
+        () => api.getHistory(since: 0, limit: any(named: 'limit')),
+      ).thenAnswer((_) async => page([rec(1), rec(2)], more: true, newest: 3));
       when(() => api.getHistory(since: 2, limit: any(named: 'limit')))
           .thenAnswer((_) async => page([rec(3)]));
       final repo = HistoryRepository(api, storage);
@@ -102,7 +111,9 @@ void main() {
     });
 
     test('a pot with a lower newest seq was reset: start over', () async {
-      storage.data = jsonEncode([for (var i = 1; i <= 50; i++) rec(i).toJson()]);
+      storage.data = jsonEncode([
+        for (var i = 1; i <= 50; i++) rec(i).toJson(),
+      ]);
       when(() => api.getHistory(since: 50, limit: any(named: 'limit')))
           .thenAnswer((_) async => page(const [], newest: 4));
       when(() => api.getHistory(since: 0, limit: any(named: 'limit')))
@@ -114,8 +125,9 @@ void main() {
     });
 
     test('keeps at most maxRecords, dropping the oldest', () async {
-      when(() => api.getHistory(since: 0, limit: any(named: 'limit'))).thenAnswer(
-          (_) async => page([for (var i = 1; i <= 10; i++) rec(i)]));
+      when(
+        () => api.getHistory(since: 0, limit: any(named: 'limit')),
+      ).thenAnswer((_) async => page([for (var i = 1; i <= 10; i++) rec(i)]));
       final repo = HistoryRepository(api, storage, maxRecords: 6);
       await repo.load();
       await repo.sync();
@@ -138,10 +150,7 @@ void main() {
   group('chart data', () {
     test('only records with a known time inside the range', () {
       final now = 1794168000 + 200 * 600;
-      final records = [
-        rec(1, ts: 0),
-        for (var i = 2; i <= 200; i++) rec(i),
-      ];
+      final records = [rec(1, ts: 0), for (var i = 2; i <= 200; i++) rec(i)];
       final day = chartWindow(records, const Duration(hours: 24));
       expect(day.first.ts, greaterThanOrEqualTo(now - 24 * 3600));
       expect(day.every((r) => r.ts > 0), isTrue);
@@ -156,20 +165,33 @@ void main() {
     });
   });
 
-  testWidgets('history page shows the chart and the watering count', (tester) async {
+  testWidgets('history page shows the chart and the watering count', (
+    tester,
+  ) async {
     final api = MockApiClient();
-    when(() => api.getHistory(since: any(named: 'since'), limit: any(named: 'limit')))
-        .thenAnswer((_) async => page([
-              for (var i = 1; i <= 30; i++) rec(i, mv: 2000 - i * 5, pumped: i == 10 ? 50 : 0),
-            ]));
+    when(
+      () => api.getHistory(
+        since: any(named: 'since'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer(
+      (_) async => page([
+        for (var i = 1; i <= 30; i++)
+          rec(i, mv: 2000 - i * 5, pumped: i == 10 ? 50 : 0),
+      ]),
+    );
     when(() => api.getConfig()).thenAnswer((_) async => configFixture());
     final repo = HistoryRepository(api, MemoryStorage());
-    await tester.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.dark),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: HistoryPage(repository: repo, config: configFixture())),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: HistoryPage(repository: repo, config: configFixture()),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('history-chart')), findsOneWidget);
     expect(find.text('1 watering · 50 ml'), findsOneWidget);
@@ -180,17 +202,25 @@ void main() {
 
   testWidgets('empty history shows a hint', (tester) async {
     final api = MockApiClient();
-    when(() => api.getHistory(since: any(named: 'since'), limit: any(named: 'limit')))
-        .thenAnswer((_) async => page(const []));
+    when(
+      () => api.getHistory(
+        since: any(named: 'since'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async => page(const []));
     final repo = HistoryRepository(api, MemoryStorage());
-    await tester.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.dark),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: HistoryPage(repository: repo)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: HistoryPage(repository: repo)),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('No history yet. The pot records a value every 10 minutes.'),
-        findsOneWidget);
+    expect(
+      find.text('No history yet. The pot records a value every 10 minutes.'),
+      findsOneWidget,
+    );
   });
 }

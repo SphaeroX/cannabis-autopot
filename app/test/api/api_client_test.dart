@@ -249,4 +249,49 @@ void main() {
       Uri.parse('http://10.0.0.5:8080'),
     );
   });
+
+  group('pump test (Task 21)', () {
+    test('sends the volume and parses the start', () async {
+      final api = clientFor((r) async {
+        expect(r.method, 'POST');
+        expect(r.url.path, '/api/v1/pump-test');
+        expect(
+          jsonDecode(r.body),
+          jsonDecode(fixture('pump_test_request.json')),
+        );
+        return json(fixture('pump_test_response.json'));
+      });
+      final result = await api.pumpTest(waterMl: 50);
+      expect(result.started, isTrue);
+      expect(result.runMs, 25000);
+      expect(result.clamped, isFalse);
+      expect(result.error, isNull);
+    });
+
+    test('sends the override flag', () async {
+      final api = clientFor((r) async {
+        expect(jsonDecode(r.body), {'water_ml': 80, 'override': true});
+        return json(fixture('pump_test_response.json'));
+      });
+      await api.pumpTest(waterMl: 80, override: true);
+    });
+
+    test('blocked and busy are results, not exceptions', () async {
+      var body = fixture('pump_test_blocked_response.json');
+      final api = clientFor((r) async => json(body, 409));
+      final blocked = await api.pumpTest(waterMl: 50);
+      expect(blocked.started, isFalse);
+      expect(blocked.error, 'blocked');
+      expect(blocked.reason, 'tank_empty');
+      body = '{"error":"busy"}';
+      final busy = await api.pumpTest(waterMl: 50);
+      expect(busy.error, 'busy');
+      expect(busy.reason, isNull);
+    });
+
+    test('a server error throws', () async {
+      final api = clientFor((r) async => json('{"error":"timeout"}', 503));
+      expect(() => api.pumpTest(waterMl: 50), throwsA(isA<ApiException>()));
+    });
+  });
 }

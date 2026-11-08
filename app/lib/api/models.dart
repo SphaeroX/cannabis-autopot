@@ -283,6 +283,30 @@ class CalibrationResult {
   final String? error;
 }
 
+/// Result of POST /api/v1/pump-test (manual watering, Task 21).
+class PumpTestResult {
+  const PumpTestResult({
+    required this.started,
+    this.runMs = 0,
+    this.clamped = false,
+    this.error,
+    this.reason,
+  });
+  final bool started;
+
+  /// Granted runtime; capped by the pot's hard maximum.
+  final int runMs;
+
+  /// The request was longer than the hard maximum.
+  final bool clamped;
+
+  /// null when started; blocked | busy
+  final String? error;
+
+  /// For blocked: tank_empty | moisture_fault
+  final String? reason;
+}
+
 /// One stored sample (GET /api/v1/history). `ts` 0 = time unknown (before SNTP sync).
 class HistoryRecord {
   const HistoryRecord({

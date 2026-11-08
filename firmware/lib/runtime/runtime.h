@@ -22,6 +22,21 @@ inline PumpDriver& select_pump_driver(OperatingMode mode, PumpDriver& sim, PumpD
     return mode == OperatingMode::kReal ? hardware : sim;
 }
 
+// Manual watering / pump test (Task 21). Exactly one of water_ml / pump_ms is > 0.
+struct ManualRequest {
+    int32_t water_ml;
+    uint32_t pump_ms;
+    bool override_safety;
+};
+
+enum class ManualResult { kStarted, kBlockedTankEmpty, kBlockedSensorFault, kBusy };
+
+struct ManualOutcome {
+    ManualResult result;
+    uint32_t run_ms;  // granted runtime (kStarted)
+    bool clamped;     // the request was longer than the hard maximum
+};
+
 struct RuntimeOutput {
     TickResult watering;
     LightGateOutput light;
@@ -50,8 +65,13 @@ class Runtime {
     const WateringController& watering() const { return watering_; }
     const LightGateOutput& light() const { return light_out_; }
 
+    // Starts a manual run unless TankEmpty or a moisture fault blocks it (override_safety
+    // runs anyway). Always capped by the hard maximum runtime.
+    ManualOutcome request_manual(const ManualRequest& request, uint64_t now_ms);
+
    private:
     LightSensor& light_sensor_;
+    WateringSettings watering_settings_;
     LightGate gate_;
     WateringController watering_;
     SafetySupervisor safety_;

@@ -52,6 +52,10 @@ Future<void> main(List<String> args) async {
     print(
       'invalid config put -> saved=${bad.saved} errors=${bad.errors.map((e) => '${e.key}:${e.reason}').join(',')}',
     );
+    final pump = await api.pumpTest(waterMl: 10);
+    print(
+      'pump test 10 ml -> started=${pump.started} run_ms=${pump.runMs} error=${pump.error}',
+    );
   } on ApiException catch (e) {
     print('error: $e');
   } finally {

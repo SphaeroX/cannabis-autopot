@@ -159,6 +159,94 @@ void test_runtime_apply_commands_change_model_and_clock() {
     TEST_ASSERT_TRUE(button);
 }
 
+// --- manual watering / pump test (Task 21) ---------------------------------------
+
+namespace {
+
+struct ManualRig {
+    PlantModel model{PlantSimParams{}};
+    autopot::SimSensorReader sensor{model};
+    autopot::SimLightSensor light{model};
+    FakePumpDriver pump;
+    FakeNotifier notifier;
+    autopot::Runtime runtime{autopot::default_config(), sensor, light, pump, notifier};
+
+    // Drives the loop until the given control time.
+    void run_until(uint64_t from, uint64_t to, uint64_t step = 1000) {
+        for (uint64_t t = from; t < to; t += step) {
+            model.advance(t);
+            runtime.tick(t, model.minutes_of_day(t), false);
+        }
+    }
+};
+
+}  // namespace
+
+void test_runtime_manual_run_by_volume_uses_the_flow() {
+    ManualRig rig;
+    rig.run_until(0, 1000);
+    const autopot::ManualOutcome o = rig.runtime.request_manual({50, 0, false}, 1000);
+    TEST_ASSERT_EQUAL(autopot::ManualResult::kStarted, o.result);
+    TEST_ASSERT_EQUAL_UINT32(25000, o.run_ms);  // 50 ml at 120 ml/min
+    TEST_ASSERT_FALSE(o.clamped);
+    rig.run_until(1000, 40000);
+    TEST_ASSERT_EQUAL_INT32(0, rig.pump.power_pct);
+}
+
+void test_runtime_manual_run_is_clamped_to_the_hard_maximum() {
+    ManualRig rig;
+    rig.run_until(0, 1000);
+    const autopot::ManualOutcome o = rig.runtime.request_manual({0, 120000, false}, 1000);
+    TEST_ASSERT_EQUAL(autopot::ManualResult::kStarted, o.result);
+    TEST_ASSERT_EQUAL_UINT32(30000, o.run_ms);
+    TEST_ASSERT_TRUE(o.clamped);
+    rig.run_until(1000, 30000 + 1000 + 100, 100);    // started at 1000 ms, may run until 31000 ms
+    TEST_ASSERT_EQUAL_INT32(0, rig.pump.power_pct);  // off at the cap
+}
+
+void test_runtime_manual_run_blocked_by_tank_empty_without_override() {
+    ManualRig rig;
+    rig.model.set_tank_ml(0);
+    rig.model.set_soil_mv(2400);
+    rig.model.set_light_override(autopot::LightOverride::kDark);
+    rig.run_until(0, 40 * 60 * 1000);  // watering without rise -> TankEmpty
+    TEST_ASSERT_TRUE(rig.runtime.safety().tank_empty());
+    const autopot::ManualOutcome blocked =
+        rig.runtime.request_manual({50, 0, false}, 40 * 60 * 1000);
+    TEST_ASSERT_EQUAL(autopot::ManualResult::kBlockedTankEmpty, blocked.result);
+    const autopot::ManualOutcome forced = rig.runtime.request_manual({50, 0, true}, 40 * 60 * 1000);
+    TEST_ASSERT_EQUAL(autopot::ManualResult::kStarted, forced.result);
+    rig.run_until(40 * 60 * 1000, 40 * 60 * 1000 + 5000, 100);
+    TEST_ASSERT_TRUE(rig.pump.power_pct > 0);  // the override keeps it running
+}
+
+void test_runtime_manual_run_blocked_by_moisture_fault_without_override() {
+    ManualRig rig;
+    rig.model.set_moisture_unplugged(true);
+    rig.run_until(0, 2000);
+    TEST_ASSERT_TRUE(rig.runtime.safety().moisture_fault());
+    TEST_ASSERT_EQUAL(autopot::ManualResult::kBlockedSensorFault,
+                      rig.runtime.request_manual({50, 0, false}, 2000).result);
+}
+
+void test_runtime_manual_run_rejected_while_pumping() {
+    ManualRig rig;
+    rig.run_until(0, 1000);
+    rig.runtime.request_manual({50, 0, false}, 1000);
+    rig.run_until(1000, 2000);
+    TEST_ASSERT_EQUAL(autopot::ManualResult::kBusy,
+                      rig.runtime.request_manual({50, 0, false}, 2000).result);
+}
+
+void test_runtime_manual_run_does_not_trigger_tank_empty() {
+    ManualRig rig;
+    rig.model.set_tank_ml(0);  // the manual run pumps nothing
+    rig.run_until(0, 1000);
+    rig.runtime.request_manual({50, 0, false}, 1000);
+    rig.run_until(1000, 30 * 60 * 1000);
+    TEST_ASSERT_FALSE(rig.runtime.safety().tank_empty());
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_runtime_missing_mode_in_nvs_selects_sim);
@@ -173,5 +261,11 @@ int main() {
     RUN_TEST(test_runtime_parse_soil_light_fault_button_status);
     RUN_TEST(test_runtime_parse_tolerates_whitespace_and_rejects_unknown);
     RUN_TEST(test_runtime_apply_commands_change_model_and_clock);
+    RUN_TEST(test_runtime_manual_run_by_volume_uses_the_flow);
+    RUN_TEST(test_runtime_manual_run_is_clamped_to_the_hard_maximum);
+    RUN_TEST(test_runtime_manual_run_blocked_by_tank_empty_without_override);
+    RUN_TEST(test_runtime_manual_run_blocked_by_moisture_fault_without_override);
+    RUN_TEST(test_runtime_manual_run_rejected_while_pumping);
+    RUN_TEST(test_runtime_manual_run_does_not_trigger_tank_empty);
     return UNITY_END();
 }

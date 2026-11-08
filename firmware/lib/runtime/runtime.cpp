@@ -5,10 +5,33 @@ namespace autopot {
 Runtime::Runtime(const Config& config, SensorReader& moisture, LightSensor& light, PumpDriver& pump,
                  Notifier& notifier)
     : light_sensor_(light),
+      watering_settings_(watering_settings(config)),
       gate_(light_gate_settings(config)),
       watering_(watering_settings(config), moisture, pump),
       safety_(config.refill_drop_mv, notifier),
       air_(air_pump_schedule(config)) {}
+
+ManualOutcome Runtime::request_manual(const ManualRequest& request, uint64_t now_ms) {
+    if (!request.override_safety) {
+        if (safety_.tank_empty()) {
+            return {ManualResult::kBlockedTankEmpty, 0, false};
+        }
+        if (safety_.moisture_fault()) {
+            return {ManualResult::kBlockedSensorFault, 0, false};
+        }
+    }
+    if (watering_.busy()) {
+        return {ManualResult::kBusy, 0, false};
+    }
+    const uint32_t wanted =
+        request.water_ml > 0 ? portion_runtime_ms(request.water_ml, watering_settings_.flow_ml_min)
+                             : request.pump_ms;
+    const uint32_t granted = watering_.start_manual(now_ms, wanted, request.override_safety);
+    if (granted == 0) {
+        return {ManualResult::kBusy, 0, false};
+    }
+    return {ManualResult::kStarted, granted, wanted > granted};
+}
 
 RuntimeOutput Runtime::tick(uint64_t now_ms, int32_t minutes_of_day, bool button_pressed) {
     RuntimeOutput out;
