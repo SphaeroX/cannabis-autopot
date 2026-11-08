@@ -70,23 +70,24 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Nutzer gefragt, ob der Sensor angeschlossen werden muss: nein, Task 08 läuft komplett mit Fake-Sensor am PC; der echte ADC-Adapter folgt in Task 23.
+- 25 native Tests in `firmware/test/test_moisture/`, zuerst rot (Header fehlte), dann im ersten Anlauf grün. Gesamt 52 Tests grün. Build, `clang-format --dry-run --Werror`, `pio check` (prüft `lib/moisture/moisture.cpp`) sauber; `grep -r esp_ firmware/lib/moisture` findet nichts.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `firmware/lib/moisture/`: `median_mv` (Insertion-Sort in festem Puffer, gerade Anzahl = Mittel der beiden mittleren Werte), `moisture_percent` (invertiert, begrenzt, gerundet), `check_calibration` (trocken > nass um ≥ 300 mV), `classify_mv` (Grenzen exklusiv), `measure_moisture` (Versorgung an, 20 ms warten, Samples lesen, Versorgung aus – auch bei Lesefehler), `moisture_settings(const Config&)`. Interface `SensorReader` mit `set_power`, `delay_ms`, `read_mv`; Fake `firmware/test/support/fake_sensor_reader.h`. Ergänzt gegenüber Plan: Status `kReadError` und die Einschwingzeit als Teil der Logik.
+- **Learnings & Stolpersteine:** Die Wartezeit nach dem Einschalten steckt im Interface (`delay_ms`), damit die Logik ohne echte Uhr testbar bleibt. `moisture` hängt von `config` ab (beides hardwarefrei), PlatformIOs LDF löst das selbst auf. Die Komponente ist noch nicht in `main.cpp` verdrahtet, deshalb baut der ESP32-Build sie noch nicht mit (cppcheck prüft sie aber).
+- **Wichtige Entscheidungen und ihre Gründe:** Geregelt wird in mV, Prozent nur für die Anzeige (Annahme aus dem Task bestätigt). Bei ungültiger Kalibrierung bleibt der mV-Wert gültig (Regelung läuft weiter über `moist_thr_mv`), nur Prozent fehlt (`calibration_valid = false`). Mindestabstand 300 mV ist eine Annahme, in Task 23 mit dem echten Sensor prüfen.
+- **Auswirkungen auf Folge-Tasks:** Task 10 ruft `measure_moisture(reader, moisture_settings(config))` und vergleicht `median_mv` mit `moist_thr_mv` ± `moist_hyst_mv`. Task 11 reagiert auf `SensorStatus` (`kTooLow`/`kTooHigh`/`kReadError` → Pumpe sperren, Alarm). Task 12: der Simulator implementiert `SensorReader` (Fehlerinjektion über die mV-Werte). Task 19: Kalibrier-Assistent nutzt `check_calibration`. Task 23: ADC-Adapter implementiert `SensorReader` (`delay_ms` per `vTaskDelay`, ADC1 mit `adc_cali`).
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_moisture`.

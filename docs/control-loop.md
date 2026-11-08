@@ -9,6 +9,17 @@ The values here are defaults from the legacy research, not measurements.
 
 1. Measure soil moisture: sensor powered on, 10–20 samples, median.
    The signal is inverted: **dry = high ADC/mV**.
+   Implemented in `firmware/lib/moisture/` (`measure_moisture`):
+   - Power on, wait 20 ms (`kSensorSettleMs`), read `moist_samples` values (clamped to
+     1–31), power off again, also after a read error.
+   - Median of the samples; an even count uses the mean of the middle pair.
+   - Status: `kTooLow` below `sens_min_mv`, `kTooHigh` above `sens_max_mv` (limits
+     themselves are OK), `kReadError` if a sample could not be read. Reacting to these
+     (pump block, alarm) is Task 11.
+   - Percent for display only: 0 % at `moist_dry_mv`, 100 % at `moist_wet_mv`, clamped and
+     rounded. The control logic compares **mV** against `moist_thr_mv`.
+   - Calibration is valid only if dry > wet by at least 300 mV (`kMinCalibrationSpanMv`,
+     assumed). With an invalid calibration the reading keeps its mV value but has no percent.
 2. **Light gate:** also read the light sensor.
    - "Dark" = below 30 % of the rolling 24 h maximum (`light_dark_fraction` = 0.30).
    - Absolute fallback limits apply as well.

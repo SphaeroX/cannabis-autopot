@@ -65,6 +65,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - Anzahl Portionen pro Zyklus und Portionsgröße: Annahme eine Portion pro Zyklus, Größe aus der Config. Mit dem Nutzer bestätigen.
 - Rampenform (linear, Dauer) ist eine Annahme; die Feinjustierung erfolgt in Task 24.
+- Aus Task 08: Messung per `measure_moisture(reader, moisture_settings(config))` aus `firmware/lib/moisture/`; Entscheidung in mV (`median_mv` gegen `moist_thr_mv` ± `moist_hyst_mv`), nur bei `SensorStatus::kOk`.
 - Aus Task 07: Laufzeit = `portion_ml` / `pump_flow_mlmin`. Die harte Obergrenze ist 30 s (`kPumpRuntimeCeilingS`, Nutzerentscheidung); eine längere Portion wird in mehrere Läufe geteilt oder auf 30 s begrenzt (mit dem Nutzer klären). Default 50 ml ≈ 25 s.
 
 ## Notizen zu diesem Task

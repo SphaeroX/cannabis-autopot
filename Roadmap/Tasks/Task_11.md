@@ -66,6 +66,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - "Klarer Anstieg" braucht eine Schwelle. Annahme: mindestens das Doppelte der Hysterese, als Config-Feld.
 - Langes Drücken des Tasters für einen Reset des Provisionings wird ggf. in Task 14 ergänzt.
+- Aus Task 08: `MoistureReading.status` liefert `kTooLow`, `kTooHigh` oder `kReadError` als Sensorfehler (`firmware/lib/moisture/`).
 - Aus Task 06: GPIO13 ist die blaue Board-LED (beim Boot HIGH), GPIO2/12 sind Strapping-Pins, GPIO27/4 sind die Pumpen. Taster und LEDs auf andere freie Pins legen und mit dem Nutzer abstimmen; in `firmware/src/board_pins.h` und `docs/hardware.md` eintragen.
 
 ## Notizen zu diesem Task

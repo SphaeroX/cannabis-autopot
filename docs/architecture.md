@@ -40,7 +40,9 @@
     Adapters talk to the core through small interfaces (time source, sensor reader,
     pump driver, notifier, config store), so the core can be tested with fakes.
   - Components so far: `lib/pump_safety/` (hard runtime cap), `lib/config/` (config
-    struct, field table, validation, load/save via the `ConfigStore` interface). Adapter
+    struct, field table, validation, load/save via the `ConfigStore` interface),
+    `lib/moisture/` (median, mV → %, calibration check, fault classification, measurement
+    via the `SensorReader` interface: power, settle delay, read mV). Adapter
     `src/nvs_config_store.*` implements `ConfigStore` on NVS; `app_main` initialises NVS
     (erases and re-inits on `NO_FREE_PAGES`/`NEW_VERSION_FOUND`), loads and logs the config.
 - **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat
