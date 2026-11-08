@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–12 erledigt. Task 13 läuft: Sim-Modus läuft auf dem Board (Trockenlauf mit Gießen, TankEmpty und Quittierung im Log belegt), **wartet auf die Prüfung durch den Nutzer** (L13-Blinkmuster, 0 V an M1/M2).
+Stand: 2026-11-08 – Tasks 01–13 erledigt: CAD abgeschlossen (Druckprüfung beim Nutzer), Firmware-Logik komplett, Sim-Modus läuft auf dem Board und als PC-Programm. Prüfung von L13 und M1/M2 auf Nutzerwunsch nach Task 24/25 verschoben. Nächster Task: 14 (WLAN- und BLE-Provisioning).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -30,7 +30,7 @@ Stand: 2026-11-08 – Tasks 01–12 erledigt. Task 13 läuft: Sim-Modus läuft a
 | 10 | Gießzyklus und Luftpumpe | erledigt |
 | 11 | Leertank, Fehlerreaktionen, Taster, Status-LED | erledigt |
 | 12 | Pflanzensimulator und PC-Sim | erledigt |
-| 13 | Sim-Modus auf dem Board | läuft (wartet auf Prüfung durch den Nutzer) |
+| 13 | Sim-Modus auf dem Board | erledigt |
 | 14 | WLAN- und BLE-Provisioning | offen |
 | 15 | REST-API v1, mDNS, docs/api.md | offen |
 | 16 | Telegram-Alarme | offen |

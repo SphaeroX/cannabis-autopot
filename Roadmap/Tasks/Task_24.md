@@ -35,7 +35,7 @@ Die Peristaltikpumpe (Stecker M2, GPIO27) und die Luftpumpe (Stecker M1, GPIO4),
 
 ## Umsetzungsschritte
 
-1. Prüfen, ob die Pumpe beim Boot/Reset kurz vorwärts zuckt (Nutzer akzeptiert einen kleinen Ruckler, Task 06). Pins sind seit Task 06 gesetzt; ⚠-Punkte in `docs/research/esp-do-board.md` auflösen.
+1. Aus Task 13 nachholen: Spannung an M1/M2 im Sim-Modus mit dem Multimeter (≈ 0 V). Prüfen, ob die Pumpe beim Boot/Reset kurz vorwärts zuckt (Nutzer akzeptiert einen kleinen Ruckler, Task 06). Pins sind seit Task 06 gesetzt; ⚠-Punkte in `docs/research/esp-do-board.md` auflösen.
 2. On-Target-Test für einen kurzen Pumpenlauf schreiben (startet, stoppt spätestens nach der Maximallaufzeit), dann den PWM-Adapter implementieren.
 3. Rampe am echten Motor justieren; das Profil bleibt in der Config.
 4. 20 Starts hintereinander ohne Reset durchführen (Brownout-Test) und protokollieren.

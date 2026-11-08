@@ -78,34 +78,34 @@ Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergrei
   - 330 s: `tank empty`, `soil 2400` → `[01:32] PUMP START … tank 0 ml`, `[01:47] ALARM tank empty RAISED`, `evaluate: NO RISE`, `status -> TANK EMPTY`, danach `dry but pump blocked`.
   - 425 s: `button` → `alarm tank empty resolved`, `tank empty acknowledged, watering resumes`; da der Tank im Modell leer blieb, folgte korrekt erneut `NO RISE` → `ALARM tank empty RAISED`.
 
-### Prüfprotokoll des Nutzers (offen)
+### Prüfprotokoll des Nutzers (Punkte 3, 4, 6 übersprungen)
+
+**Nutzerentscheidung 2026-11-08:** ohne die Prüfung von L13 und M1/M2 weitermachen. Die offenen Punkte wandern nach Task 24 (echte Pumpen: Spannung an M1/M2) und Task 25 (Endmontage: L13 durch das Deckelfenster, Blinkmuster).
 
 | # | Prüfung | Erwartet | Ergebnis |
 |---|---|---|---|
 | 1 | Gießvorgang in der Dunkelphase binnen 10 min Echtzeit (×60) | `PUMP START` nach ≈ 4 min | ✅ Agent, siehe oben (242,6 s) |
 | 2 | `tank empty` → TankEmpty im Log | `ALARM tank empty RAISED`, `status -> TANK EMPTY` | ✅ Agent |
-| 3 | L13 während TankEmpty | blinkt 1 Hz (½ s an / ½ s aus) | |
-| 4 | L13 im Normalbetrieb | kurzer Blitz alle 5 s; beim Pumpen schnelles Blinken (4 Hz) | |
+| 3 | L13 während TankEmpty | blinkt 1 Hz (½ s an / ½ s aus) | übersprungen (Nutzer), nach Task 25 |
+| 4 | L13 im Normalbetrieb | kurzer Blitz alle 5 s; beim Pumpen schnelles Blinken (4 Hz) | übersprungen (Nutzer), nach Task 25 |
 | 5 | Quittieren | `button` (seriell) → `tank empty acknowledged`; echter Taster an GPIO16 sobald vorhanden | ✅ seriell (Agent); Taster offen (Teil fehlt) |
-| 6 | Spannung an M1/M2 während des ganzen Trockenlaufs (Multimeter) | ≈ 0 V | |
+| 6 | Spannung an M1/M2 während des ganzen Trockenlaufs (Multimeter) | ≈ 0 V | übersprungen (Nutzer), nach Task 24; Pumpen-GPIOs werden im Sim-Modus nie angesteuert (Test `test_runtime_sim_mode_never_commands_the_hardware_pump`) |
 
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `src/control_loop.*` (Control-Task, 100 ms, `AcceleratedClock` über `esp_timer`, Default ×60, Log jedes Zustandswechsels, L13 und Taster in Echtzeit, `LogNotifier`), `src/sim_console.*` (`esp_console`-REPL, Befehle über eine Queue), `lib/plant_sim/sim_command.*` (Parser und Anwendung, hardwarefrei), `NullPumpDriver` und `select_pump_driver` in `lib/runtime/runtime.h`. `main.cpp` startet nach Boot und Config die Schleife. Abweichung: Prüfung L13/M1/M2 auf Nutzerwunsch übersprungen und nach Task 24/25 verschoben.
+- **Learnings & Stolpersteine:** LED-Blinken und Entprellen laufen in Echtzeit, alles andere in Steuerzeit; sonst wäre das 1-Hz-Muster bei ×60 ein Dauerleuchten. `esp_console` teilt sich UART0 mit dem Log; Befehle mit CR/LF senden. Ein einmaliges `ERRORED` beim Bauen eines Tests unter Windows war eine gesperrte Datei, Wiederholung grün. Nach Quittierung bei weiterhin leerem Tank folgt korrekt sofort der nächste TankEmpty-Alarm.
+- **Wichtige Entscheidungen und ihre Gründe:** `esp_console` statt eigenem UART-Parser (Teil von ESP-IDF, Zeilenbearbeitung inklusive); Parser trotzdem in `lib/`, damit testbar. Modus `real` nutzt vorerst simulierte Sensoren und keinen Pumpenausgang. Luftpumpe wird nur geloggt.
+- **Auswirkungen auf Folge-Tasks:** Task 14: WLAN/BLE laufen neben dem Control-Task; RAM beachten (aktuell 4,9 % statisch). Task 15: REST spiegelt `status` und die Sim-Befehle (`PlantModel`-Setter, `AcceleratedClock::set_factor`). Task 16: Telegram implementiert `Notifier` statt `LogNotifier`. Task 23/24: echte Adapter ersetzen `SimSensorReader`/`SimLightSensor`/`NullPumpDriver` im Modus `real`; dort auch M1/M2 messen. Task 25: L13-Blinkmuster durch das Deckelfenster prüfen.
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_runtime`; Board: `../.venv/Scripts/pio.exe run -e esp32dev -t upload --upload-port COM3`, dann `../.venv/Scripts/pio.exe device monitor -p COM3`.
