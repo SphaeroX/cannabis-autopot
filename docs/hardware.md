@@ -80,28 +80,32 @@ Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Expo
 
 | Part | Key dimensions | Print orientation |
 |---|---|---|
-| `tank_shell` | Ø 163 × 104.2, wall 2.0, floor 1.8; grid ledge 3 × 2 at z = 94.8–96.8; 45° fill spout Ø 24 inner / 1.3 wall, axis at z ≈ 74 on the wall, opening rim lowest point ≈ 96 mm (above max water) | floor on the bed |
+| `tank_shell` | Ø 163 × 104.2, wall 2.0, floor 1.8; grid ledge 3 × 2 at z = 94.8–96.8 with a 2.8 mm 45° chamfer below (no flat overhang); 45° fill spout Ø 24 inner / 1.3 wall, axis at z ≈ 74 on the wall, opening rim lowest point ≈ 96 mm (above max water) | floor on the bed |
 | `fill_cap` | push-on cap, bore = spout + 0.2 mm radial, wall 1.3, top 1.2, **vent hole Ø 2.5** | top on the bed |
-| `air_gap_ring` | Ø 163 × 38 above the tank rim, wall 1.3 (5 mm thicker base), lip Ø 158.4 × 4.5 into the tank (0.3 mm radial play); inner ledge 2 mm at z = 132.2–134.2 carries the pot, pot nests 8 mm; hose hole Ø 11 at +Y (z ≈ 119) for suction + air hose | upside down (top face on the bed) |
-| `filter_grid` | disc Ø 158.6 × 2.4, 37 holes Ø 6 (centre + 6/12/18 on circles r ≈ 25/45/65), edge notch Ø 14 at +Y for the hoses | flat |
-| `soil_pot` | Ø 159.8 × 181.8, wall 1.3, floor 1.8 with 78 drain holes Ø 3 (8/16/24/30 on circles r ≈ 20/38/56/72); collar 12 mm × 2.6 wall with 8 × Ø 4 LST holes; sensor cable notch 6 × 8 at the rim (−X side) | floor on the bed |
-| `drip_ring` | hollow ring Ø 108 / 92 × 8, walls 1.3 / 1.2, 10 × Ø 1.5 drip holes down, barb Ø 3.6 / 2.0 × 10 up for the 3 × 5 tube | flat, barb up |
-| `pump_holder` | hooks over the pot rim at +Y (arc leg r 75–77 inside the collar, 0.3 mm play); plate 54 × 60 × 3 at 23 mm from the pot wall with motor hole Ø 34 and 2 × Ø 2.5 holes (M3 self-tapping) 43.8 apart; strut to the pot wall below. Pump: motor through the plate toward the pot, head outside, hose block up | on its side (54 mm tall) |
-| `electronics_housing` | box 37.9 × 60 × 109.3 at −X, hooks over the rim (top wall 2.0 = hook arm, arc leg r 75–77), top flush with the rim; board standing, components outward, DC/USB edge up; 4 standoffs Ø 6 × 5 with Ø 2.5 holes on the measured hole pattern; DC opening Ø 12 and USB-C opening 14 × 8 in the top wall; Ø 8 × 7 cable hole in the back wall behind the pot's sensor notch; bottom slot 30 × 10 (cables + vent); peg Ø 4 on the −Y side for the air pump eyelet | upside down (top wall on the bed) |
-| `housing_lid` | plate 60 × 109.3 × 1.3 with 4 mm push-in lip (0.2 mm play); button hole Ø 12.2 and two LED holes Ø 5.1 (red −Y, green +Y) in a row 11 mm above the inner floor, below the board | plate on the bed |
-| `sensor_holder` | sleeve 8.6 × 26.6 at r = 64, angle 215°, hooks over the rim; pocket 6 × 24 × 35 for the sensor electronics, open at the bottom, sensor top stops at z = 271; cable channel 5 × 10 up through the arm. Electrode centre 88 mm below the soil surface (assumes 98 mm sensor, electrode centre 30 mm above the tip ⚠) | upside down (arm on the bed) |
-| `light_sensor_clip` | hooks over the rim at −Y (270°); pocket 11.2 × 8.4 × 3 facing up for the ALS-PT19 breakout, cable slot outward | on its side (16 mm tall) |
+| `air_gap_ring` | Ø 163 × 38 above the tank rim, wall 1.3 (5 mm thicker base), lip Ø 158.4 × 4.5 into the tank (0.3 mm radial play); inner ledge at z = 132.2–134.2 with 1.5 mm chamfer carries the pot (pot nests 8 mm); hose notch Ø 12 open to the top at 112.9° (z 112–142) | upside down (top face on the bed) |
+| `filter_grid` | disc Ø 158.6 × 2.4, 37 holes Ø 6 (centre + 6/12/18 on circles r ≈ 25/45/65), edge notch Ø 14 at 112.9° for the hoses | flat |
+| `soil_pot` | Ø 159.8 × 181.8, wall 1.3, floor 1.8 with 78 drain holes Ø 3 (8/16/24/30 on circles r ≈ 20/38/56/72); foot chamfer 1.5 (matches the ring ledge); collar 12 mm × 2.6 wall with 8 × Ø 4 LST holes, 1.3 mm chamfer under the collar step | floor on the bed |
+| `drip_ring` | hollow ring Ø 108 / 92 × 8, walls 1.3 / 1.2, 10 × Ø 1.5 drip holes down, barb Ø 3.6 / 2.0 × 10 up at 115° for the 3 × 5 tube | flat, barb up |
+| `rim_band_main`, `rim_band_short` | **rim band** (the common design element): U-profile around the pot rim, top at z = 324.8. Outer wall r 80.2–81.5 and inner wall r 72.7–74.0 (both down to z 310), floor on the rim, hook leg r 75.7–77.0 inside the collar, **cable channel r 74–80.2 × 6 mm** above the rim. Main segment runs from the pump pod over 0° and 270° to the housing and carries the **moisture-sensor sleeve** (225°, r 64, pocket 6 × 24 × 35 open at the bottom, sensor top stops at z = 271 → electrode centre 88 mm below the soil surface, assumes a 98 mm sensor ⚠) and the **light-sensor well** (270°, 8.1 × 11.2 × 7.3 deep for the ALS-PT19 breakout); short segment between pump pod and housing | upside down (top on the bed) |
+| `electronics_housing` | 62 wide, depth to r 118.1, z 213.3–324.8, **concave back r 80.2 hugging the pot**, rim-band piece on top with cable gate from the channel; board standing with **DC/USB edge down**: DC opening Ø 12 and USB-C 14 × 8 in the bottom wall, plugs reach 21 mm up to the jacks (cables leave hidden at the bottom); 4 standoffs Ø 6 with Ø 2.5 holes on the measured hole pattern; two vent slots in the bottom; rounded bottom edges R 4 | upside down (top on the bed) |
+| `housing_lid` | plate 62 × 111.5 × 1.6, rounded bottom corners R 4, 0.8 mm front chamfer, 4 mm push-in lip (0.2 mm play); button Ø 12.2 at y −3 and LEDs Ø 5.1 (red −Y, green +Y) in a row 11 mm above the inner floor, in the plug zone below the board | plate on the bed |
+| `pump_pod` | 70.6 wide, depth to r 128.5, z 170–324.8 (open bottom), **concave back**, rounded front edges R 6, rim-band piece on top. Peristaltic pump turned 90°: motor through a bulkhead (teardrop hole Ø 34, 2 × Ø 2.5 screw holes 43.8 apart) toward the pot, head behind a teardrop front window Ø 28, hose block sideways so one hose leaves up (through the band to the drip ring) and one down. Air pump hangs on a peg Ø 4 below. Closed **hose duct** 7 × 13 inside from the pod bottom down to z 112, side exit toward the ring notch | upside down (top on the bed) |
 
-**Layout around the pot:** fill spout +X, pump holder and hose path +Y, electronics housing and sensor cable notch −X, moisture sensor 215°, light sensor clip −Y.
-Water path: tank → suction hose down through the grid notch → up through the ring hole →
-outside the pot to the pump → over the rim to the drip-ring barb. The air hose takes the
-same ring hole and grid notch to the air stone. The pump reference body
-`ref_peristaltic_pump` sits in the design at its mounted position.
+**Layout around the pot:** fill spout +X, pump pod +Y (hose duct at 112.9°), electronics
+housing −X, moisture sensor 225°, light sensor 270°. All cables (pump, air pump, light and
+moisture sensor) run hidden in the rim band channel into the housing.
+Water path: tank → suction hose up through the grid notch and the ring notch → hose duct →
+pump → up through the band → drip-ring barb (115°). The air hose takes the same duct and
+notches down to the air stone. Reference bodies `ref_peristaltic_pump` and `ref_board` sit in
+the design at their mounted positions (do not export them).
 
 **Print rules (0.6 mm nozzle, ≈ 0.65 mm line width, 0.3 mm layers):** keep walls at
 multiples of the line width and as thin as the job allows. Watertight walls 3 lines
 (2.0 mm), everything else 2 lines (1.3 mm). Floors and caps 4–6 layers (1.2–1.8 mm).
-Material: PETG.
+**No supports:** flat overhangs are 45° chamfers, horizontal holes larger than ~10 mm are
+teardrops (tip upward in print orientation), small horizontal holes (≤ 6 mm) stay round.
+Remaining bridges: housing bottom wall (36 mm), rim band floor (6.2 mm). The STL files
+are already in print orientation. Material: PETG, black.
 
 Features carried over from the legacy design, each needing a redesign check in CAD:
 - 45° fill spout with a vented cap (the vent is mandatory, otherwise the pump fights a vacuum)
@@ -110,12 +114,13 @@ Features carried over from the legacy design, each needing a redesign check in C
 - Light-sensor clip at the rim
 - Housing hole for the button and a window for the LEDs
 
-**Electronics housing (decided in Task 05):** a separate box hooked over the pot rim at −X
-(`electronics_housing` + `housing_lid`, see the table above). It sits far above the water
-level (bottom at z ≈ 209, max water at z ≈ 85). The board stands with the DC/USB edge up, so
-the PCB antenna is the highest part (z ≈ 302–314, above the soil surface at z = 291) and the
-plugs enter from the top. The refill button and both LEDs sit in the lid below the board.
-The moisture-sensor cable runs through the pot's rim notch straight into the back wall.
+**Electronics housing (decided in Task 05, reworked 2026-11-08):** a box hooked over the pot
+rim at −X with a concave back that follows the pot, joined to the rim band. The board
+stands with the DC/USB edge down, so both plugs go in from below and disappear in the
+housing. ⚠ The PCB antenna is now at the bottom edge (z ≈ 235–247), about 10 mm from the
+wet substrate behind the pot wall; check Wi-Fi reception in Task 14/25 and move the board
+up or add a spacer if it is weak. The refill button and both LEDs sit in the lid below the
+board.
 
 ---
 Maintenance: update immediately when pins, parts or CAD dimensions change.

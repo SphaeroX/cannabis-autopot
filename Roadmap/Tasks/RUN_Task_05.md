@@ -55,7 +55,7 @@ Alle Tests dieses Tasks werden permanent in den Test-Ordnern des Projekts abgele
 
 Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder einen konkreten Befehl belegt sind:
 
-- STEP und STL von Gehäuse, Deckel, Sensorhalter und Lichtsensor-Clip liegen in `cad/export/`.
+- STEP und STL von Gehäuse, Deckel, Sensorhalter und Lichtsensor-Clip liegen in `cad/export/` (v2: Sensorhülse und Lichtsensor-Mulde sind Teil von `rim_band_main`; dazu `pump_pod`, `rim_band_short`). ✓
 - **Gesammelte Druckprüfung aller CAD-Teile** (Nutzerwunsch: erst alles konstruieren, dann drucken; Material PETG). Der Nutzer bestätigt:
   - Task 02: Tank bei Wasserprobe dicht, Deckel passt, Belüftung offen, Ring-Lippe passt in den Tank.
   - Task 03: Teile stecken zusammen, Gießtest mit 0,5 L läuft in den Tank zurück, Blähton fällt nicht durch.
@@ -93,11 +93,25 @@ Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergrei
 | `sensor_holder` | 12 723 mm³ (Rechnung ≈ 12 675) | z 236–318,3, bei 215° | 16 g |
 | `light_sensor_clip` | 1 141 mm³ (Rechnung ≈ 1 144) | 16 × 18,4 × 17,3 | 1,5 g |
 
+(Tabelle oben = erste Fassung; ersetzt durch v2, siehe unten.)
+
 - **Board-Referenz** (`cad/reference/esp_do_board.step`) im Gehäuse eingesetzt (`ref_board`): `inspect.interference` Board ↔ Gehäuse = 0 Überschneidungen. Board-Löcher vs. Abstandshalter (y/z): (19,09/247,61) vs (19,1/247,65), (−8,86/247,80) vs (−8,9/247,85), (24,41/299,65) vs (24,4/299,65), (−23,82/298,68) vs (−23,8/298,65) → alle < 0,05 mm. DC-Buchse (−94,38/18,8) vs. Öffnung (−94,4/18,8). Innenraum 57,4 × 36,6 × 106 ≥ Board 53,2 × 83,45 + 30 mm Kabelraum + 20 mm unten ✓.
 - Gehäuseunterkante z 209,1 > Max-Wasserlinie z 84,8 ✓.
 - Sensor-Elektrodenmitte: Oberkante 271 − 98 + 30 = z 203 = Erdoberfläche 291 − 88 ✓.
 - `check_parameters {D_out: 150, soil_h: 120, sens_depth: 80}`: keine Fehler.
 - Bild: `docs/img/cad-housing.png`.
+
+### Überarbeitung v2 nach Design-Review des Nutzers (2026-11-08)
+
+Nutzerwünsche: stützenfrei drucken, Stromstecker von unten, Optik wie ein Markenprodukt mit verdeckten Kabel-/Schlauchwegen, Pumpe 90° gedreht (ein Schlauch nach oben, einer nach unten). Entscheidungen: Module am Rand behalten ("Einhaken ist cool"), Pumpenplatz vom Agenten gewählt, alles schwarz.
+
+- **Randband** (`rim_band_main`, `rim_band_short`) als gemeinsames Gestaltungselement: U-Profil über dem Topfrand mit Kabelkanal 6,2 × 6 mm. Module (Gehäuse, Pumpengehäuse) tragen ein Stück desselben Profils, dazwischen Bandsegmente → oben ein durchgehender Ring. Feuchtesensor-Hülse (jetzt 225°) und Lichtsensor-Mulde (270°) sind in das Hauptsegment integriert; die separaten Teile `sensor_holder` und `light_sensor_clip` entfallen.
+- **Elektronikgehäuse v2:** runde Rückseite am Topf, Board gedreht (DC/USB unten, Stecker verschwinden 21 mm im Gehäuse), Kabel kommen aus dem Bandkanal von oben. Taster/LEDs unten im Deckel. ⚠ Antenne liegt jetzt unten nahe der nassen Erde → WLAN in Task 14/25 prüfen.
+- **Pumpengehäuse v2** (`pump_pod`, ersetzt `pump_holder`): Peristaltikpumpe 90° gedreht hinter Trennwand, Kopf hinter Frontfenster, Schläuche übereinander (oben durch das Band zum Tropfring, unten in den geschlossenen Schlauchschacht zum Ring). Luftpumpe hängt darunter im selben Gehäuse; Boden offen (Luft, keine Brücke).
+- **Stützenfrei:** 45°-Fasen unter Tankauflage, Ring-Auflage, Kragenstufe; Topffuß passend gefast (1,5 mm, flache Auflage bleibt); große waagerechte Löcher als Tropfen (Motorloch, Fenster); Ring-Schlauchloch durch eine oben offene Kerbe ersetzt; Trennwand bis zur Decke gezogen. Brücken: Gehäuseboden 36 mm, Bandboden 6,2 mm.
+- Schlauchweg neu bei 112,9° (Ringkerbe + Gitteraussparung), Tropfring-Stutzen auf 115°.
+
+Messwerte v2: `electronics_housing` 31 108 mm³ (40 g), `housing_lid` 12 412 mm³ (16 g), `pump_pod` 64 377 mm³ (83 g), `rim_band_main` 34 521 mm³ (45 g), `rim_band_short` 3 110 mm³ (4 g). Board-Referenz: keine Kollision, Löcher ≤ 0,05 mm auf den Abstandshaltern, DC-Buchse 21,3 mm über der Bodenöffnung. Pumpen-Referenz: keine Kollision (nur die 40-mm-Schlauchstummel des Scans stoßen durch die Seitenwand). `inspect.interference` aller Teile: 0 Überschneidungen (vorher 7 mm³ Schacht ↔ Ring, behoben). `check_parameters {D_out: 160, soil_h: 120}`: alles baut außer dem Kabeldurchgang `Hs2CableGate` im Gehäuse (Kernel-Boolean scheitert; bei Standardmaßen ok). Bei Maßänderung diesen Schnitt neu setzen.
 
 ### Stand
 
