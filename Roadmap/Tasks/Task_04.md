@@ -16,6 +16,7 @@ Den Wasserweg nach oben schließen: Tropfring auf der Erde, Halter für die Peri
   - `docs/hardware.md`: Tropfring Ø ≤ 122 mm, 8–12 Löcher nach unten/innen, nie zur Wand; Schlauch- und Kabelkanäle mit Tropfschlaufen; gemessene Pumpen- und Schlauchmaße aus Task 01.
   - Die Peristaltikpumpe muss trocken und erreichbar sitzen; die Ansaugung reicht bis kurz über den Tankboden.
   - Die Luftpumpe sitzt außerhalb des Gehäuses (Luftstein und Rückschlagventil im Tank).
+  - **Stand nach Task 03:** einwandiger Erdtopf (Ø 159,8, Innen 157,2, Kragenbereich innen 154,6) steckt im `air_gap_ring`; es gibt keinen Zwischenraum für Schläuche. Saug- und Luftschlauch brauchen einen Weg durch den Ring (Kerbe/Durchführung) und durch das Filtergitter (Loch) in den Tank, oder durch den Einfüllstutzen. Tropfring sitzt im 25-mm-Freirand oben im Topf. Sensorkabel liegt auf −X, Einfüllstutzen auf +X. Wände nach den Druckregeln in `docs/hardware.md` (0,6-mm-Düse, so dünn wie möglich).
   - SolidCraft: vor der ersten Modellierung `skill_reference {"skill":"solidcraft-modeling"}` lesen. Exportnamen nach `docs/conventions.md`: `cad/export/<part_name>.step` und `.stl` in `snake_case`. Druckbett Sovol SV08: 350 × 350 × 345 mm.
 
 ## Umfang

@@ -14,13 +14,13 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–02 erledigt (Druckprüfung von 02 in Task 05), Task 03 läuft.
+Stand: 2026-11-08 – Tasks 01–03 erledigt (Druckprüfungen von 02–03 in Task 05). Nächster Task: 04.
 
 | Task | Titel | Status |
 |---|---|---|
 | 01 | Board und Teile vermessen | erledigt |
 | 02 | CAD-Basis: Tank und Füße | erledigt |
-| 03 | Erdtopf, Filtergitter, Kragen | läuft |
+| 03 | Erdtopf, Filtergitter, Kragen | erledigt |
 | 04 | Tropfring und Pumpen-/Schlauchführung | offen |
 | 05 | Elektronikgehäuse und Sensorhalter | offen |
 | 06 | Firmware-Durchstich | offen |
@@ -63,6 +63,8 @@ Globale Informationen, Architekturentscheidungen und Wissen, das für das gesamt
 - **[Task 02] Stapelbauweise und Luftspalt:** Tank → Filtergitter auf der Innenkante → `air_gap_ring` (eigenes Teil auf dem Tankrand, Lippe hält das Gitter) → Erdtopf steht auf der Ringoberkante (z = 135,8 mm). Der Erdtopf braucht also keine Füße; Task 03 baut auf dieser Schnittstelle auf.
 - **[Task 02] Druckregeln (Nutzerwunsch, Material PETG):** 0,6-mm-Düse, Wände so dünn wie möglich als Vielfache der Linienbreite (≈ 0,65 mm): wasserdicht 3 Linien = 2,0 mm, sonst 2 Linien = 1,3 mm, Böden/Deckel 4–6 Lagen à 0,3 mm. Steht in `docs/hardware.md`.
 - **[Task 02] Druckprüfung gesammelt (Nutzerwunsch):** Tasks 02–05 werden komplett konstruiert und erst danach gemeinsam in PETG gedruckt. Die Druckprüfungen von 02–04 sind in die Akzeptanzkriterien von Task 05 verschoben; 02–04 werden nach CAD-Prüfung (measure, check_parameters) archiviert.
+- **[Task 03] Topf-Aufbau:** einwandiger `soil_pot` (Ø 159,8) mit Kragenband und LST-Löchern steckt 8 mm tief im `air_gap_ring` auf einer Innenkante. Kein Zwischenraum zwischen Topf und Außenwand: Schläuche und Kabel laufen außen. Stapelhöhe 316 mm. Einfüllstutzen +X, Sensorkabel-Kerbe −X.
+- **[Task 03] Parametrik:** Positionen (Lochkreise usw.) immer als Ausdruck an Durchmesser koppeln; Rebuild des Designs dauert inzwischen 1–2 min, `check_parameters` mehrere Minuten.
 - **[Task 02] CAD-Datei:** ein Design `cad/autopot.sc`, ein Körper pro Druckteil. SolidCraft speichert/öffnet nur in seinem Temp-Ordner: dort arbeiten, danach nach `cad/` kopieren. STEP in Einbaulage, STL in Drucklage (Bodies vor dem STL-Export mit `solid.move` drehen, danach `undo`).
 - **[Roadmap-Planung] Sprache:** Die Roadmap-Dateien sind auf ausdrücklichen Wunsch des Nutzers deutsch. Code, Kommentare, `docs/` und Commit-Messages bleiben englisch.
 
