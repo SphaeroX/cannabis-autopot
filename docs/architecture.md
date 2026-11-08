@@ -50,7 +50,9 @@
 ## CAD
 
 - Modelled with **SolidCraft** (driven by the agent through its tool interface).
-- Versioned: the native design file plus STEP and STL exports per printed part.
+- Versioned: the native design file **`cad/autopot.sc`** (one design, one body per printed
+  part) plus STEP and STL exports per printed part in `cad/export/`. Reference bodies of
+  bought parts live in `cad/reference/`.
   G-code is not versioned.
 - Geometry baseline and constraints: [hardware.md](hardware.md).
 

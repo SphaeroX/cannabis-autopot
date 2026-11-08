@@ -55,7 +55,12 @@ Alle Tests dieses Tasks werden permanent in den Test-Ordnern des Projekts abgele
 Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder einen konkreten Befehl belegt sind:
 
 - STEP und STL von Gehäuse, Deckel, Sensorhalter und Lichtsensor-Clip liegen in `cad/export/`.
-- Der Nutzer hat bestätigt: Board, Taster und LEDs passen; USB-C und DC sind steckbar; der Sensor sitzt in der vorgesehenen Tiefe.
+- **Gesammelte Druckprüfung aller CAD-Teile** (Nutzerwunsch: erst alles konstruieren, dann drucken; Material PETG). Der Nutzer bestätigt:
+  - Task 02: Tank bei Wasserprobe dicht, Deckel passt, Belüftung offen, Ring-Lippe passt in den Tank.
+  - Task 03: Teile stecken zusammen, Gießtest mit 0,5 L läuft in den Tank zurück, Blähton fällt nicht durch.
+  - Task 04: Pumpe saugt aus dem Tank, Tropfring verteilt gleichmäßig, an der Wand läuft kein Wasser herunter.
+  - Task 05: Board, Taster und LEDs passen; USB-C und DC sind steckbar; der Sensor sitzt in der vorgesehenen Tiefe.
+- Fällt die Druckprüfung durch, werden die Korrekturen hier eingearbeitet und die betroffenen Exporte neu erzeugt.
 - `docs/hardware.md` beschreibt das Gehäuse. In `docs/project-brief.md` sind die beiden CAD-Entscheidungen als erledigt markiert.
 
 ## Offene Fragen / Annahmen

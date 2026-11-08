@@ -62,16 +62,32 @@ authoritative once it exists; update this table when it changes.
 
 | Element | Legacy | New start value |
 |---|---|---|
-| Outer shell Ø / wall | 140 / 3 mm | **163 / 3 mm** |
-| Water tank (bottom) | Ø 134 inner, chamber 82 mm, max water 71 mm = 1.0 L | Ø 157 inner, chamber 95 mm, max water 83 mm ≈ **1.6 L** |
-| Filter grid / tank lid | 4 mm | 4 mm |
-| Air gap (pot feet) | 30 mm | 35 mm (mandatory: pot never stands in water) |
+| Outer shell Ø / wall | 140 / 3 mm | **163 / 2 mm** tank, 1.3 mm other walls (print rules below) |
+| Water tank (bottom) | Ø 134 inner, chamber 82 mm, max water 71 mm = 1.0 L | **Modelled:** Ø 159 inner, floor 1.8 mm, chamber 95 mm, max water 83 mm ≈ **1.65 L**, tank height 105.8 mm |
+| Filter grid / tank lid | 4 mm | 4 mm, rests on a 3 mm wide ledge at 96.8 mm, clamped by the ring lip |
+| Air gap (pot feet) | 30 mm | **35 mm** grid top → pot bottom, made by the separate `air_gap_ring` on the tank rim (ring top at 135.8 mm) |
 | Soil container | Ø 127 inner × 150 mm = 1.9 L | Ø 149 inner × 175 mm ≈ **3.05 L** |
 | Clay-pebble drainage | 25 mm | 29 mm (≈ 0.5 L), substrate ≈ 2.5 L |
 | Collar / ring rest | 12 mm | 12 mm |
 | Total height | 278 mm | **≈ 321 mm** |
 | Drip ring | Ø ≤ 105 mm, 8–12 holes pointing down/inward | Ø ≤ 122 mm, holes never toward the wall |
 | Sensor | electrode centre 75 mm deep, r ≈ 55 mm | ≈ 88 mm deep, r ≈ 64 mm, outside the ring |
+
+### Modelled parts (Task 02)
+
+Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Exports in
+`cad/export/`: STEP in assembly position, STL already turned into print orientation.
+
+| Part | Key dimensions | Print orientation |
+|---|---|---|
+| `tank_shell` | Ø 163 × 105.8, wall 2.0, floor 1.8; grid ledge 3 × 2 at z = 94.8–96.8; 45° fill spout Ø 24 inner / 1.3 wall, axis at z ≈ 74 on the wall, opening rim lowest point ≈ 96 mm (above max water) | floor on the bed |
+| `fill_cap` | push-on cap, bore = spout + 0.2 mm radial, wall 1.3, top 1.2, **vent hole Ø 2.5** | top on the bed |
+| `air_gap_ring` | Ø 163 × 30 above the tank rim, wall 1.3 (5 mm thicker base), lip Ø 158.4 × 4.5 into the tank (0.3 mm radial play) | upside down (top face on the bed) |
+
+**Print rules (0.6 mm nozzle, ≈ 0.65 mm line width, 0.3 mm layers):** keep walls at
+multiples of the line width and as thin as the job allows. Watertight walls 3 lines
+(2.0 mm), everything else 2 lines (1.3 mm). Floors and caps 4–6 layers (1.2–1.8 mm).
+Material: PETG.
 
 Features carried over from the legacy design, each needing a redesign check in CAD:
 - 45° fill spout with a vented cap (the vent is mandatory, otherwise the pump fights a vacuum)

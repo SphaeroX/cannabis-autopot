@@ -14,13 +14,13 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Task 01 erledigt, Task 02 läuft.
+Stand: 2026-11-08 – Tasks 01–02 erledigt (Druckprüfung von 02 in Task 05), Task 03 läuft.
 
 | Task | Titel | Status |
 |---|---|---|
 | 01 | Board und Teile vermessen | erledigt |
-| 02 | CAD-Basis: Tank und Füße | läuft |
-| 03 | Erdtopf, Filtergitter, Kragen | offen |
+| 02 | CAD-Basis: Tank und Füße | erledigt |
+| 03 | Erdtopf, Filtergitter, Kragen | läuft |
 | 04 | Tropfring und Pumpen-/Schlauchführung | offen |
 | 05 | Elektronikgehäuse und Sensorhalter | offen |
 | 06 | Firmware-Durchstich | offen |
@@ -60,6 +60,10 @@ Globale Informationen, Architekturentscheidungen und Wissen, das für das gesamt
 - **[Task 01] Motortreiber und Pins (⚠ aus dem Schaltplan des verwandten Boards NULLLAB ESP32-UNO):** AT8833 (DRV8833-Typ), VM aus der DC-Buchse. M1 = GPIO27/13 → Gießpumpe, M2 = GPIO4/2 → Luftpumpe. In Task 06 beim ersten Lauf bestätigen.
 - **[Task 01] Entscheidung MOSFET-Reserve: nein.** Der Nutzer hat den Board-Treiber für beide Pumpen freigegeben. Begründung: AT8833/DRV8833 liefert 1,5 A RMS / 2 A Spitze pro Brücke bei 5 V, die Pumpe zieht im Lauf 0,4 A. Den 3-A-Anlauf begrenzt der PWM-Softstart; trippt der Überstromschutz (2–3,3 A) doch, schaltet der Treiber nur kurz ab und läuft wieder an. Das Gehäuse (Task 05) sieht keinen MOSFET-Platz vor. Der Nutzer testet den Anlauf in Task 24 unter Laborbedingungen (Labornetzteil mit Strombegrenzung); das Risiko eines defekten Boards trägt er bewusst. Falls Task 24 doch einen Treiberengpass zeigt, kommt ein kleines Modul außen an das Gehäuse (Rückfrage beim Nutzer).
 - **[Task 01] Standardteile noch nicht gekauft:** Lichtsensor (ALS-PT19-Breakout), 12-mm-Taster, 5-mm-LEDs und das Netzteil (5 V ≥ 3 A, 5,5 × 2,1) sind als typische Teile angenommen. Beim Kauf Maße in `docs/hardware.md` prüfen.
+- **[Task 02] Stapelbauweise und Luftspalt:** Tank → Filtergitter auf der Innenkante → `air_gap_ring` (eigenes Teil auf dem Tankrand, Lippe hält das Gitter) → Erdtopf steht auf der Ringoberkante (z = 135,8 mm). Der Erdtopf braucht also keine Füße; Task 03 baut auf dieser Schnittstelle auf.
+- **[Task 02] Druckregeln (Nutzerwunsch, Material PETG):** 0,6-mm-Düse, Wände so dünn wie möglich als Vielfache der Linienbreite (≈ 0,65 mm): wasserdicht 3 Linien = 2,0 mm, sonst 2 Linien = 1,3 mm, Böden/Deckel 4–6 Lagen à 0,3 mm. Steht in `docs/hardware.md`.
+- **[Task 02] Druckprüfung gesammelt (Nutzerwunsch):** Tasks 02–05 werden komplett konstruiert und erst danach gemeinsam in PETG gedruckt. Die Druckprüfungen von 02–04 sind in die Akzeptanzkriterien von Task 05 verschoben; 02–04 werden nach CAD-Prüfung (measure, check_parameters) archiviert.
+- **[Task 02] CAD-Datei:** ein Design `cad/autopot.sc`, ein Körper pro Druckteil. SolidCraft speichert/öffnet nur in seinem Temp-Ordner: dort arbeiten, danach nach `cad/` kopieren. STEP in Einbaulage, STL in Drucklage (Bodies vor dem STL-Export mit `solid.move` drehen, danach `undo`).
 - **[Roadmap-Planung] Sprache:** Die Roadmap-Dateien sind auf ausdrücklichen Wunsch des Nutzers deutsch. Code, Kommentare, `docs/` und Commit-Messages bleiben englisch.
 
 ## Auffälligkeiten & Details

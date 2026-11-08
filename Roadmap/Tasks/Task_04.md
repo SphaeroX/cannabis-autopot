@@ -40,7 +40,7 @@ Den Wasserweg nach oben schließen: Tropfring auf der Erde, Halter für die Peri
 3. Pumpenhalter modellieren und die Position mit dem späteren Elektronikgehäuse abstimmen (Annahme siehe unten).
 4. Ansaug- und Luftschlauchführung durch Gitter/Tank modellieren.
 5. Kabel- und Schlauchkanäle mit Tropfschlaufen modellieren.
-6. Exportieren. Der Nutzer druckt und schließt die Pumpe direkt am Netzteil an.
+6. Exportieren. Gedruckt und getestet wird gesammelt nach Task 05.
 7. Feedback einarbeiten, `docs/hardware.md` aktualisieren.
 
 ## Tests
@@ -56,7 +56,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - STEP und STL von Tropfring, Pumpenhalter und Kanalteilen liegen in `cad/export/`.
 - Die `body_topology`- und `measure`-Werte sind notiert und liegen im Prüfbereich.
-- Der Nutzer hat bestätigt: Die Pumpe saugt aus dem Tank, der Ring verteilt gleichmäßig auf die Erde, an der Wand läuft kein Wasser herunter.
+- Druckprüfung (auf Wunsch des Nutzers verschoben in den gesammelten Probedruck am Ende von Task 05): Die Pumpe saugt aus dem Tank, der Ring verteilt gleichmäßig auf die Erde, an der Wand läuft kein Wasser herunter.
 - `docs/hardware.md` enthält die tatsächlichen Maße.
 
 ## Offene Fragen / Annahmen

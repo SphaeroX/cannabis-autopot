@@ -41,7 +41,7 @@ Den Pflanzbehälter samt Drainage und Rücklauf liefern, der passgenau auf Tank 
 4. Kragen mit LST-Löchern modellieren.
 5. Steckverbindungen zwischen Tank, Füßen, Gitter und Erdtopf modellieren und Spielmaße festlegen.
 6. Sensor- und Kabelposition als Aussparung oder Markierung vorbereiten.
-7. Exportieren; der Nutzer druckt und steckt alles zusammen.
+7. Exportieren. Gedruckt wird gesammelt nach Task 05.
 8. Feedback einarbeiten, `docs/hardware.md` aktualisieren.
 
 ## Tests
@@ -57,7 +57,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - STEP und STL von Filtergitter, Erdtopf und Kragen liegen in `cad/export/`.
 - Die `measure`-Werte liegen in den Prüfbereichen und sind notiert.
-- Der Nutzer hat bestätigt: Die Teile stecken zusammen, der Gießtest mit 0,5 L Wasser läuft in den Tank zurück, Blähton fällt nicht durch.
+- Druckprüfung (auf Wunsch des Nutzers verschoben in den gesammelten Probedruck am Ende von Task 05): Die Teile stecken zusammen, der Gießtest mit 0,5 L Wasser läuft in den Tank zurück, Blähton fällt nicht durch.
 - `docs/hardware.md` enthält die tatsächlichen Maße.
 
 ## Offene Fragen / Annahmen
