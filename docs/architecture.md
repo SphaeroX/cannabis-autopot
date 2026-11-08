@@ -47,7 +47,20 @@
     `lib/watering/` (state machine, `PumpDriver` interface, soft start), `lib/air_pump/`
     (duty cycle), `lib/safety/` (TankEmpty, fault block, `Notifier` interface, button
     debounce, status LED blink patterns). Adapter `src/io_panel.*` reads the refill button
-    and drives the status LED L13. Adapter
+    and drives the status LED L13.
+  - `lib/runtime/` (`Runtime`) wires light gate, watering controller, safety supervisor and
+    air pump to the interfaces (`SensorReader`, `LightSensor`, `PumpDriver`, `Notifier`).
+    It runs on control time (possibly accelerated); LED blinking and button debouncing use
+    real time and stay with the caller. Light is sampled every 60 s of control time.
+- **Simulation** (`lib/plant_sim/`, hardware-free):
+  - `PlantModel`: soil drying (30 mV/h with light, 10 mV/h dark), pumped water arrives at
+    the sensor after 10 min (6 mV per ml), tank volume (1600 ml of 1650), 20 % runoff back
+    to the tank, photoperiod 18/6 from 06:00 with override, fault injection (moisture
+    unplugged 20 mV, light saturated 3300 mV / open 0 mV). All values are estimates.
+  - `AcceleratedClock` (time-lapse factor, continuous across changes) and the adapters
+    `SimSensorReader`, `SimLightSensor`, `SimPumpDriver` (never touch hardware).
+  - PC program `firmware/sim/main.cpp`, PlatformIO env **`sim`** (native, `build_src_filter`
+    takes only `sim/`): runs `Runtime` + `PlantModel` and prints a timeline or CSV. Adapter
     `src/nvs_config_store.*` implements `ConfigStore` on NVS; `app_main` initialises NVS
     (erases and re-inits on `NO_FREE_PAGES`/`NEW_VERSION_FOUND`), loads and logs the config.
 - **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat

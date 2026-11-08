@@ -11,6 +11,13 @@ namespace autopot {
 // Hardware-free: light samples in mV (brighter = higher), time injected as a monotonic
 // millisecond counter, local clock as minutes after midnight (-1 = no valid clock yet).
 
+// Light sensor input, implemented by the ADC adapter (Task 23), the simulator and fakes.
+class LightSensor {
+   public:
+    virtual ~LightSensor() = default;
+    virtual bool read_mv(int32_t* mv) = 0;  // false: read error
+};
+
 struct LightGateSettings {
     int32_t dark_pct = 30;        // dark = below this share of the rolling 24 h maximum
     int32_t confirm_samples = 2;  // consecutive dark readings needed

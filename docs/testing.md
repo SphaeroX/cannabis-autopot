@@ -54,6 +54,10 @@ cannot parse the GCC 15 headers of the ESP-IDF 6.1 toolchain ("syntax error" in
 (bash syntax). Used flags: `AUTOPOT_BENCH_INVALID_CONFIG` writes `pump_max_run_s=999` to NVS
 at boot to exercise the config fallback. Reflash a normal build afterwards.
 
+**PC simulation** (Task 12): `../.venv/Scripts/pio.exe run -e sim -t exec` prints a 3-day
+timeline (start 20:00, tank emptied after 24 h). Run the built program directly for
+options: `.pio/build/sim/program.exe --days 5 --empty-tank-h -1` or `--csv`.
+
 ## Which tests to run
 
 - Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.

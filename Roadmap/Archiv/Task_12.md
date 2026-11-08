@@ -73,23 +73,25 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Annahmen: Modellparameter (Austrocknung 30/10 mV/h, 6 mV pro ml, 10 min Feuchtefront, 20 % Rücklauf, Tank 1600 ml, Licht 2200/50 mV, Photoperiode 18/6 ab 06:00, Start 20:00 mit trockener Erde 2100 mV) sind Schätzungen. PC-`main` in `firmware/sim/`, Env `sim`.
+- 14 native Tests in `firmware/test/test_plant_sim/`, zuerst rot (Header fehlten), dann im ersten Lauf grün, darunter zwei 3-Tage-End-to-End-Läufe. Gesamt 124 Tests grün. Build (`esp32dev`, `sim`), Format, `pio check` sauber.
+- PC-Sim-Ausgabe (Auszug, `pio run -e sim -t exec`): Tag 0 20:00 trocken aber hell → zurückgestellt; Tag 1 00:01 dunkel → 2 Portionen à 50 ml, jeweils "moisture rose"; Tag 1 20:00 Tank geleert; Tag 2 00:01 Pumpe läuft, 00:16 "NO RISE" → `ALARM TANK EMPTY RAISED`, danach "pump blocked". Summary: 3 Pumpenläufe, 96 ml, 1 Alarm.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `firmware/lib/plant_sim/` (`PlantModel`, `AcceleratedClock`, `SimSensorReader`, `SimLightSensor`, `SimPumpDriver`), `firmware/lib/runtime/` (`Runtime` verbindet Light-Gate, Controller, Supervisor, Luftpumpe), Interface `LightSensor` in `light_gate.h`, PC-Programm `firmware/sim/main.cpp` mit Env `sim` (Zeitleiste oder `--csv`, Optionen `--days`, `--empty-tank-h`). Abweichung: Die Laufzeit-Verdrahtung (`Runtime`) liegt schon hier als hardwarefreie Komponente, damit PC-Sim und Board dieselbe Schleife nutzen; Task 13 braucht in `src/` nur noch Adapter und den Takt.
+- **Learnings & Stolpersteine:** LED-Blinken und Tasten-Entprellung müssen in Echtzeit laufen, nicht in Zeitraffer-Zeit; deshalb liefert `Runtime` nur den `SystemStatus` und erwartet einen bereits entprellten Tastendruck. `build_src_filter = -<*> +<../sim/>` funktioniert für ein eigenes Native-Programm neben `src/`. Wiederholte Routine-Ereignisse in der Zeitleiste nur bei Änderung oder alle 3 h ausgeben, sonst unlesbar.
+- **Wichtige Entscheidungen und ihre Gründe:** Modell in `double` (Simulator, keine Regel-Logik). Wasser kommt in Minutenschritten an (Warteschlange mit 16 Plätzen, fester Speicher). Rücklauf geht sofort bei Ankunft zurück in den Tank (vereinfacht).
+- **Auswirkungen auf Folge-Tasks:** Task 13: `Runtime` + `PlantModel` + Sim-Adapter auf dem Board verdrahten; Takt aus `esp_timer` über `AcceleratedClock`; LED/Taster in Echtzeit. Task 15/18: Sim-Regler (Zeitraffer, Tank, Licht, Fehler) entsprechen den `PlantModel`-Settern. Task 23: Modellparameter mit echten Messungen abgleichen.
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_plant_sim`; PC-Sim: `../.venv/Scripts/pio.exe run -e sim -t exec`, Optionen über `.pio/build/sim/program.exe --days 5 --empty-tank-h -1 --csv`.
