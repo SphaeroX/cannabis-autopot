@@ -70,10 +70,10 @@ authoritative once it exists; update this table when it changes.
 | Clay-pebble drainage | 25 mm | **25 mm ≈ 0.49 L** (total with substrate ≈ 3.0 L), 25 mm free rim on top |
 | Collar / ring rest | 12 mm | 12 mm band at the pot rim, wall 2.6, 8 × Ø 4 LST holes; pot nests 8 mm deep in the ring top |
 | Total height | 278 mm | **316 mm** (modelled stack) |
-| Drip ring | Ø ≤ 105 mm, 8–12 holes pointing down/inward | Ø ≤ 122 mm, holes never toward the wall |
+| Drip ring | Ø ≤ 105 mm, 8–12 holes pointing down/inward | **Modelled:** hollow ring Ø 108 outer / 92 inner × 8, 10 holes Ø 1.5 straight down on r = 50, barb up at +Y; lies on the soil (z = 291) |
 | Sensor | electrode centre 75 mm deep, r ≈ 55 mm | ≈ 88 mm deep, r ≈ 64 mm, outside the ring |
 
-### Modelled parts (Tasks 02–03)
+### Modelled parts (Tasks 02–04)
 
 Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Exports in
 `cad/export/`: STEP in assembly position, STL already turned into print orientation.
@@ -82,9 +82,17 @@ Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Expo
 |---|---|---|
 | `tank_shell` | Ø 163 × 104.2, wall 2.0, floor 1.8; grid ledge 3 × 2 at z = 94.8–96.8; 45° fill spout Ø 24 inner / 1.3 wall, axis at z ≈ 74 on the wall, opening rim lowest point ≈ 96 mm (above max water) | floor on the bed |
 | `fill_cap` | push-on cap, bore = spout + 0.2 mm radial, wall 1.3, top 1.2, **vent hole Ø 2.5** | top on the bed |
-| `air_gap_ring` | Ø 163 × 38 above the tank rim, wall 1.3 (5 mm thicker base), lip Ø 158.4 × 4.5 into the tank (0.3 mm radial play); inner ledge 2 mm at z = 132.2–134.2 carries the pot, pot nests 8 mm | upside down (top face on the bed) |
-| `filter_grid` | disc Ø 158.6 × 2.4, 37 holes Ø 6 (centre + 6/12/18 on circles r ≈ 25/45/65) | flat |
+| `air_gap_ring` | Ø 163 × 38 above the tank rim, wall 1.3 (5 mm thicker base), lip Ø 158.4 × 4.5 into the tank (0.3 mm radial play); inner ledge 2 mm at z = 132.2–134.2 carries the pot, pot nests 8 mm; hose hole Ø 11 at +Y (z ≈ 119) for suction + air hose | upside down (top face on the bed) |
+| `filter_grid` | disc Ø 158.6 × 2.4, 37 holes Ø 6 (centre + 6/12/18 on circles r ≈ 25/45/65), edge notch Ø 14 at +Y for the hoses | flat |
 | `soil_pot` | Ø 159.8 × 181.8, wall 1.3, floor 1.8 with 78 drain holes Ø 3 (8/16/24/30 on circles r ≈ 20/38/56/72); collar 12 mm × 2.6 wall with 8 × Ø 4 LST holes; sensor cable notch 6 × 8 at the rim (−X side) | floor on the bed |
+| `drip_ring` | hollow ring Ø 108 / 92 × 8, walls 1.3 / 1.2, 10 × Ø 1.5 drip holes down, barb Ø 3.6 / 2.0 × 10 up for the 3 × 5 tube | flat, barb up |
+| `pump_holder` | hooks over the pot rim at +Y (arc leg r 75–77 inside the collar, 0.3 mm play); plate 54 × 60 × 3 at 23 mm from the pot wall with motor hole Ø 34 and 2 × Ø 2.5 holes (M3 self-tapping) 43.8 apart; strut to the pot wall below. Pump: motor through the plate toward the pot, head outside, hose block up | on its side (54 mm tall) |
+
+**Layout around the pot:** fill spout +X, pump holder and hose path +Y, sensor cable notch −X.
+Water path: tank → suction hose down through the grid notch → up through the ring hole →
+outside the pot to the pump → over the rim to the drip-ring barb. The air hose takes the
+same ring hole and grid notch to the air stone. The pump reference body
+`ref_peristaltic_pump` sits in the design at its mounted position.
 
 **Print rules (0.6 mm nozzle, ≈ 0.65 mm line width, 0.3 mm layers):** keep walls at
 multiples of the line width and as thin as the job allows. Watertight walls 3 lines

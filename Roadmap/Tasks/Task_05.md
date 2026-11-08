@@ -16,6 +16,7 @@ Die letzte CAD-Baugruppe liefern: ein Gehäuse für das ESP-DO-Board über dem W
   - `docs/hardware.md`, Abschnitt "Electronics housing": vollständig über dem Wasserniveau, PCB-Antenne fern vom nassen Substrat, USB-C und DC-Buchse erreichbar. Das alte 60 × 40-mm-Bulge passt nicht (Board gemessen 53,2 × 83,45 mm plus Kabel, ≥ 30 mm Platz über gesteckten Dupont-Kabeln). Referenzkörper: `cad/reference/esp_do_board.step`, `peristaltic_pump_body.step`, `air_pump_body.step`; Maße in `docs/hardware.md` ("Measured part dimensions").
   - Lichtsensor-Clip am Rand (dort, wo das Grow-Light hinfällt); Feuchtesensor ≈ 88 mm tief, r ≈ 64 mm, außerhalb des Tropfrings.
   - `Roadmap/README.md`: Entscheidung zur MOSFET-Reserve aus Task 01; Pumpenposition aus Task 04.
+  - **Stand nach Task 04:** Seitenaufteilung Einfüllstutzen +X, Pumpenhalter + Schlauchdurchführung +Y, Sensorkabel-Kerbe −X. Das Gehäuse gehört an −X oder −Y. Pumpenkabel kommt hinter der Halterplatte (+Y, z ≈ 289) heraus. Kollisionskörper im Design: `ref_peristaltic_pump`; für das Board `cad/reference/esp_do_board.step` einsetzen (`file.insert_step` mit `matrix`). Druckregeln: 0,6-mm-Düse, Wände 1,3 / 2,0 mm.
   - SolidCraft: vor der ersten Modellierung `skill_reference {"skill":"solidcraft-modeling"}` lesen. Exportnamen nach `docs/conventions.md`: `cad/export/<part_name>.step` und `.stl` in `snake_case`. Druckbett Sovol SV08: 350 × 350 × 345 mm.
 
 ## Umfang

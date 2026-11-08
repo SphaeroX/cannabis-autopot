@@ -14,14 +14,14 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–03 erledigt (Druckprüfungen von 02–03 in Task 05). Nächster Task: 04.
+Stand: 2026-11-08 – Tasks 01–04 erledigt (Druckprüfungen von 02–04 in Task 05). Nächster Task: 05.
 
 | Task | Titel | Status |
 |---|---|---|
 | 01 | Board und Teile vermessen | erledigt |
 | 02 | CAD-Basis: Tank und Füße | erledigt |
 | 03 | Erdtopf, Filtergitter, Kragen | erledigt |
-| 04 | Tropfring und Pumpen-/Schlauchführung | offen |
+| 04 | Tropfring und Pumpen-/Schlauchführung | erledigt |
 | 05 | Elektronikgehäuse und Sensorhalter | offen |
 | 06 | Firmware-Durchstich | offen |
 | 07 | Konfiguration und NVS | offen |
@@ -65,6 +65,8 @@ Globale Informationen, Architekturentscheidungen und Wissen, das für das gesamt
 - **[Task 02] Druckprüfung gesammelt (Nutzerwunsch):** Tasks 02–05 werden komplett konstruiert und erst danach gemeinsam in PETG gedruckt. Die Druckprüfungen von 02–04 sind in die Akzeptanzkriterien von Task 05 verschoben; 02–04 werden nach CAD-Prüfung (measure, check_parameters) archiviert.
 - **[Task 03] Topf-Aufbau:** einwandiger `soil_pot` (Ø 159,8) mit Kragenband und LST-Löchern steckt 8 mm tief im `air_gap_ring` auf einer Innenkante. Kein Zwischenraum zwischen Topf und Außenwand: Schläuche und Kabel laufen außen. Stapelhöhe 316 mm. Einfüllstutzen +X, Sensorkabel-Kerbe −X.
 - **[Task 03] Parametrik:** Positionen (Lochkreise usw.) immer als Ausdruck an Durchmesser koppeln; Rebuild des Designs dauert inzwischen 1–2 min, `check_parameters` mehrere Minuten.
+- **[Task 04] Seitenaufteilung am Topf:** Einfüllstutzen +X, Pumpenhalter (über den Rand gehängt) und Schlauchdurchführung (Ring + Gitter) +Y, Sensorkabel −X. Pumpe sitzt außen, nicht im Elektronikgehäuse.
+- **[Task 04] Kollisionsprüfung:** `inspect.interference` liefert an gekrümmten Kontaktflächen Fehlalarme; Gegenprobe mit `solid.combine` (cut) an einer Kopie.
 - **[Task 02] CAD-Datei:** ein Design `cad/autopot.sc`, ein Körper pro Druckteil. SolidCraft speichert/öffnet nur in seinem Temp-Ordner: dort arbeiten, danach nach `cad/` kopieren. STEP in Einbaulage, STL in Drucklage (Bodies vor dem STL-Export mit `solid.move` drehen, danach `undo`).
 - **[Roadmap-Planung] Sprache:** Die Roadmap-Dateien sind auf ausdrücklichen Wunsch des Nutzers deutsch. Code, Kommentare, `docs/` und Commit-Messages bleiben englisch.
 
