@@ -38,7 +38,9 @@ Status: legacy repo (2026-09-14/15), condensed 2026-11-07.
     outer Ø 4.7 at the bottom, cable at the top.
   - Alternatives: B093GPMT1Z, B0B82JX6Z4.
 - Cut off the USB plug and wire red/black to M1.
-- Fit a **check valve** in the air line.
+- **No check valve** (owner decision, 2026-11-08): the air pump hangs at z ≈ 227–292 mm,
+  far above the max water level (z ≈ 85 mm), so water cannot run back into it.
+- Pump leads are soldered straight to the board's M1/M2 outputs (no JST plugs).
 - Mount the pump **outside** the closed housing, because a diaphragm pump needs fresh air.
   In V1 it hangs by its silicone eyelet in the open-bottom air pump bay next to the
   electronics housing (vibration decoupling, see `docs/hardware.md`).

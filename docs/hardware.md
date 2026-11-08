@@ -9,7 +9,7 @@
 | Controller | "ESP-DO" ESP32 UNO-format board | [research/esp-do-board.md](research/esp-do-board.md) |
 | Power | 5 V DC power supply, **≥ 3 A**, plug **5.5 × 2.1 mm** (centre positive) on the barrel jack | No battery in V1, never > 6 V |
 | Watering pump | CONQUERALL 5 V peristaltic ([B0DHVMZ27Y](https://www.amazon.de/dp/B0DHVMZ27Y)), on board connector **M2** (GPIO27) | [research/pumps.md](research/pumps.md) |
-| Air pump | 5 V USB mini aquarium pump ([B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF)) + air stone + check valve, on board connector **M1** (GPIO4) | hangs in the air pump bay next to the housing |
+| Air pump | 5 V USB mini aquarium pump ([B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF)) + air stone (no check valve), on board connector **M1** (GPIO4) | hangs in the air pump bay next to the housing |
 | Soil moisture | Capacitive v1.2 with LDO, 3.3 V, analog: Aideepen ([B08GCRZVSR](https://www.amazon.de/dp/B08GCRZVSR)) | [research/soil-moisture-sensor.md](research/soil-moisture-sensor.md) |
 | Light sensor | Analog phototransistor breakout ALS-PT19 (Adafruit 2748 type) on a 3-wire cable | placed where the grow light hits; not bought yet |
 | Refill button | Momentary push button, 12 mm panel mount (assumed standard part) | acknowledges "tank refilled"; the board's reset button cannot do this |
@@ -68,7 +68,7 @@ bought yet: verify when it arrives and update this table. All values in mm.
 | ESP-DO board | PCB 53.2 × 83.45 × 1.6, parts up to 10.7 above the PCB, DC jack sticks out 1.96 past the back edge | 4 × Ø 3.2 holes (M3), positions and connector layout in [research/esp-do-board.md](research/esp-do-board.md#mechanics-measured-in-the-3d-model); keep ≥ 30 above the PCB for plugged Dupont cables | Model `esp_do_board.step` |
 | Peristaltic pump | Pump head Ø 42.4 × 15.3, motor Ø 32 × 17.4 (collar Ø 33.6 × 3.2), rear boss Ø 7.1 × 3; total height 43.5 incl. front cap Ø 26.5; footprint 43.9 (incl. hose block) × 51 (incl. ears) | 2 mounting ears, **Ø 3.1 holes, 43.8 apart**, on the head/motor joint (2.9 thick); two hoses leave the hose block sideways, outer Ø 4.5, 33.6 apart; 2 solder tabs at the motor rear | Model `peristaltic_pump_body.step` |
 | Air pump | Cylinder **Ø 30 × 65**, total 120 incl. hanging eyelet (Ø 9.4) | Air hose from the bottom, outer Ø 4.7; cable Ø 3 leaves at the top; mount outside the closed housing | Model `air_pump_body.step` |
-| Moisture sensor (capacitive v1.2) | ≈ 98 × 23 × 1.6 (goes into the soil, only its cable matters for CAD) | 3 wires (VCC, GND, AOUT), JST PH 3-pin | Assumed |
+| Moisture sensor (capacitive v1.2) | ≈ 98 × 23 × 1.6 (goes into the soil, only its cable matters for CAD) | 3 wires (VCC, GND, AOUT), 3-pin 2.54 mm plug (Aideepen product page) | Assumed |
 | Light sensor (ALS-PT19 breakout) | 7.8 × 10.6, PCB 1.6–3.2 thick | 3 pins (VIN, GND, OUT), 2.5–5.5 V; clip pocket ≈ 12 × 14 × 6 | Assumed ([Adafruit 2748](https://www.adafruit.com/product/2748)) |
 | Refill button | 12 mm panel-mount momentary: bore Ø 12.2, wall ≤ 6, ≈ 20 deep behind the wall | 2 wires to a GPIO with pull-up | Assumed |
 | LEDs | 5 mm LED; bore Ø 5.1 for a press fit, or Ø 6.5 with a plastic LED holder | 2 wires each, series resistor | Assumed |
