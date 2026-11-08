@@ -759,6 +759,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
+
+  /// No description provided for @cfg_opMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating mode'**
+  String get cfg_opMode;
+
+  /// No description provided for @cfg_moistDryMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry point'**
+  String get cfg_moistDryMv;
+
+  /// No description provided for @cfg_moistWetMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Wet point'**
+  String get cfg_moistWetMv;
+
+  /// No description provided for @cfg_moistThrMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering threshold'**
+  String get cfg_moistThrMv;
+
+  /// No description provided for @cfg_moistHystMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Hysteresis'**
+  String get cfg_moistHystMv;
+
+  /// No description provided for @cfg_moistSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples per reading'**
+  String get cfg_moistSamples;
+
+  /// No description provided for @cfg_riseMinMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum rise after watering'**
+  String get cfg_riseMinMv;
+
+  /// No description provided for @cfg_refillDropMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Rise that counts as refilled'**
+  String get cfg_refillDropMv;
+
+  /// No description provided for @cfg_sensMinMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor fault below'**
+  String get cfg_sensMinMv;
+
+  /// No description provided for @cfg_sensMaxMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor fault above'**
+  String get cfg_sensMaxMv;
+
+  /// No description provided for @cfg_settleS.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait before re-measuring'**
+  String get cfg_settleS;
+
+  /// No description provided for @cfg_cycleS.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring interval'**
+  String get cfg_cycleS;
+
+  /// No description provided for @cfg_lightDarkPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark below'**
+  String get cfg_lightDarkPct;
+
+  /// No description provided for @cfg_lightConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings to confirm dark'**
+  String get cfg_lightConfirm;
+
+  /// No description provided for @cfg_lightFailsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Failsafe'**
+  String get cfg_lightFailsafe;
+
+  /// No description provided for @cfg_lightDarkMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Always dark below'**
+  String get cfg_lightDarkMv;
+
+  /// No description provided for @cfg_lightSatMv.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturated at'**
+  String get cfg_lightSatMv;
+
+  /// No description provided for @cfg_fsWinStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Failsafe window start'**
+  String get cfg_fsWinStart;
+
+  /// No description provided for @cfg_fsWinEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Failsafe window end'**
+  String get cfg_fsWinEnd;
+
+  /// No description provided for @cfg_pumpMaxRunS.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum pump run'**
+  String get cfg_pumpMaxRunS;
+
+  /// No description provided for @cfg_pumpFlowMlmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pump flow'**
+  String get cfg_pumpFlowMlmin;
+
+  /// No description provided for @cfg_portionMl.
+  ///
+  /// In en, this message translates to:
+  /// **'Portion'**
+  String get cfg_portionMl;
+
+  /// No description provided for @cfg_pumpRampMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft start'**
+  String get cfg_pumpRampMs;
+
+  /// No description provided for @cfg_airOnMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Air pump on'**
+  String get cfg_airOnMin;
+
+  /// No description provided for @cfg_airOffMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Air pump off'**
+  String get cfg_airOffMin;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsWatering.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering'**
+  String get settingsWatering;
+
+  /// No description provided for @settingsLightGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Light gate'**
+  String get settingsLightGate;
+
+  /// No description provided for @settingsAirPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Air pump'**
+  String get settingsAirPump;
+
+  /// No description provided for @settingsSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor'**
+  String get settingsSensor;
+
+  /// No description provided for @settingsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get settingsDevice;
+
+  /// No description provided for @settingsCalibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrate the moisture sensor'**
+  String get settingsCalibrate;
+
+  /// No description provided for @settingsRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the pot'**
+  String get settingsRestart;
+
+  /// No description provided for @settingsForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this pot'**
+  String get settingsForget;
+
+  /// No description provided for @settingsRestartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the pot to apply the changes.'**
+  String get settingsRestartHint;
+
+  /// No description provided for @settingsRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot is restarting…'**
+  String get settingsRestarting;
+
+  /// No description provided for @settingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The settings could not be loaded. Check the connection and try again.'**
+  String get settingsLoadFailed;
+
+  /// No description provided for @editAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed: {min} – {max} {unit}'**
+  String editAllowed(String min, String max, String unit);
+
+  /// No description provided for @editInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number'**
+  String get editInvalidNumber;
+
+  /// No description provided for @editServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot rejected this value ({reason}).'**
+  String editServerError(String reason);
+
+  /// No description provided for @valueModeSim.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get valueModeSim;
+
+  /// No description provided for @valueModeReal.
+  ///
+  /// In en, this message translates to:
+  /// **'Real hardware'**
+  String get valueModeReal;
+
+  /// No description provided for @valueFailsafeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time window'**
+  String get valueFailsafeWindow;
+
+  /// No description provided for @valueFailsafeBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get valueFailsafeBlock;
+
+  /// No description provided for @calTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrate the moisture sensor'**
+  String get calTitle;
+
+  /// No description provided for @calIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Take two readings: one with the sensor dry in air, one in the watered substrate after it drained for 30 minutes.'**
+  String get calIntro;
+
+  /// No description provided for @calDryStep.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Sensor dry, in the air'**
+  String get calDryStep;
+
+  /// No description provided for @calWetStep.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Sensor in watered substrate'**
+  String get calWetStep;
+
+  /// No description provided for @calTakeDry.
+  ///
+  /// In en, this message translates to:
+  /// **'Take dry reading'**
+  String get calTakeDry;
+
+  /// No description provided for @calTakeWet.
+  ///
+  /// In en, this message translates to:
+  /// **'Take wet reading'**
+  String get calTakeWet;
+
+  /// No description provided for @calSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {mv} mV'**
+  String calSaved(String mv);
+
+  /// No description provided for @calErrDryNotAboveWet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected ({mv} mV): the dry point must be higher than the wet point.'**
+  String calErrDryNotAboveWet(String mv);
+
+  /// No description provided for @calErrSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected ({mv} mV): dry and wet are too close together (at least 300 mV).'**
+  String calErrSpan(String mv);
+
+  /// No description provided for @calErrRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected ({mv} mV): the reading is outside the allowed range.'**
+  String calErrRange(String mv);
+
+  /// No description provided for @calErrSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'The sensor reports a fault ({mv} mV). Check the cable and try again.'**
+  String calErrSensor(String mv);
+
+  /// No description provided for @calRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the pot to apply'**
+  String get calRestart;
 }
 
 class _AppLocalizationsDelegate

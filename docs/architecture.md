@@ -165,6 +165,14 @@
   Android holds a Wi-Fi multicast lock while browsing (`MainActivity.kt`, channel
   `autopot/multicast`). `multicast_dns` cannot start on Windows (socket option error
   10042), so discovery is only checked on the phone.
+- **Settings and calibration (Task 19):** `lib/settings/` (`SettingsController` loads config
+  and `GET /config/schema`, validates with the firmware's own ranges, saves single keys;
+  `SettingsPage`: Appearance on the phone, Watering, Light gate, Air pump, Sensor, Device,
+  bottom sheet per value with local and server field errors, restart hint and button,
+  "Forget this pot"), `lib/calibration/calibration_page.dart` (dry/wet readings via
+  `POST /calibration`). Firmware: calibration requests go through a queue to the control
+  task, which measures fresh, validates (`apply_calibration`) and saves to NVS;
+  `POST /restart` restarts after 0.5 s. Config changes apply after a restart.
 - **Android build:** BLE/location permissions and cleartext HTTP in `AndroidManifest.xml`;
   `android/build.gradle.kts` compiles all library plugins against API 36 (flutter_blue_plus
   1.34.5 targets 33, its AndroidX dependencies need ≥ 34).

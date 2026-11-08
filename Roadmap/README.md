@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–18 erledigt: Firmware komplett im Sim-Modus; App mit BLE-Einrichtung, Discovery, Dashboard und Sim-Panel (gegen das echte Board geprüft, Handy-Test durch den Nutzer am Ende). Nächster Task: 19 (Einstellungen und Kalibrierung).
+Stand: 2026-11-08 – Tasks 01–19 erledigt: Firmware komplett im Sim-Modus; App mit BLE-Einrichtung, Dashboard, Sim-Panel, Einstellungen und Kalibrierung (gegen das echte Board geprüft, Handy-Test durch den Nutzer am Ende). Nächster Task: 20 (Verlauf end-to-end).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -36,7 +36,7 @@ Stand: 2026-11-08 – Tasks 01–18 erledigt: Firmware komplett im Sim-Modus; Ap
 | 16 | Telegram-Alarme | erledigt |
 | 17 | App-Durchstich und BLE-Setup | erledigt (Handy-Test am Ende) |
 | 18 | Dashboard und Sim-Panel | erledigt |
-| 19 | Einstellungen und Kalibrierung | offen |
+| 19 | Einstellungen und Kalibrierung | erledigt |
 | 20 | Verlauf end-to-end | offen |
 | 21 | Manuelles Gießen / Pumpentest | offen |
 | 22 | OTA end-to-end | offen |

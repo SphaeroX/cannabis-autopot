@@ -112,5 +112,41 @@ class ApiClient {
     return _parse(r, (j) => j['accepted'] as int? ?? 0);
   }
 
+  Future<ConfigSchema> getConfigSchema() async => _parse(
+    await _send(_http.get(_uri('config/schema'))),
+    ConfigSchema.fromJson,
+  );
+
+  /// Takes a fresh measurement on the pot as the dry or wet calibration point.
+  Future<CalibrationResult> calibrate(CalibrationPoint point) async {
+    final r = await _send(
+      _http.post(
+        _uri('calibration'),
+        headers: _jsonHeaders,
+        body: jsonEncode({'point': point.name}),
+      ),
+    );
+    final j = _object(r);
+    if (r.statusCode == 200) {
+      return CalibrationResult(
+        saved: true,
+        measuredMv: j['measured_mv'] as int?,
+      );
+    }
+    if (r.statusCode == 400 || r.statusCode == 409) {
+      return CalibrationResult(
+        saved: false,
+        measuredMv: j['measured_mv'] as int?,
+        error: (j['reason'] ?? j['error']) as String?,
+      );
+    }
+    throw ApiException(ApiErrorKind.server, 'HTTP ${r.statusCode}');
+  }
+
+  Future<bool> restart() async {
+    final r = await _send(_http.post(_uri('restart')));
+    return _parse(r, (j) => j['restarting'] == true);
+  }
+
   void close() => _http.close();
 }

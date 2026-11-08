@@ -382,4 +382,140 @@ size_t write_sim_patch_response(const SimPatch& patch, char* out, size_t cap) {
     return w.length();
 }
 
+size_t write_config_schema_json(char* out, size_t cap) {
+    JsonWriter w(out, cap);
+    w.begin_object().begin_array("fields");
+    for (const ConfigField& field : config_fields()) {
+        w.begin_object()
+            .string_field("key", field.key)
+            .int_field("min", field.min_value)
+            .int_field("max", field.max_value)
+            .int_field("default", field.default_value)
+            .string_field("unit", field.unit)
+            .end_object();
+    }
+    w.end_array().end_object();
+    return w.length();
+}
+
+namespace {
+
+struct CalibrationCtx {
+    PatchResult result;
+    bool has_point = false;
+    CalibrationPoint point = CalibrationPoint::kDry;
+};
+
+void on_calibration_pair(const char* key, const JsonValue& value, void* raw) {
+    auto* ctx = static_cast<CalibrationCtx*>(raw);
+    if (std::strcmp(key, "point") != 0) {
+        add_error(ctx->result, key, FieldErrorReason::kUnknownKey);
+        return;
+    }
+    static const char* const kNames[] = {"dry", "wet"};
+    size_t i = 0;
+    if (!string_choice(value, kNames, 2, &i)) {
+        add_error(ctx->result, key, FieldErrorReason::kInvalidValue);
+        return;
+    }
+    ctx->has_point = true;
+    ctx->point = i == 0 ? CalibrationPoint::kDry : CalibrationPoint::kWet;
+}
+
+const ConfigField* find_field(const char* key) {
+    for (const ConfigField& field : config_fields()) {
+        if (std::strcmp(field.key, key) == 0) {
+            return &field;
+        }
+    }
+    return nullptr;
+}
+
+}  // namespace
+
+PatchResult parse_calibration_json(const char* body, size_t len, CalibrationPoint* point) {
+    CalibrationCtx ctx;
+    if (!parse_flat_json(body, len, &on_calibration_pair, &ctx)) {
+        PatchResult invalid;
+        invalid.http_status = 400;
+        invalid.invalid_json = true;
+        return invalid;
+    }
+    if (!ctx.has_point && ctx.result.http_status == 200) {
+        add_error(ctx.result, "point", FieldErrorReason::kInvalidValue);
+    }
+    if (ctx.result.http_status == 200) {
+        *point = ctx.point;
+    }
+    return ctx.result;
+}
+
+CalibrationOutcome apply_calibration(Config* config, CalibrationPoint point,
+                                     const MoistureReading& reading) {
+    CalibrationOutcome o;
+    o.point = point;
+    o.measured_mv = reading.median_mv;
+    if (reading.status != SensorStatus::kOk) {
+        o.http_status = 409;
+        return o;
+    }
+    const bool dry = point == CalibrationPoint::kDry;
+    const ConfigField* field = find_field(dry ? "moist_dry_mv" : "moist_wet_mv");
+    if (field == nullptr || reading.median_mv < field->min_value ||
+        reading.median_mv > field->max_value) {
+        o.http_status = 400;
+        o.reason = "out_of_range";
+        return o;
+    }
+    const int32_t new_dry = dry ? reading.median_mv : config->moist_dry_mv;
+    const int32_t new_wet = dry ? config->moist_wet_mv : reading.median_mv;
+    switch (check_calibration(new_dry, new_wet)) {
+        case CalibrationStatus::kOk:
+            break;
+        case CalibrationStatus::kDryNotAboveWet:
+            o.http_status = 400;
+            o.reason = "dry_not_above_wet";
+            return o;
+        case CalibrationStatus::kSpanTooSmall:
+            o.http_status = 400;
+            o.reason = "span_too_small";
+            return o;
+    }
+    config->moist_dry_mv = new_dry;
+    config->moist_wet_mv = new_wet;
+    return o;
+}
+
+size_t write_calibration_request_error(const PatchResult& result, char* out, size_t cap) {
+    if (result.invalid_json) {
+        return write_simple_error("invalid_json", out, cap);
+    }
+    return write_errors(result, "invalid_calibration", out, cap);
+}
+
+size_t write_calibration_response(const CalibrationOutcome& o, char* out, size_t cap) {
+    JsonWriter w(out, cap);
+    w.begin_object();
+    if (o.http_status == 409) {
+        w.string_field("error", "sensor_fault").int_field("measured_mv", o.measured_mv);
+    } else if (o.http_status != 200) {
+        w.string_field("error", "calibration_invalid")
+            .string_field("reason", o.reason)
+            .int_field("measured_mv", o.measured_mv);
+    } else {
+        w.string_field("point", o.point == CalibrationPoint::kDry ? "dry" : "wet")
+            .int_field("measured_mv", o.measured_mv)
+            .bool_field("saved", true)
+            .bool_field("restart_required", true);
+    }
+    w.end_object();
+    return w.length();
+}
+
+size_t write_restart_response(char* out, size_t cap) {
+    JsonWriter w(out, cap);
+    w.begin_object().bool_field("restarting", true).end_object();
+    return w.length();
+}
+
 }  // namespace autopot

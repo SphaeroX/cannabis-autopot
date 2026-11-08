@@ -174,6 +174,67 @@ void main() {
     });
   });
 
+  group('settings and calibration (Task 19)', () {
+    test('parses the config schema fixture', () async {
+      final api = clientFor((r) async {
+        expect(r.url.path, '/api/v1/config/schema');
+        return json(fixture('config_schema.json'));
+      });
+      final schema = await api.getConfigSchema();
+      expect(schema.fields.length, 25);
+      final portion = schema['portion_ml']!;
+      expect(portion.min, 5);
+      expect(portion.max, 500);
+      expect(portion.defaultValue, 50);
+      expect(portion.unit, 'ml');
+      expect(schema['nope'], isNull);
+    });
+
+    test('calibration success', () async {
+      final api = clientFor((r) async {
+        expect(r.method, 'POST');
+        expect(r.url.path, '/api/v1/calibration');
+        expect(
+          jsonDecode(r.body),
+          jsonDecode(fixture('calibration_request.json')),
+        );
+        return json(fixture('calibration_response.json'));
+      });
+      final result = await api.calibrate(CalibrationPoint.dry);
+      expect(result.saved, isTrue);
+      expect(result.measuredMv, 2650);
+      expect(result.error, isNull);
+    });
+
+    test('calibration rejected with a reason', () async {
+      final api = clientFor(
+        (r) async => json(fixture('calibration_invalid_response.json'), 400),
+      );
+      final result = await api.calibrate(CalibrationPoint.dry);
+      expect(result.saved, isFalse);
+      expect(result.error, 'dry_not_above_wet');
+      expect(result.measuredMv, 1100);
+    });
+
+    test('calibration with a sensor fault', () async {
+      final api = clientFor(
+        (r) async => json('{"error":"sensor_fault","measured_mv":20}', 409),
+      );
+      final result = await api.calibrate(CalibrationPoint.wet);
+      expect(result.saved, isFalse);
+      expect(result.error, 'sensor_fault');
+    });
+
+    test('restart', () async {
+      final api = clientFor((r) async {
+        expect(r.method, 'POST');
+        expect(r.url.path, '/api/v1/restart');
+        return json(fixture('restart_response.json'));
+      });
+      expect(await api.restart(), isTrue);
+    });
+  });
+
   test('base uri accepts host names and IPs', () {
     expect(
       ApiClient.baseUriFor('autopot.local'),

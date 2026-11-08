@@ -10,6 +10,7 @@
 #include "freertos/task.h"
 #include "io_panel.h"
 #include "network.h"
+#include "nvs_config_store.h"
 #include "plant_sim.h"
 #include "runtime.h"
 #include "sim_command.h"
@@ -237,6 +238,30 @@ void control_task(void* arg) {
                      static_cast<long>(rest_cmd.value));
         }
 
+        CalibrationRequest calibration;
+        if (xQueueReceive(ctx->api->calibration_requests, &calibration, 0) == pdTRUE) {
+            const MoistureReading reading =
+                measure_moisture(sensor, moisture_settings(ctx->config));
+            xSemaphoreTake(ctx->api->mutex, portMAX_DELAY);
+            Config candidate = ctx->api->saved_config;
+            xSemaphoreGive(ctx->api->mutex);
+            CalibrationOutcome outcome = apply_calibration(&candidate, calibration.point, reading);
+            if (outcome.http_status == 200) {
+                NvsConfigStore store;
+                if (store.open() == ESP_OK && save_config(store, candidate)) {
+                    xSemaphoreTake(ctx->api->mutex, portMAX_DELAY);
+                    ctx->api->saved_config = candidate;
+                    xSemaphoreGive(ctx->api->mutex);
+                } else {
+                    outcome.http_status = 500;
+                }
+            }
+            ESP_LOGI(TAG, "calibration %s: %ld mV -> HTTP %d",
+                     calibration.point == CalibrationPoint::kDry ? "dry" : "wet",
+                     static_cast<long>(outcome.measured_mv), outcome.http_status);
+            xQueueOverwrite(ctx->api->calibration_replies, &outcome);
+        }
+
         const uint64_t sim_ms = clock.now(now_real);
         model.advance(sim_ms);
 
@@ -349,6 +374,8 @@ ApiState* start_control_loop(const Config& config) {
     static ApiState api;
     api.mutex = xSemaphoreCreateMutex();
     api.sim_commands = xQueueCreate(kQueueLength, sizeof(SimCommand));
+    api.calibration_requests = xQueueCreate(1, sizeof(CalibrationRequest));
+    api.calibration_replies = xQueueCreate(1, sizeof(CalibrationOutcome));
     api.saved_config = config;
     api.mode = config.operating_mode();
     configASSERT(api.mutex != nullptr && api.sim_commands != nullptr);

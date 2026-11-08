@@ -175,5 +175,119 @@
   "simDry": "Dry the soil",
   "actionFailed": "The pot did not accept the change. Try again.",
   "historyComingSoon": "History",
-  "settingsTitle": "Settings"
+  "settingsTitle": "Settings",
+  "cfg_opMode": "Operating mode",
+  "cfg_moistDryMv": "Dry point",
+  "cfg_moistWetMv": "Wet point",
+  "cfg_moistThrMv": "Watering threshold",
+  "cfg_moistHystMv": "Hysteresis",
+  "cfg_moistSamples": "Samples per reading",
+  "cfg_riseMinMv": "Minimum rise after watering",
+  "cfg_refillDropMv": "Rise that counts as refilled",
+  "cfg_sensMinMv": "Sensor fault below",
+  "cfg_sensMaxMv": "Sensor fault above",
+  "cfg_settleS": "Wait before re-measuring",
+  "cfg_cycleS": "Measuring interval",
+  "cfg_lightDarkPct": "Dark below",
+  "cfg_lightConfirm": "Readings to confirm dark",
+  "cfg_lightFailsafe": "Failsafe",
+  "cfg_lightDarkMv": "Always dark below",
+  "cfg_lightSatMv": "Saturated at",
+  "cfg_fsWinStart": "Failsafe window start",
+  "cfg_fsWinEnd": "Failsafe window end",
+  "cfg_pumpMaxRunS": "Maximum pump run",
+  "cfg_pumpFlowMlmin": "Pump flow",
+  "cfg_portionMl": "Portion",
+  "cfg_pumpRampMs": "Soft start",
+  "cfg_airOnMin": "Air pump on",
+  "cfg_airOffMin": "Air pump off",
+  "settingsAppearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsWatering": "Watering",
+  "settingsLightGate": "Light gate",
+  "settingsAirPump": "Air pump",
+  "settingsSensor": "Sensor",
+  "settingsDevice": "Device",
+  "settingsCalibrate": "Calibrate the moisture sensor",
+  "settingsRestart": "Restart the pot",
+  "settingsForget": "Forget this pot",
+  "settingsRestartHint": "Restart the pot to apply the changes.",
+  "settingsRestarting": "The pot is restarting…",
+  "settingsLoadFailed": "The settings could not be loaded. Check the connection and try again.",
+  "editAllowed": "Allowed: {min} – {max} {unit}",
+  "@editAllowed": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "editInvalidNumber": "Enter a whole number",
+  "editServerError": "The pot rejected this value ({reason}).",
+  "@editServerError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "valueModeSim": "Simulation",
+  "valueModeReal": "Real hardware",
+  "valueFailsafeWindow": "Time window",
+  "valueFailsafeBlock": "Block",
+  "calTitle": "Calibrate the moisture sensor",
+  "calIntro": "Take two readings: one with the sensor dry in air, one in the watered substrate after it drained for 30 minutes.",
+  "calDryStep": "1. Sensor dry, in the air",
+  "calWetStep": "2. Sensor in watered substrate",
+  "calTakeDry": "Take dry reading",
+  "calTakeWet": "Take wet reading",
+  "calSaved": "Saved: {mv} mV",
+  "@calSaved": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrDryNotAboveWet": "Rejected ({mv} mV): the dry point must be higher than the wet point.",
+  "@calErrDryNotAboveWet": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrSpan": "Rejected ({mv} mV): dry and wet are too close together (at least 300 mV).",
+  "@calErrSpan": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrRange": "Rejected ({mv} mV): the reading is outside the allowed range.",
+  "@calErrRange": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrSensor": "The sensor reports a fault ({mv} mV). Check the cable and try again.",
+  "@calErrSensor": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calRestart": "Restart the pot to apply"
 }

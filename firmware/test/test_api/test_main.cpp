@@ -354,6 +354,123 @@ void test_api_sim_put_invalid_lists_fields() {
         std::string(g_buf, len).c_str());
 }
 
+// --- schema, calibration, restart (Task 19) -------------------------------------
+
+void test_api_config_schema_matches_fixture() {
+    const size_t len = autopot::write_config_schema_json(g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("config_schema.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+}
+
+void test_api_calibration_request_parses_point() {
+    const std::string body = read_fixture("calibration_request.json");
+    autopot::CalibrationPoint point = autopot::CalibrationPoint::kWet;
+    const PatchResult r = autopot::parse_calibration_json(body.c_str(), body.size(), &point);
+    TEST_ASSERT_EQUAL(200, r.http_status);
+    TEST_ASSERT_EQUAL(autopot::CalibrationPoint::kDry, point);
+    const char* wet = R"({"point": "wet"})";
+    autopot::parse_calibration_json(wet, std::strlen(wet), &point);
+    TEST_ASSERT_EQUAL(autopot::CalibrationPoint::kWet, point);
+}
+
+void test_api_calibration_request_rejects_bad_input() {
+    autopot::CalibrationPoint point;
+    const char* bad[] = {R"({"point": "moist"})", R"({})", R"({"point": 1})", R"({"x": "dry"})"};
+    for (const char* body : bad) {
+        TEST_ASSERT_EQUAL_MESSAGE(
+            400, autopot::parse_calibration_json(body, std::strlen(body), &point).http_status,
+            body);
+    }
+    TEST_ASSERT_TRUE(autopot::parse_calibration_json("{oops", 5, &point).invalid_json);
+}
+
+namespace {
+autopot::MoistureReading reading(int32_t mv,
+                                 autopot::SensorStatus status = autopot::SensorStatus::kOk) {
+    autopot::MoistureReading r;
+    r.status = status;
+    r.median_mv = mv;
+    return r;
+}
+}  // namespace
+
+void test_api_calibration_dry_point_is_saved() {
+    autopot::Config config = autopot::default_config();
+    const autopot::CalibrationOutcome o =
+        autopot::apply_calibration(&config, autopot::CalibrationPoint::kDry, reading(2650));
+    TEST_ASSERT_EQUAL(200, o.http_status);
+    TEST_ASSERT_EQUAL_INT32(2650, config.moist_dry_mv);
+    const size_t len = autopot::write_calibration_response(o, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("calibration_response.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+}
+
+void test_api_calibration_wet_point_is_saved() {
+    autopot::Config config = autopot::default_config();
+    const autopot::CalibrationOutcome o =
+        autopot::apply_calibration(&config, autopot::CalibrationPoint::kWet, reading(1350));
+    TEST_ASSERT_EQUAL(200, o.http_status);
+    TEST_ASSERT_EQUAL_INT32(1350, config.moist_wet_mv);
+}
+
+void test_api_calibration_dry_not_above_wet_is_rejected() {
+    autopot::Config config = autopot::default_config();  // wet 1200
+    const autopot::CalibrationOutcome o =
+        autopot::apply_calibration(&config, autopot::CalibrationPoint::kDry, reading(1100));
+    TEST_ASSERT_EQUAL(400, o.http_status);
+    TEST_ASSERT_EQUAL_INT32(autopot::default_config().moist_dry_mv, config.moist_dry_mv);
+    const size_t len = autopot::write_calibration_response(o, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("calibration_invalid_response.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+}
+
+void test_api_calibration_too_small_span_is_rejected() {
+    autopot::Config config = autopot::default_config();  // dry 2600
+    const autopot::CalibrationOutcome o =
+        autopot::apply_calibration(&config, autopot::CalibrationPoint::kWet, reading(2500));
+    TEST_ASSERT_EQUAL(400, o.http_status);
+    const size_t len = autopot::write_calibration_response(o, g_buf, sizeof(g_buf));
+    TEST_ASSERT_NOT_NULL(
+        std::strstr(std::string(g_buf, len).c_str(), "\"reason\":\"span_too_small\""));
+}
+
+void test_api_calibration_value_outside_config_range_is_rejected() {
+    autopot::Config config = autopot::default_config();
+    const autopot::CalibrationOutcome o =
+        autopot::apply_calibration(&config, autopot::CalibrationPoint::kWet, reading(250));
+    TEST_ASSERT_EQUAL(400, o.http_status);
+    const size_t len = autopot::write_calibration_response(o, g_buf, sizeof(g_buf));
+    TEST_ASSERT_NOT_NULL(
+        std::strstr(std::string(g_buf, len).c_str(), "\"reason\":\"out_of_range\""));
+}
+
+void test_api_calibration_sensor_fault_is_409() {
+    autopot::Config config = autopot::default_config();
+    const autopot::CalibrationOutcome o = autopot::apply_calibration(
+        &config, autopot::CalibrationPoint::kDry, reading(20, autopot::SensorStatus::kTooLow));
+    TEST_ASSERT_EQUAL(409, o.http_status);
+    const size_t len = autopot::write_calibration_response(o, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING("{\"error\":\"sensor_fault\",\"measured_mv\":20}",
+                             std::string(g_buf, len).c_str());
+}
+
+void test_api_calibration_request_error_has_its_own_name() {
+    autopot::CalibrationPoint point;
+    const char* body = R"({"point": "moist"})";
+    const PatchResult r = autopot::parse_calibration_json(body, std::strlen(body), &point);
+    const size_t len = autopot::write_calibration_request_error(r, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(
+        "{\"error\":\"invalid_calibration\",\"fields\":[{\"key\":\"point\",\"reason\":\"invalid_"
+        "value\"}]}",
+        std::string(g_buf, len).c_str());
+}
+
+void test_api_restart_response_matches_fixture() {
+    const size_t len = autopot::write_restart_response(g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("restart_response.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_api_flat_json_parses_all_value_kinds);
@@ -375,5 +492,16 @@ int main() {
     RUN_TEST(test_api_sim_put_maps_to_commands);
     RUN_TEST(test_api_sim_put_tank_empty_false_fills_the_tank);
     RUN_TEST(test_api_sim_put_invalid_lists_fields);
+    RUN_TEST(test_api_config_schema_matches_fixture);
+    RUN_TEST(test_api_calibration_request_parses_point);
+    RUN_TEST(test_api_calibration_request_rejects_bad_input);
+    RUN_TEST(test_api_calibration_dry_point_is_saved);
+    RUN_TEST(test_api_calibration_wet_point_is_saved);
+    RUN_TEST(test_api_calibration_dry_not_above_wet_is_rejected);
+    RUN_TEST(test_api_calibration_too_small_span_is_rejected);
+    RUN_TEST(test_api_calibration_value_outside_config_range_is_rejected);
+    RUN_TEST(test_api_calibration_sensor_fault_is_409);
+    RUN_TEST(test_api_calibration_request_error_has_its_own_name);
+    RUN_TEST(test_api_restart_response_matches_fixture);
     return UNITY_END();
 }

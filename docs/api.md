@@ -28,6 +28,8 @@ All error bodies are JSON objects with an `error` code:
 | 400 | `invalid_config` / `invalid_sim` | one or more fields rejected; `fields` lists them (see below) |
 | 400 | `read_failed` | the request body could not be read |
 | 409 | `not_in_sim_mode` | `/sim` while `op_mode` is `real` |
+| 409 | `sensor_fault` | calibration while the moisture sensor reports a fault |
+| 503 | `busy`, `timeout` | calibration already running / no answer from the control task |
 | 413 | `body_too_large` | body ≥ 1 KB |
 | 500 | `save_failed`, `queue_full`, `overflow` | internal error |
 
@@ -78,6 +80,32 @@ success the config is saved to NVS and **applies after a restart**.
 - `400` `invalid_config` with `fields`, e.g. for
   [`config_put_invalid_request.json`](../tests/api/config_put_invalid_request.json)
 
+## `GET /api/v1/config/schema`
+
+Ranges, defaults and units of every config key, so clients validate with the firmware's
+own table (`config_fields()`). Example: [`config_schema.json`](../tests/api/config_schema.json).
+Fields: `key`, `min`, `max`, `default`, `unit` (`mV`, `s`, `min`, `ms`, `ml`, `ml/min`,
+`%`, `count`, `enum`).
+
+## `POST /api/v1/calibration`
+
+Body `{"point": "dry" | "wet"}` ([`calibration_request.json`](../tests/api/calibration_request.json)).
+The control task takes a **fresh** moisture measurement (≤ 5 s), checks it against the
+other point (dry must be above wet by ≥ 300 mV, value inside the key's range) and saves it
+as `moist_dry_mv` / `moist_wet_mv`; applies after a restart.
+
+- `200` [`{"point": "dry", "measured_mv": 2650, "saved": true, "restart_required": true}`](../tests/api/calibration_response.json)
+- `400` `{"error": "calibration_invalid", "reason": "dry_not_above_wet" | "span_too_small" | "out_of_range", "measured_mv": …}`
+  ([example](../tests/api/calibration_invalid_response.json)); malformed body:
+  `invalid_json` or `invalid_calibration` with `fields`
+- `409` `{"error": "sensor_fault", "measured_mv": …}`
+- `503` `busy` / `timeout` (another calibration is running or the control task did not answer)
+
+## `POST /api/v1/restart`
+
+Restarts the pot 0.5 s after answering `200` [`{"restarting": true}`](../tests/api/restart_response.json).
+Use it after config or calibration changes.
+
 ## `GET /api/v1/sim`
 
 Simulator state (sim mode only, else `409`). Example: [`sim.json`](../tests/api/sim.json).
@@ -111,7 +139,7 @@ Response `200` `{"accepted": <number of commands>}`; example request/response:
 
 ## Not yet available
 
-History (Task 20), calibration (Task 19), pump test (Task 21), OTA (Task 22).
+History (Task 20), pump test (Task 21), OTA (Task 22).
 
 ---
 Maintenance: update together with firmware and app whenever an endpoint or field changes.

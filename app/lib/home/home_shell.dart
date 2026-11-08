@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../core/app_prefs.dart';
 import '../l10n/app_localizations.dart';
+import '../settings/settings_page.dart';
 import '../status/status_controller.dart';
 import '../status/status_page.dart';
 
@@ -65,7 +66,11 @@ class _HomeShellState extends State<HomeShell> {
             Center(child: Text(l.historyComingSoon)),
       2 =>
         widget.settingsTab?.call(context, _api, _status) ??
-            Center(child: Text(l.settingsTitle)),
+            SettingsPage(
+              api: _api,
+              prefs: widget.prefs,
+              onSaved: _status.invalidateConfig,
+            ),
       _ => StatusPage(
         controller: _status,
         host: widget.host,

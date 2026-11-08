@@ -86,4 +86,31 @@ struct SimPatch {
 SimPatch patch_sim_json(const char* body, size_t len, OperatingMode mode);
 size_t write_sim_patch_response(const SimPatch& patch, char* out, size_t cap);
 
+// --- Task 19: config schema, calibration, restart ---------------------------------
+
+// GET /api/v1/config/schema: key, min, max, default, unit for every config field.
+size_t write_config_schema_json(char* out, size_t cap);
+
+enum class CalibrationPoint { kDry, kWet };
+
+// POST /api/v1/calibration body {"point": "dry" | "wet"}.
+PatchResult parse_calibration_json(const char* body, size_t len, CalibrationPoint* point);
+
+struct CalibrationOutcome {
+    int http_status = 200;  // 200 saved, 400 invalid, 409 sensor fault
+    CalibrationPoint point = CalibrationPoint::kDry;
+    int32_t measured_mv = 0;
+    const char* reason = nullptr;  // dry_not_above_wet | span_too_small | out_of_range
+};
+
+// Takes a fresh measurement as the dry or wet point. On success the config is updated
+// (caller saves it); otherwise the config is unchanged.
+CalibrationOutcome apply_calibration(Config* config, CalibrationPoint point,
+                                     const MoistureReading& reading);
+// 400 body for a malformed calibration request (invalid_json / invalid_calibration).
+size_t write_calibration_request_error(const PatchResult& result, char* out, size_t cap);
+size_t write_calibration_response(const CalibrationOutcome& outcome, char* out, size_t cap);
+
+size_t write_restart_response(char* out, size_t cap);
+
 }  // namespace autopot

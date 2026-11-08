@@ -64,23 +64,28 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Entscheidung der offenen Frage: Die App liest Wertebereiche, Defaults und Einheiten aus dem neuen Endpunkt `GET /api/v1/config/schema` (eine Quelle: `config_fields()` der Firmware), keine doppelte Pflege.
+- Annahmen: Kalibrierung misst frisch im Control-Task (Antwort ≤ 5 s); Änderungen gelten nach Neustart, dafür `POST /api/v1/restart` und Knöpfe in Einstellungen/Kalibrierung.
+- Firmware: 11 neue Tests in `test_api` (Schema gegen Fixture, Kalibrier-Request, trocken/nass gespeichert, trocken ≤ nass, zu kleiner Abstand, außerhalb des Bereichs, Sensorfehler 409, eigener Fehlername, Restart). Gesamt 180 Firmware-Tests grün (eine Suite einmal durch Windows 4551 blockiert, einzeln grün). Format, `pio check` sauber.
+- App: 5 neue Client-Tests, 5 Controller-, 5 Seiten-, 2 Kalibrier-Tests; Gesamt 70 App-Tests grün. Der Theme-Test fand einen echten Fehler (`setState` mit `Future`).
+- **Am Board (Sim, 2026-11-08):** `GET /config/schema` liefert 25 Felder; `POST /calibration {"point":"dry"}` → `{"point":"dry","measured_mv":2109,"saved":true,...}`; ungültiger Punkt → 400 `invalid_calibration`; Defaults danach per `PUT /config` zurückgesetzt; `POST /restart` → 200, 12 s später `uptime_s: 10`. App-Client per `dart run tool/smoke_api.dart`: Schema 25 Felder, `portion_ml 5..500 ml`.
+- **Offen (Nutzer, Handy):** Einstellungen in der App ändern, Kalibrier-Assistent im Sim-Modus.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** Firmware: `write_config_schema_json`, `parse_calibration_json`, `apply_calibration`, `write_calibration_response`, `write_calibration_request_error`, `write_restart_response` in `lib/api/`; Endpunkte `GET /config/schema`, `POST /calibration` (Queue zum Control-Task, frische Messung, NVS), `POST /restart`; `max_uri_handlers` 16. App: Schema-/Kalibrier-/Restart-Client, `SettingsController`, `SettingsPage` mit Bearbeiten-Sheet und Feldfehlern, `CalibrationPage`, Einbindung als Settings-Tab. `docs/api.md` und Fixtures ergänzt.
+- **Learnings & Stolpersteine:** `esp_http_server` erlaubt standardmäßig nur 8 Routen. Kalibrierung braucht eine frische Messung im Task, dem der Sensor gehört; HTTP-Handler warten über eine Antwort-Queue (Länge 1, `xQueueOverwrite`). Gruppenüberschriften sind laut Design Großbuchstaben, Tests suchen den angezeigten Text.
+- **Wichtige Entscheidungen und ihre Gründe:** Schema-Endpunkt statt fest codierter Bereiche in der App. Kein Live-Anwenden der Config (Laufzeit-Komponenten werden mit der Config erzeugt), stattdessen Neustart-Endpunkt. Kalibrierung prüft den neuen Punkt gegen den gespeicherten anderen Punkt.
+- **Auswirkungen auf Folge-Tasks:** Task 20/21/22 ergänzen weitere Routen (Platz bis 16). Task 23: Kalibrierung mit echtem Sensor und Substrat über denselben Assistenten. Modus `real` lässt sich jetzt in der App umschalten (Gerät → Betriebsmodus), wirkt nach Neustart.
+- **Hinweise zu Tests und Befehlen:** Firmware: `../.venv/Scripts/pio.exe test -e native -f test_api`. App: `flutter test test/settings test/api`. Board: `curl http://autopot.local/api/v1/config/schema`, `curl -X POST -d '{"point":"dry"}' http://autopot.local/api/v1/calibration`, `curl -X POST http://autopot.local/api/v1/restart`.

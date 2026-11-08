@@ -371,4 +371,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get cfg_opMode => 'Operating mode';
+
+  @override
+  String get cfg_moistDryMv => 'Dry point';
+
+  @override
+  String get cfg_moistWetMv => 'Wet point';
+
+  @override
+  String get cfg_moistThrMv => 'Watering threshold';
+
+  @override
+  String get cfg_moistHystMv => 'Hysteresis';
+
+  @override
+  String get cfg_moistSamples => 'Samples per reading';
+
+  @override
+  String get cfg_riseMinMv => 'Minimum rise after watering';
+
+  @override
+  String get cfg_refillDropMv => 'Rise that counts as refilled';
+
+  @override
+  String get cfg_sensMinMv => 'Sensor fault below';
+
+  @override
+  String get cfg_sensMaxMv => 'Sensor fault above';
+
+  @override
+  String get cfg_settleS => 'Wait before re-measuring';
+
+  @override
+  String get cfg_cycleS => 'Measuring interval';
+
+  @override
+  String get cfg_lightDarkPct => 'Dark below';
+
+  @override
+  String get cfg_lightConfirm => 'Readings to confirm dark';
+
+  @override
+  String get cfg_lightFailsafe => 'Failsafe';
+
+  @override
+  String get cfg_lightDarkMv => 'Always dark below';
+
+  @override
+  String get cfg_lightSatMv => 'Saturated at';
+
+  @override
+  String get cfg_fsWinStart => 'Failsafe window start';
+
+  @override
+  String get cfg_fsWinEnd => 'Failsafe window end';
+
+  @override
+  String get cfg_pumpMaxRunS => 'Maximum pump run';
+
+  @override
+  String get cfg_pumpFlowMlmin => 'Pump flow';
+
+  @override
+  String get cfg_portionMl => 'Portion';
+
+  @override
+  String get cfg_pumpRampMs => 'Soft start';
+
+  @override
+  String get cfg_airOnMin => 'Air pump on';
+
+  @override
+  String get cfg_airOffMin => 'Air pump off';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsWatering => 'Watering';
+
+  @override
+  String get settingsLightGate => 'Light gate';
+
+  @override
+  String get settingsAirPump => 'Air pump';
+
+  @override
+  String get settingsSensor => 'Sensor';
+
+  @override
+  String get settingsDevice => 'Device';
+
+  @override
+  String get settingsCalibrate => 'Calibrate the moisture sensor';
+
+  @override
+  String get settingsRestart => 'Restart the pot';
+
+  @override
+  String get settingsForget => 'Forget this pot';
+
+  @override
+  String get settingsRestartHint => 'Restart the pot to apply the changes.';
+
+  @override
+  String get settingsRestarting => 'The pot is restarting…';
+
+  @override
+  String get settingsLoadFailed =>
+      'The settings could not be loaded. Check the connection and try again.';
+
+  @override
+  String editAllowed(String min, String max, String unit) {
+    return 'Allowed: $min – $max $unit';
+  }
+
+  @override
+  String get editInvalidNumber => 'Enter a whole number';
+
+  @override
+  String editServerError(String reason) {
+    return 'The pot rejected this value ($reason).';
+  }
+
+  @override
+  String get valueModeSim => 'Simulation';
+
+  @override
+  String get valueModeReal => 'Real hardware';
+
+  @override
+  String get valueFailsafeWindow => 'Time window';
+
+  @override
+  String get valueFailsafeBlock => 'Block';
+
+  @override
+  String get calTitle => 'Calibrate the moisture sensor';
+
+  @override
+  String get calIntro =>
+      'Take two readings: one with the sensor dry in air, one in the watered substrate after it drained for 30 minutes.';
+
+  @override
+  String get calDryStep => '1. Sensor dry, in the air';
+
+  @override
+  String get calWetStep => '2. Sensor in watered substrate';
+
+  @override
+  String get calTakeDry => 'Take dry reading';
+
+  @override
+  String get calTakeWet => 'Take wet reading';
+
+  @override
+  String calSaved(String mv) {
+    return 'Saved: $mv mV';
+  }
+
+  @override
+  String calErrDryNotAboveWet(String mv) {
+    return 'Rejected ($mv mV): the dry point must be higher than the wet point.';
+  }
+
+  @override
+  String calErrSpan(String mv) {
+    return 'Rejected ($mv mV): dry and wet are too close together (at least 300 mV).';
+  }
+
+  @override
+  String calErrRange(String mv) {
+    return 'Rejected ($mv mV): the reading is outside the allowed range.';
+  }
+
+  @override
+  String calErrSensor(String mv) {
+    return 'The sensor reports a fault ($mv mV). Check the cable and try again.';
+  }
+
+  @override
+  String get calRestart => 'Restart the pot to apply';
 }

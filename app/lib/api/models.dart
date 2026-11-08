@@ -229,6 +229,60 @@ class SimChange {
   };
 }
 
+/// One entry of GET /api/v1/config/schema.
+class ConfigFieldSpec {
+  const ConfigFieldSpec({
+    required this.key,
+    required this.min,
+    required this.max,
+    required this.defaultValue,
+    required this.unit,
+  });
+
+  factory ConfigFieldSpec.fromJson(Map<String, dynamic> j) => ConfigFieldSpec(
+    key: _req<String>(j, 'key'),
+    min: _req<int>(j, 'min'),
+    max: _req<int>(j, 'max'),
+    defaultValue: _req<int>(j, 'default'),
+    unit: _req<String>(j, 'unit'),
+  );
+
+  final String key;
+  final int min;
+  final int max;
+  final int defaultValue;
+  final String unit; // mV | s | min | ms | ml | ml/min | % | count | enum
+
+  bool accepts(int value) => value >= min && value <= max;
+}
+
+class ConfigSchema {
+  ConfigSchema(this.fields) : _byKey = {for (final f in fields) f.key: f};
+
+  factory ConfigSchema.fromJson(Map<String, dynamic> j) {
+    final raw = j['fields'];
+    if (raw is! List) throw const FormatException('missing field "fields"');
+    return ConfigSchema([
+      for (final f in raw) ConfigFieldSpec.fromJson(f as Map<String, dynamic>),
+    ]);
+  }
+
+  final List<ConfigFieldSpec> fields;
+  final Map<String, ConfigFieldSpec> _byKey;
+  ConfigFieldSpec? operator [](String key) => _byKey[key];
+}
+
+enum CalibrationPoint { dry, wet }
+
+class CalibrationResult {
+  const CalibrationResult({required this.saved, this.measuredMv, this.error});
+  final bool saved;
+  final int? measuredMv;
+
+  /// null on success; dry_not_above_wet | span_too_small | out_of_range | sensor_fault
+  final String? error;
+}
+
 enum ApiErrorKind { offline, notInSimMode, badResponse, server }
 
 class ApiException implements Exception {

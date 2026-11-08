@@ -2,6 +2,8 @@
 
 #include "esp_http_server.h"
 #include "esp_log.h"
+#include "esp_system.h"
+#include "esp_timer.h"
 #include "mdns.h"
 #include "nvs_config_store.h"
 
@@ -36,6 +38,8 @@ const char* status_line(int code) {
             return "400 Bad Request";
         case 409:
             return "409 Conflict";
+        case 503:
+            return "503 Service Unavailable";
         case 413:
             return "413 Content Too Large";
         default:
@@ -143,6 +147,62 @@ esp_err_t put_sim(httpd_req_t* req) {
     return send_json(req, patch.result.http_status, out, len);
 }
 
+esp_err_t get_config_schema(httpd_req_t* req) {
+    static char out[kMaxResponse * 2];
+    const size_t len = write_config_schema_json(out, sizeof(out));
+    return len > 0 ? send_json(req, 200, out, len) : send_error(req, 500, "overflow");
+}
+
+esp_err_t post_calibration(httpd_req_t* req) {
+    static char body[kMaxBody];
+    static char out[kMaxResponse];
+    size_t body_len = 0;
+    if (!read_body(req, body, sizeof(body), &body_len)) {
+        return ESP_OK;
+    }
+    CalibrationRequest request{CalibrationPoint::kDry};
+    const PatchResult parsed = parse_calibration_json(body, body_len, &request.point);
+    if (parsed.http_status != 200) {
+        const size_t len = write_calibration_request_error(parsed, out, sizeof(out));
+        return send_json(req, 400, out, len);
+    }
+    xQueueReset(g_state->calibration_replies);
+    if (xQueueSend(g_state->calibration_requests, &request, 0) != pdTRUE) {
+        return send_error(req, 503, "busy");
+    }
+    CalibrationOutcome outcome;
+    if (xQueueReceive(g_state->calibration_replies, &outcome, pdMS_TO_TICKS(5000)) != pdTRUE) {
+        return send_error(req, 503, "timeout");
+    }
+    if (outcome.http_status == 500) {
+        return send_error(req, 500, "save_failed");
+    }
+    const size_t len = write_calibration_response(outcome, out, sizeof(out));
+    return send_json(req, outcome.http_status, out, len);
+}
+
+void restart_later(void* /*arg*/) {
+    esp_restart();
+}
+
+esp_err_t post_restart(httpd_req_t* req) {
+    char out[64];
+    const size_t len = write_restart_response(out, sizeof(out));
+    send_json(req, 200, out, len);
+    ESP_LOGW(TAG, "restart requested via REST");
+    static esp_timer_handle_t timer = nullptr;
+    if (timer == nullptr) {
+        const esp_timer_create_args_t args = {.callback = &restart_later,
+                                              .arg = nullptr,
+                                              .dispatch_method = ESP_TIMER_TASK,
+                                              .name = "restart",
+                                              .skip_unhandled_events = false};
+        esp_timer_create(&args, &timer);
+    }
+    esp_timer_start_once(timer, 500 * 1000);  // let the response go out first
+    return ESP_OK;
+}
+
 void register_uri(const char* uri, httpd_method_t method, esp_err_t (*handler)(httpd_req_t*)) {
     httpd_uri_t route = {};
     route.uri = uri;
@@ -174,6 +234,7 @@ void start_http_api(ApiState* state) {
     g_state = state;
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.stack_size = 6144;
+    config.max_uri_handlers = 16;
     const esp_err_t err = httpd_start(&g_server, &config);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "httpd_start failed: %s", esp_err_to_name(err));
@@ -183,6 +244,9 @@ void start_http_api(ApiState* state) {
     register_uri("/api/v1/status", HTTP_GET, &get_status);
     register_uri("/api/v1/config", HTTP_GET, &get_config);
     register_uri("/api/v1/config", HTTP_PUT, &put_config);
+    register_uri("/api/v1/config/schema", HTTP_GET, &get_config_schema);
+    register_uri("/api/v1/calibration", HTTP_POST, &post_calibration);
+    register_uri("/api/v1/restart", HTTP_POST, &post_restart);
     register_uri("/api/v1/sim", HTTP_GET, &get_sim);
     register_uri("/api/v1/sim", HTTP_PUT, &put_sim);
     ESP_LOGI(TAG, "REST API v1 listening on port 80");

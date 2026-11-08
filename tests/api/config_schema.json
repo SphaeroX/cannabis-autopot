@@ -1,0 +1,29 @@
+{
+  "fields": [
+    {"key": "op_mode", "min": 0, "max": 1, "default": 0, "unit": "enum"},
+    {"key": "moist_dry_mv", "min": 500, "max": 3300, "default": 2600, "unit": "mV"},
+    {"key": "moist_wet_mv", "min": 300, "max": 3000, "default": 1200, "unit": "mV"},
+    {"key": "moist_thr_mv", "min": 300, "max": 3300, "default": 1900, "unit": "mV"},
+    {"key": "moist_hyst_mv", "min": 20, "max": 500, "default": 120, "unit": "mV"},
+    {"key": "moist_samples", "min": 5, "max": 31, "default": 15, "unit": "count"},
+    {"key": "rise_min_mv", "min": 10, "max": 1000, "default": 50, "unit": "mV"},
+    {"key": "refill_drop_mv", "min": 20, "max": 2000, "default": 240, "unit": "mV"},
+    {"key": "sens_min_mv", "min": 0, "max": 1000, "default": 100, "unit": "mV"},
+    {"key": "sens_max_mv", "min": 2000, "max": 3300, "default": 2900, "unit": "mV"},
+    {"key": "settle_s", "min": 60, "max": 3600, "default": 900, "unit": "s"},
+    {"key": "cycle_s", "min": 300, "max": 86400, "default": 1800, "unit": "s"},
+    {"key": "light_dark_pct", "min": 5, "max": 90, "default": 30, "unit": "%"},
+    {"key": "light_confirm", "min": 1, "max": 10, "default": 2, "unit": "count"},
+    {"key": "light_failsafe", "min": 0, "max": 1, "default": 0, "unit": "enum"},
+    {"key": "light_dark_mv", "min": 0, "max": 3300, "default": 300, "unit": "mV"},
+    {"key": "light_sat_mv", "min": 1000, "max": 3300, "default": 3000, "unit": "mV"},
+    {"key": "fs_win_start", "min": 0, "max": 1439, "default": 60, "unit": "min"},
+    {"key": "fs_win_end", "min": 0, "max": 1439, "default": 300, "unit": "min"},
+    {"key": "pump_max_run_s", "min": 1, "max": 30, "default": 30, "unit": "s"},
+    {"key": "pump_flow_mlmin", "min": 10, "max": 500, "default": 120, "unit": "ml/min"},
+    {"key": "portion_ml", "min": 5, "max": 500, "default": 50, "unit": "ml"},
+    {"key": "pump_ramp_ms", "min": 0, "max": 5000, "default": 500, "unit": "ms"},
+    {"key": "air_on_min", "min": 0, "max": 120, "default": 15, "unit": "min"},
+    {"key": "air_off_min", "min": 1, "max": 1440, "default": 45, "unit": "min"}
+  ]
+}

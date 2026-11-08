@@ -17,6 +17,10 @@ Future<void> main(List<String> args) async {
     );
     final c = await api.getConfig();
     print('config: ${c.values.length} keys, portion_ml=${c['portion_ml']}');
+    final schema = await api.getConfigSchema();
+    print(
+      'schema: ${schema.fields.length} fields, portion_ml ${schema['portion_ml']!.min}..${schema['portion_ml']!.max} ${schema['portion_ml']!.unit}',
+    );
     if (s.mode == PotMode.sim) {
       final sim = await api.getSim();
       print(
