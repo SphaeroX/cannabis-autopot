@@ -29,6 +29,10 @@ struct Config {
     int32_t light_dark_pct;   // "dark" = below this percentage of the rolling 24 h max
     int32_t light_confirm;    // consecutive dark readings needed
     int32_t light_fs;         // LightFailsafe (NVS key "light_failsafe")
+    int32_t light_dark_mv;    // absolute: below this is always dark (also open circuit)
+    int32_t light_sat_mv;     // at/above this the light sensor counts as saturated
+    int32_t fs_win_start;     // failsafe watering window start, minutes after midnight
+    int32_t fs_win_end;       // failsafe watering window end (exclusive), may wrap midnight
     int32_t pump_max_run_s;   // hard cap per pump run, <= kPumpRuntimeCeilingS
     int32_t pump_flow_mlmin;  // pump delivery rate (ml/min), measured in Task 24
     int32_t portion_ml;       // water per portion
@@ -49,7 +53,7 @@ struct ConfigField {
     const char* unit;
 };
 
-constexpr size_t kConfigFieldCount = 18;
+constexpr size_t kConfigFieldCount = 22;
 
 const std::array<ConfigField, kConfigFieldCount>& config_fields();
 

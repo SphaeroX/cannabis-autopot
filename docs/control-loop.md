@@ -24,6 +24,22 @@ The values here are defaults from the legacy research, not measurements.
    - "Dark" = below 30 % of the rolling 24 h maximum (`light_dark_fraction` = 0.30).
    - Absolute fallback limits apply as well.
    - Darkness must be confirmed by 2 consecutive readings (`light_confirm_samples`).
+   Implemented in `firmware/lib/light_gate/` (`LightGate::update(mv, now_ms, minutes_of_day)`):
+   - Light in mV, **brighter = higher**. The rolling 24 h maximum is kept in 24 hourly
+     buckets (hourly resolution: a value drops out after 23–24 h).
+   - A reading is a dark candidate if it is below `light_dark_mv` (absolute, always) or,
+     once 24 h of history exist, below `light_dark_pct` % of the rolling maximum. Before
+     24 h of history only the absolute limit applies.
+   - `light_confirm` dark candidates in a row confirm dark; a single bright reading ends
+     the dark phase immediately (the safe direction).
+   - Fault `kNoDayNightChange`: no confirmed dark/bright change for 24 h (the first
+     confirmed state after boot does not count as a change). `kSaturated`: the same while
+     the reading is at/above `light_sat_mv`.
+   - With a fault while not reading dark: state `kFailsafe`. `time_window` allows watering
+     only inside `fs_win_start`…`fs_win_end` (local minutes after midnight, end exclusive,
+     may wrap past midnight) and only with a valid clock; `block` never allows it.
+   - With a fault while reading dark (stuck at 0 V / open circuit) watering stays allowed;
+     the fault still raises the alarm (Task 11).
 3. Too dry **and** dark → pump in portions with a PWM soft start.
    Too dry but bright → remember the demand (`pending_water_ml`) and water in the next dark phase.
 4. Runoff drains through the substrate and the clay layer back into the tank.
@@ -68,13 +84,17 @@ values are estimates until the real sensors and pumps are measured (Tasks 23/24)
 | `light_dark_pct` | 30 | 5–90 | % | "dark" = below this share of the rolling 24 h maximum |
 | `light_confirm` | 2 | 1–10 | count | consecutive dark readings needed |
 | `light_failsafe` | 0 (`time_window`) | 0–1 | enum | 0 = water in a configured window, 1 = block |
+| `light_dark_mv` | 300 | 0–3300 | mV | absolute dark limit (always dark below), assumed, calibrate in Task 23 |
+| `light_sat_mv` | 3000 | 1000–3300 | mV | at/above: light sensor saturated, assumed |
+| `fs_win_start` | 60 (01:00) | 0–1439 | min | failsafe watering window start, local time |
+| `fs_win_end` | 300 (05:00) | 0–1439 | min | failsafe window end (exclusive); start > end wraps past midnight |
 | `pump_max_run_s` | 30 | 1–30 | s | hard cap per pump run; **30 s is a firmware ceiling** (owner, Task 07), the config can only lower it |
 | `pump_flow_mlmin` | 120 | 10–500 | ml/min | pump delivery rate, from [research/pumps.md](research/pumps.md), measured in Task 24 |
 | `portion_ml` | 50 | 5–500 | ml | water per portion (50 ml ≈ 25 s at 120 ml/min, below the 30 s cap) |
 | `air_on_min` | 15 | 0–120 | min | air pump on time per period, assumed |
 | `air_off_min` | 45 | 1–1440 | min | air pump off time; ≥ 1 so it never runs continuously |
 
-Fields for later tasks (e.g. the failsafe time window, Task 09) are added to the same table.
+Fields for later tasks are added to the same table (`kFields` and `kConfigFieldCount`).
 
 ## Air pump
 

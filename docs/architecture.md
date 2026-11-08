@@ -42,7 +42,8 @@
   - Components so far: `lib/pump_safety/` (hard runtime cap), `lib/config/` (config
     struct, field table, validation, load/save via the `ConfigStore` interface),
     `lib/moisture/` (median, mV → %, calibration check, fault classification, measurement
-    via the `SensorReader` interface: power, settle delay, read mV). Adapter
+    via the `SensorReader` interface: power, settle delay, read mV), `lib/light_gate/`
+    (rolling 24 h maximum, dark confirmation, plausibility, failsafe window). Adapter
     `src/nvs_config_store.*` implements `ConfigStore` on NVS; `app_main` initialises NVS
     (erases and re-inits on `NO_FREE_PAGES`/`NEW_VERSION_FOUND`), loads and logs the config.
 - **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat

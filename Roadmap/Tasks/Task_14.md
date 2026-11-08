@@ -66,6 +66,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 ## Offene Fragen / Annahmen
 
 - Herkunft des Proof-of-Possession (fest, gerätespezifisch aus MAC abgeleitet, auf Etikett): mit dem Nutzer klären.
+- Aus Task 09: Das Light-Gate braucht die lokale Uhrzeit als Minuten nach Mitternacht (`minutes_of_day`, -1 = unbekannt). SNTP plus Zeitzone liefern sie; ohne gültige Zeit verhält sich der Failsafe wie `block`.
 - Nach der BT-Freigabe ist BLE bis zum Reboot nicht mehr nutzbar. Ein Re-Provisioning braucht also einen Neustart. So dokumentieren.
 
 ## Notizen zu diesem Task

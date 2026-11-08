@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–08 erledigt (CAD abgeschlossen, Druckprüfung beim Nutzer; Firmware: Skeleton, Config/NVS, Feuchtemessung). Nächster Task: 09 (Light-Gate).
+Stand: 2026-11-08 – Tasks 01–09 erledigt (CAD abgeschlossen, Druckprüfung beim Nutzer; Firmware: Skeleton, Config/NVS, Feuchtemessung, Light-Gate). Nächster Task: 10 (Gießzyklus und Luftpumpe).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -26,7 +26,7 @@ Stand: 2026-11-08 – Tasks 01–08 erledigt (CAD abgeschlossen, Druckprüfung b
 | 06 | Firmware-Durchstich | erledigt |
 | 07 | Konfiguration und NVS | erledigt |
 | 08 | Feuchtemessung und Kalibrierung | erledigt |
-| 09 | Light-Gate | offen |
+| 09 | Light-Gate | erledigt |
 | 10 | Gießzyklus und Luftpumpe | offen |
 | 11 | Leertank, Fehlerreaktionen, Taster, Status-LED | offen |
 | 12 | Pflanzensimulator und PC-Sim | offen |
