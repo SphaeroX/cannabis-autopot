@@ -113,6 +113,13 @@ Nutzerwünsche: stützenfrei drucken, Stromstecker von unten, Optik wie ein Mark
 
 Messwerte v2: `electronics_housing` 31 108 mm³ (40 g), `housing_lid` 12 412 mm³ (16 g), `pump_pod` 64 377 mm³ (83 g), `rim_band_main` 34 521 mm³ (45 g), `rim_band_short` 3 110 mm³ (4 g). Board-Referenz: keine Kollision, Löcher ≤ 0,05 mm auf den Abstandshaltern, DC-Buchse 21,3 mm über der Bodenöffnung. Pumpen-Referenz: keine Kollision (nur die 40-mm-Schlauchstummel des Scans stoßen durch die Seitenwand). `inspect.interference` aller Teile: 0 Überschneidungen (vorher 7 mm³ Schacht ↔ Ring, behoben). `check_parameters {D_out: 160, soil_h: 120}`: alles baut außer dem Kabeldurchgang `Hs2CableGate` im Gehäuse (Kernel-Boolean scheitert; bei Standardmaßen ok). Bei Maßänderung diesen Schnitt neu setzen.
 
+### Luftpumpe nachgezogen (2026-11-08, Nutzerhinweis)
+
+- Die Luftpumpe fehlte im Modell (nur ein Zapfen im Pumpengehäuse, nie mit dem Scan geprüft) und saß weit vom Board. Neu: **Luftpumpen-Schacht** direkt neben dem Elektronikgehäuse (210,5°), Teil von `rim_band_main`. Pumpe hängt mit der Öse ihrer Silikonhülle lose auf einem Stift Ø 3,5 (Öse Ø 5) mit Halteknopf Ø 6 → schwingungsentkoppelt, 3 mm Luft rundum. Kabel durch fluchtende Löcher direkt ins Gehäuse. Eigene Luftschlauch-Röhre Ø 10 bis zur neuen Ring-/Gitteraussparung bei 210,5°.
+- Pumpengehäuse ohne Luftpumpe verkürzt (Unterkante z 245 statt 170), Zapfen entfernt.
+- Kernel: Die Verbindung Schacht ↔ Elektronikgehäuse scheiterte („implausible result volume“, „no result“), daher hängt der Schacht am Randband (0,3 mm Spalt zum Gehäuse). Die Röhre musste vor dem Verschmelzen in den Bauverlauf eingefügt werden (`timeline.roll_to`), danach dauerte der Neuaufbau ~12 min.
+- Prüfung: Scan der Luftpumpe (`ref_air_pump`) eingesetzt; Stift läuft frei durch die Öse, Pumpenkörper ohne Kontakt; gemeldete Berührungen nur durch das steife Kabelstück des Scans (real flexibel, läuft zum Kabelloch). Schnittbild `docs/img/cad-air-pump-bay.png`. Volumen: `rim_band_main` 57 140 mm³ (74 g), `pump_pod` 45 360 mm³ (59 g).
+
 ### Stand
 
 Konstruktion aller Teile (Tasks 02–05) ist fertig. **Offen: die gesammelte Druckprüfung durch den Nutzer** (siehe Akzeptanzkriterien). Bis dahin bleibt dieser Task als `RUN_` liegen.

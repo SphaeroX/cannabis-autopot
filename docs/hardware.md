@@ -86,17 +86,26 @@ Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Expo
 | `filter_grid` | disc Ø 158.6 × 2.4, 37 holes Ø 6 (centre + 6/12/18 on circles r ≈ 25/45/65), edge notch Ø 14 at 112.9° for the hoses | flat |
 | `soil_pot` | Ø 159.8 × 181.8, wall 1.3, floor 1.8 with 78 drain holes Ø 3 (8/16/24/30 on circles r ≈ 20/38/56/72); foot chamfer 1.5 (matches the ring ledge); collar 12 mm × 2.6 wall with 8 × Ø 4 LST holes, 1.3 mm chamfer under the collar step | floor on the bed |
 | `drip_ring` | hollow ring Ø 108 / 92 × 8, walls 1.3 / 1.2, 10 × Ø 1.5 drip holes down, barb Ø 3.6 / 2.0 × 10 up at 115° for the 3 × 5 tube | flat, barb up |
-| `rim_band_main`, `rim_band_short` | **rim band** (the common design element): U-profile around the pot rim, top at z = 324.8. Outer wall r 80.2–81.5 and inner wall r 72.7–74.0 (both down to z 310), floor on the rim, hook leg r 75.7–77.0 inside the collar, **cable channel r 74–80.2 × 6 mm** above the rim. Main segment runs from the pump pod over 0° and 270° to the housing and carries the **moisture-sensor sleeve** (225°, r 64, pocket 6 × 24 × 35 open at the bottom, sensor top stops at z = 271 → electrode centre 88 mm below the soil surface, assumes a 98 mm sensor ⚠) and the **light-sensor well** (270°, 8.1 × 11.2 × 7.3 deep for the ALS-PT19 breakout); short segment between pump pod and housing | upside down (top on the bed) |
+| `rim_band_main`, `rim_band_short` | **rim band** (the common design element): U-profile around the pot rim, top at z = 324.8. Outer wall r 80.2–81.5 and inner wall r 72.7–74.0 (both down to z 310), floor on the rim, hook leg r 75.7–77.0 inside the collar, **cable channel r 74–80.2 × 6 mm** above the rim. Main segment runs from the pump pod over 0° and 270° to the housing and carries the **air pump bay** (see below), the **moisture-sensor sleeve** (225°, r 64, pocket 6 × 24 × 35 open at the bottom, sensor top stops at z = 271 → electrode centre 88 mm below the soil surface, assumes a 98 mm sensor ⚠) and the **light-sensor well** (270°, 8.1 × 11.2 × 7.3 deep for the ALS-PT19 breakout); short segment between pump pod and housing | upside down (top on the bed) |
 | `electronics_housing` | 62 wide, depth to r 118.1, z 213.3–324.8, **concave back r 80.2 hugging the pot**, rim-band piece on top with cable gate from the channel; board standing with **DC/USB edge down**: DC opening Ø 12 and USB-C 14 × 8 in the bottom wall, plugs reach 21 mm up to the jacks (cables leave hidden at the bottom); 4 standoffs Ø 6 with Ø 2.5 holes on the measured hole pattern; two vent slots in the bottom; rounded bottom edges R 4 | upside down (top on the bed) |
 | `housing_lid` | plate 62 × 111.5 × 1.6, rounded bottom corners R 4, 0.8 mm front chamfer, 4 mm push-in lip (0.2 mm play); button Ø 12.2 at y −3 and LEDs Ø 5.1 (red −Y, green +Y) in a row 11 mm above the inner floor, in the plug zone below the board | plate on the bed |
-| `pump_pod` | 70.6 wide, depth to r 128.5, z 170–324.8 (open bottom), **concave back**, rounded front edges R 6, rim-band piece on top. Peristaltic pump turned 90°: motor through a bulkhead (teardrop hole Ø 34, 2 × Ø 2.5 screw holes 43.8 apart) toward the pot, head behind a teardrop front window Ø 28, hose block sideways so one hose leaves up (through the band to the drip ring) and one down. Air pump hangs on a peg Ø 4 below. Closed **hose duct** 7 × 13 inside from the pod bottom down to z 112, side exit toward the ring notch | upside down (top on the bed) |
+| `pump_pod` | 70.6 wide, depth to r 128.5, z 245–324.8 (open bottom), **concave back**, rounded front edges R 6, rim-band piece on top. Peristaltic pump turned 90°: motor through a bulkhead (teardrop hole Ø 34, 2 × Ø 2.5 screw holes 43.8 apart) toward the pot, head behind a teardrop front window Ø 28, hose block sideways so one hose leaves up (through the band to the drip ring) and one down. Closed **hose duct** 7 × 13 from the pod bottom down to z 112, side exit toward the ring notch | upside down (top on the bed) |
+
+**Air pump bay** (part of `rim_band_main`, at 210.5° right next to the electronics housing,
+0.3 mm gap): vertical tube Ø 36 inner, z 215–324.8, open at the bottom for intake air. The
+pump (in its silicone sleeve) hangs by the sleeve's eyelet on a radial pin Ø 3.5 (eyelet hole
+Ø 5, loose fit = vibration decoupling) with a Ø 6 knob at the end; the elastic eyelet is
+pushed over the knob and cannot slip off. 3 mm free all round the pump body, no wall
+contact. The pump cable goes through aligned Ø 6 holes straight into the housing. A round
+air-hose tube Ø 10 / 7.4 runs from the bay bottom down to the ring notch at 210.5°.
 
 **Layout around the pot:** fill spout +X, pump pod +Y (hose duct at 112.9°), electronics
-housing −X, moisture sensor 225°, light sensor 270°. All cables (pump, air pump, light and
+housing −X, air pump bay 210.5° (air hose duct, ring + grid notch), moisture sensor 225°,
+light sensor 270°. All cables (pump, air pump, light and
 moisture sensor) run hidden in the rim band channel into the housing.
 Water path: tank → suction hose up through the grid notch and the ring notch → hose duct →
-pump → up through the band → drip-ring barb (115°). The air hose takes the same duct and
-notches down to the air stone. Reference bodies `ref_peristaltic_pump` and `ref_board` sit in
+pump → up through the band → drip-ring barb (115°). The air hose runs from the air pump bay through its own tube and the ring/grid notch at
+210.5° to the air stone. Reference bodies `ref_peristaltic_pump`, `ref_air_pump` and `ref_board` sit in
 the design at their mounted positions (do not export them).
 
 **Print rules (0.6 mm nozzle, ≈ 0.65 mm line width, 0.3 mm layers):** keep walls at
