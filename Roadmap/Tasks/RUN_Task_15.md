@@ -73,6 +73,12 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Nutzer 2026-11-08: `espressif/mdns` und `espressif/cjson` freigegeben. Umgesetzt mit mDNS 1.14.1; cJSON **nicht verwendet**, weil die API nur flache Objekte braucht und ein eigener kleiner Parser/Writer (`lib/api/json_flat.*`) auch in den Native-Tests läuft.
+- Annahmen: keine Authentifizierung in v1 (vor Task 21/22 klären); Config-PUT wird gespeichert und gilt nach Neustart (`restart_required`); Hostname `autopot`; Sim-PUT wird über eine Queue im nächsten Tick angewendet. PC-Sim mit REST-Server: verschoben (bräuchte eine PC-Abhängigkeit); die App testet gegen den Board-Sim.
+- Fixtures in `tests/api/` (status, config, config_put_*, sim, sim_put_*), `docs/api.md` angelegt.
+- 19 native Tests in `firmware/test/test_api/` gegen die Fixtures, zuerst rot, dann im ersten Lauf grün. Gesamt 172 Tests grün (einzelne Suiten wegen Windows-Anwendungssteuerung "WinError 4551" wiederholt, siehe `docs/testing.md`). Build (RAM 20 %, App 1,29 MB), `sim`, Format, `pio check` sauber.
+- **Offen:** Prüfprotokoll am Board (`curl` gegen `autopot.local`) braucht WLAN-Zugangsdaten in `.env`.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".

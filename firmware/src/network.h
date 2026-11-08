@@ -10,7 +10,8 @@ namespace autopot {
 // - Otherwise: BLE provisioning (espressif/network_provisioning, security 1 with a proof of
 //   possession) plus the custom endpoint "telegram" for the bot token and chat id.
 // Reconnects with exponential backoff; starts SNTP (Europe/Berlin) once connected.
-void start_network();
+// on_connected runs (in the event task) on every IP_EVENT_STA_GOT_IP.
+void start_network(void (*on_connected)());
 
 // Local minutes after midnight once SNTP has synced, otherwise -1.
 int32_t network_minutes_of_day();

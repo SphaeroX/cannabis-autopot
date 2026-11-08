@@ -1,0 +1,9 @@
+{
+  "error": "invalid_config",
+  "fields": [
+    {"key": "portion_ml", "reason": "out_of_range", "min": 5, "max": 500},
+    {"key": "nope", "reason": "unknown_key"},
+    {"key": "settle_s", "reason": "not_an_integer"},
+    {"key": "cycle_s", "reason": "not_an_integer"}
+  ]
+}

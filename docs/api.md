@@ -1,0 +1,117 @@
+# Local REST API v1
+
+> When to read: before changing an endpoint, a JSON field or the app's API client.
+> Firmware (`firmware/lib/api/`, `firmware/src/http_api.cpp`), app and this file change
+> together. Example payloads (the contract tests use them): [`tests/api/`](../tests/api/).
+
+## Basics
+
+- **Transport:** plain HTTP on port 80 in the local network, JSON bodies
+  (`Content-Type: application/json`, `Cache-Control: no-store`). Request bodies ≤ 1 KB.
+- **Discovery (mDNS):** hostname **`autopot.local`**, services **`_autopot._tcp`** and
+  `_http._tcp` on port 80 with TXT records `api=v1`, `path=/api/v1`.
+- **Available** once the pot has joined the Wi-Fi (after BLE provisioning or with bench
+  credentials, see `docs/architecture.md`).
+- **Authentication: none in v1** (assumption, Task 15). Must be decided before the pump test
+  (Task 21) and OTA (Task 22) endpoints exist.
+- **Secrets never appear** in any response (Wi-Fi, Telegram token/chat id, PoP).
+- Field names are `snake_case` with unit suffixes (`_mv`, `_ml`, `_s`, `_pct`, `_min`).
+- Unknown paths: `404` (ESP-IDF default body).
+
+## Errors
+
+All error bodies are JSON objects with an `error` code:
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 | `invalid_json` | body is not a flat JSON object (nested objects/arrays are not accepted) |
+| 400 | `invalid_config` / `invalid_sim` | one or more fields rejected; `fields` lists them (see below) |
+| 400 | `read_failed` | the request body could not be read |
+| 409 | `not_in_sim_mode` | `/sim` while `op_mode` is `real` |
+| 413 | `body_too_large` | body ≥ 1 KB |
+| 500 | `save_failed`, `queue_full`, `overflow` | internal error |
+
+Field list entries: `{"key": "...", "reason": "unknown_key" | "not_an_integer" |
+"out_of_range" | "invalid_value"}`; `out_of_range` adds `min` and `max`. PUT requests are
+all-or-nothing: if any field is rejected, nothing is changed. Example:
+[`config_put_invalid_response.json`](../tests/api/config_put_invalid_response.json).
+
+## `GET /api/v1/status`
+
+Current state, updated every 100 ms by the control task. Example: [`status.json`](../tests/api/status.json).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `api_version` | int | `1` |
+| `firmware_version` | string | app version from the build (git describe) |
+| `mode` | `"sim"` \| `"real"` | operating mode (`op_mode`) |
+| `uptime_s` | int | seconds since boot |
+| `clock_minutes` | int | local minutes after midnight used by the light gate; sim mode: simulated day; real mode: SNTP, `-1` until synced |
+| `status` | `"normal"` \| `"watering"` \| `"tank_empty"` \| `"fault"` | overall state (same as the status LED) |
+| `moisture_mv` | int \| null | last moisture median; `null` before the first measurement |
+| `moisture_pct` | int \| null | 0–100 for display; `null` without a valid calibration or with a sensor fault |
+| `moisture_status` | `"ok"` \| `"too_low"` \| `"too_high"` \| `"read_error"` \| null | sensor classification of the last measurement |
+| `light_mv` | int | last light sample (brighter = higher) |
+| `light_gate` | `"bright"` \| `"dark"` \| `"failsafe"` | light gate state |
+| `light_fault` | `"none"` \| `"no_day_night_change"` \| `"saturated"` | light sensor plausibility |
+| `watering_state` | `"idle"` \| `"pumping"` \| `"waiting"` \| `"cooldown"` | watering state machine |
+| `pump_on` | bool | watering pump running |
+| `air_pump_on` | bool | air pump duty cycle currently on |
+| `pending_water_ml` | int | water deferred until the next dark phase |
+| `tank_empty` | bool | TankEmpty (pump blocked until refill) |
+| `moisture_fault` | bool | moisture sensor fault (pump blocked) |
+| `light_sensor_fault` | bool | light sensor fault (alarm, failsafe) |
+
+## `GET /api/v1/config`
+
+All configuration keys with their **saved** values (integers, same keys as in NVS). Keys,
+defaults, ranges and units: `docs/control-loop.md`, "Configuration keys". Enums:
+`op_mode` 0 = sim, 1 = real; `light_failsafe` 0 = time window, 1 = block. Example (defaults):
+[`config.json`](../tests/api/config.json).
+
+## `PUT /api/v1/config`
+
+Partial object with any subset of the keys. Values are validated against the ranges; on
+success the config is saved to NVS and **applies after a restart**.
+
+- `200` [`{"saved": true, "restart_required": true}`](../tests/api/config_put_ok_response.json)
+- `400` `invalid_config` with `fields`, e.g. for
+  [`config_put_invalid_request.json`](../tests/api/config_put_invalid_request.json)
+
+## `GET /api/v1/sim`
+
+Simulator state (sim mode only, else `409`). Example: [`sim.json`](../tests/api/sim.json).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `speed` | int | time-lapse factor (1–3600) |
+| `tank_ml` | int | simulated tank volume |
+| `soil_mv` | int | simulated soil reading |
+| `light_override` | `"auto"` \| `"bright"` \| `"dark"` | light override (auto = 18/6 photoperiod) |
+| `fault` | `"none"` \| `"moisture"` \| `"light_sat"` \| `"light_open"` | injected fault |
+
+## `PUT /api/v1/sim`
+
+Sim mode only (else `409 not_in_sim_mode`). Any subset of:
+
+| Field | Type | Effect |
+|---|---|---|
+| `speed` | int 1–3600 | time-lapse factor |
+| `tank_ml` | int 0–5000 | set the tank volume (capped at the tank capacity) |
+| `tank_empty` | bool | `true` → tank 0 ml, `false` → tank full (1600 ml) |
+| `soil_mv` | int 0–3300 | set the soil reading |
+| `light_override` | string | as in GET |
+| `fault` | string | as in GET (`none` clears all faults) |
+| `button` | bool | `true` presses the refill button once |
+
+Changes are queued and applied by the control task within one tick (100 ms).
+Response `200` `{"accepted": <number of commands>}`; example request/response:
+[`sim_put_request.json`](../tests/api/sim_put_request.json),
+[`sim_put_response.json`](../tests/api/sim_put_response.json).
+
+## Not yet available
+
+History (Task 20), calibration (Task 19), pump test (Task 21), OTA (Task 22).
+
+---
+Maintenance: update together with firmware and app whenever an endpoint or field changes.

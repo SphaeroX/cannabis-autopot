@@ -1,0 +1,7 @@
+{
+  "speed": 60,
+  "tank_ml": 1600,
+  "soil_mv": 2100,
+  "light_override": "auto",
+  "fault": "none"
+}

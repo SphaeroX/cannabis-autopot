@@ -1,6 +1,7 @@
 #include "control_loop.h"
 
 #include "connectivity.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -112,8 +113,24 @@ class LogNotifier : public Notifier {
 struct ControlContext {
     OperatingMode mode;
     Config config;
-    QueueHandle_t queue;
+    QueueHandle_t queue;  // console lines
+    ApiState* api;        // REST snapshot and sim commands
 };
+
+SimFault current_fault(const PlantModel& model) {
+    if (model.moisture_unplugged()) {
+        return SimFault::kMoisture;
+    }
+    switch (model.light_fault()) {
+        case SimLightFault::kSaturated:
+            return SimFault::kLightSaturated;
+        case SimLightFault::kOpen:
+            return SimFault::kLightOpen;
+        case SimLightFault::kNone:
+            break;
+    }
+    return SimFault::kNone;
+}
 
 void log_status(const PlantModel& model, const Runtime& runtime, const AcceleratedClock& clock,
                 uint64_t sim_ms, SystemStatus status) {
@@ -163,6 +180,10 @@ void control_task(void* arg) {
     bool first = true;
     WateringEvent last_routine = WateringEvent::kNone;
     uint64_t last_routine_ms = 0;
+    bool has_reading = false;
+    MoistureReading last_reading;
+    int32_t last_light_mv = 0;
+    const char* firmware_version = esp_app_get_description()->version;
 
     for (;;) {
         const uint64_t now_real = real_ms() - real_start;
@@ -185,6 +206,13 @@ void control_task(void* arg) {
             if (cmd.kind == SimCommandKind::kStatus) {
                 log_status(model, runtime, clock, clock.now(now_real), last_status);
             }
+        }
+
+        SimCommand rest_cmd;
+        while (xQueueReceive(ctx->api->sim_commands, &rest_cmd, 0) == pdTRUE) {
+            apply_sim_command(rest_cmd, model, clock, now_real, &serial_button);
+            ESP_LOGI(TAG, "sim (REST): command %d value %ld", static_cast<int>(rest_cmd.kind),
+                     static_cast<long>(rest_cmd.value));
         }
 
         const uint64_t sim_ms = clock.now(now_real);
@@ -254,6 +282,39 @@ void control_task(void* arg) {
         }
         first = false;
 
+        if (out.watering.has_reading) {
+            has_reading = true;
+            last_reading = out.watering.reading;
+        }
+        if (out.light_sampled) {
+            last_light_mv = model.light_mv();
+        }
+        xSemaphoreTake(ctx->api->mutex, portMAX_DELAY);
+        StatusSnapshot& snap = ctx->api->status;
+        snap.firmware_version = firmware_version;
+        snap.mode = ctx->mode;
+        snap.uptime_s = static_cast<uint32_t>(now_real / 1000);
+        snap.clock_minutes = clock_minutes;
+        snap.status = out.status;
+        snap.has_moisture = has_reading;
+        snap.moisture = last_reading;
+        snap.light_mv = last_light_mv;
+        snap.light = out.light;
+        snap.watering = runtime.watering().state();
+        snap.pump_on = runtime.watering().state() == WateringState::kPumping;
+        snap.air_pump_on = out.air_pump_on;
+        snap.pending_water_ml = runtime.watering().pending_water_ml();
+        snap.tank_empty = runtime.safety().tank_empty();
+        snap.moisture_fault = runtime.safety().moisture_fault();
+        snap.light_sensor_fault = runtime.safety().light_fault();
+        SimSnapshot& sim = ctx->api->sim;
+        sim.speed = clock.factor();
+        sim.tank_ml = model.tank_ml();
+        sim.soil_mv = model.soil_mv();
+        sim.light_override = model.light_override();
+        sim.fault = current_fault(model);
+        xSemaphoreGive(ctx->api->mutex);
+
         io.set_status_led(led_on(out.status, now_real));
         vTaskDelay(pdMS_TO_TICKS(kTickMs));
     }
@@ -261,12 +322,19 @@ void control_task(void* arg) {
 
 }  // namespace
 
-void start_control_loop(const Config& config) {
-    static ControlContext ctx{config.operating_mode(), config, nullptr};
+ApiState* start_control_loop(const Config& config) {
+    static ApiState api;
+    api.mutex = xSemaphoreCreateMutex();
+    api.sim_commands = xQueueCreate(kQueueLength, sizeof(SimCommand));
+    api.saved_config = config;
+    api.mode = config.operating_mode();
+    configASSERT(api.mutex != nullptr && api.sim_commands != nullptr);
+    static ControlContext ctx{config.operating_mode(), config, nullptr, &api};
     ctx.queue = xQueueCreate(kQueueLength, kConsoleLineMax);
     configASSERT(ctx.queue != nullptr);
     start_sim_console(ctx.queue);
     xTaskCreate(&control_task, "control", kTaskStackBytes, &ctx, kTaskPriority, nullptr);
+    return &api;
 }
 
 }  // namespace autopot

@@ -32,7 +32,7 @@ Stand: 2026-11-08 – Tasks 01–14 erledigt: CAD abgeschlossen (Druckprüfung b
 | 12 | Pflanzensimulator und PC-Sim | erledigt |
 | 13 | Sim-Modus auf dem Board | erledigt |
 | 14 | WLAN- und BLE-Provisioning | erledigt |
-| 15 | REST-API v1, mDNS, docs/api.md | offen |
+| 15 | REST-API v1, mDNS, docs/api.md | läuft (Board-Test braucht WLAN) |
 | 16 | Telegram-Alarme | offen |
 | 17 | App-Durchstich und BLE-Setup | offen |
 | 18 | Dashboard und Sim-Panel | offen |
@@ -88,4 +88,5 @@ Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkung
 - **[Task 06] Erster Flash bestätigt:** USB-UART ist ein CH340 (Windows braucht den WCH-Treiber CH341SER, Board = COM3). Flash ist **8 MB**, die Firmware nutzt bisher nur 4 MB (Warnung `Detected size(8192k) larger…` im Boot-Log). Für Verlauf (Task 20) und OTA (Task 22) die Flash-Größe in `sdkconfig` auf 8 MB stellen und eine eigene Partitionstabelle anlegen. Ein Reset über EN/RTS meldet `power-on`, nicht `external pin`. **Motorstecker laut Aufdruck: GPIO27/13 (DIP 1/2) = M2, GPIO4/2 (DIP 3/4) = M1** (umgekehrt zur alten Annahme). GPIO13 (blaue LED) hat nach Reset einen Pull-up und blitzt beim Booten. **Entscheidung (Nutzer): Pumpen nur vorwärts, DIP 1/3 ON, DIP 2/4 OFF**; Gießpumpe an M2 (GPIO27), Luftpumpe an M1 (GPIO4). Ein kleiner Vorwärts-Ruckler beim Boot ist akzeptiert (Prüfung mit echter Pumpe in Task 24). In der späteren Anleitung (Task 25) erwähnen.
 - **[Task 07] Pumpen-Maximallaufzeit 30 s** (Nutzerentscheidung) ist eine feste Firmware-Obergrenze (`kPumpRuntimeCeilingS`); die Config kann sie nur senken. Config-Keys stehen in `docs/control-loop.md`; ungesetzte Keys = Default, ungültige werden geloggt und gelöscht.
 - **[Task 13] Sim-Konsole auf dem Board:** `pio device monitor -p COM3`, Prompt `autopot>`, Befehle `speed`, `tank`, `soil`, `light`, `fault`, `button`, `status`, `help`. Start bei Sim-Zeit 20:00 mit ×60; erstes Gießen nach ≈ 4 min echt. Bis die App existiert, ist das der Weg, die Regelung am Board zu beobachten.
+- **[Task 15] Windows blockiert gelegentlich frisch gebaute Test-Programme** (`WinError 4551`, Anwendungssteuerung): eine zufällige Suite zeigt `ERRORED` ohne Compilerfehler. Einzeln mit `-f` wiederholen. Nach Änderungen an `firmware/src/idf_component.yml` ggf. `firmware/managed_components/` löschen (PermissionError).
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).

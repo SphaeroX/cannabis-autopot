@@ -61,6 +61,8 @@ class PlantModel {
     void set_moisture_unplugged(bool unplugged) { moisture_unplugged_ = unplugged; }
     void set_light_fault(SimLightFault fault) { light_fault_ = fault; }
     LightOverride light_override() const { return override_; }
+    bool moisture_unplugged() const { return moisture_unplugged_; }
+    SimLightFault light_fault() const { return light_fault_; }
 
    private:
     struct Arrival {

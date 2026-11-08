@@ -71,6 +71,17 @@ password masked. `wifi_reset` in the console erases the credentials and restarts
 end-to-end provisioning test needs a client (Espressif "ESP BLE Provisioning" app or the
 project app, Task 17).
 
+**REST API on the board** (Task 15, needs Wi-Fi): `curl http://autopot.local/api/v1/status`,
+`curl -X PUT -d "{\"tank_empty\": true}" http://autopot.local/api/v1/sim`. Contract tests:
+`pio test -e native -f test_api` compares the JSON with the fixtures in `tests/api/`.
+
+**Windows "WinError 4551" (application control policy):** Windows Smart App Control
+sometimes blocks a freshly built native test program, so a random suite shows `ERRORED`
+without a compiler error. Re-run that suite with `-f test_<name>`; it is not a test failure.
+
+**Component manager "PermissionError"** after changing `src/idf_component.yml`: delete
+`firmware/managed_components/` (it is regenerated) and build again.
+
 ## Which tests to run
 
 - Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.

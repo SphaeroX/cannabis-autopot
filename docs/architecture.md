@@ -106,7 +106,15 @@
   - Reset: hold the refill button 10 s or type `wifi_reset` in the console → Wi-Fi and
     Telegram credentials are erased (`esp_wifi_restore`, NVS `secrets`), restart.
 - **Local API:** REST/JSON over HTTP on the LAN, discovered via mDNS. It serves the app's
-  status, history, config, manual pump and OTA endpoints.
+  status, history, config, manual pump and OTA endpoints. Contract: [api.md](api.md).
+  - `lib/api/` (hardware-free, Task 15): `json_flat.*` (flat JSON reader/writer, fixed
+    buffers, no heap; the API only uses flat objects, so no JSON library is needed) and
+    `api.*` (status/config/sim payloads, all-or-nothing PUT validation, field error lists).
+  - `src/http_api.*`: `esp_http_server` (part of ESP-IDF) on port 80, started on the first
+    `IP_EVENT_STA_GOT_IP`; mDNS (`espressif/mdns`) as `autopot.local`, `_autopot._tcp`.
+  - `src/api_state.h`: the control task writes a status/sim snapshot under a mutex every
+    tick; handlers copy it. Sim PUTs are queued as `SimCommand`s and applied by the control
+    task. Config PUTs are saved to NVS and apply after a restart.
 
 ## App
 
@@ -156,6 +164,10 @@
 |---|---|---|---|---|
 | `espressif/network_provisioning` | ==1.3.2 | ESP Component Registry | BLE Wi-Fi provisioning (successor of the IDF-internal `wifi_provisioning`) | owner, 2026-11-08 (Task 14) |
 | `espressif/json_generator` | ^2.0.0 (transitive) | ESP Component Registry | required by `network_provisioning` | with the above |
+| `espressif/mdns` | ==1.14.1 | ESP Component Registry | discovery as `autopot.local` / `_autopot._tcp` (mDNS left ESP-IDF in 6.x) | owner, 2026-11-08 (Task 15) |
+
+`espressif/cjson` was approved as well (Task 15) but is **not used**: the API needs only flat
+objects, handled by `lib/api/json_flat.*`, which also runs in the native tests.
 
 ## First implementation steps (not executed during setup)
 

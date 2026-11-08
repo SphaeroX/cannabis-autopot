@@ -40,6 +40,7 @@ ReconnectBackoff g_backoff(kBackoffInitialMs, kBackoffMaxMs);
 esp_timer_handle_t g_reconnect_timer = nullptr;
 bool g_provisioning_active = false;
 bool g_sntp_started = false;
+void (*g_on_connected)() = nullptr;
 
 void log_free_heap(const char* when) {
     ESP_LOGI(TAG, "free heap %s: %u bytes (min %u)", when,
@@ -173,6 +174,9 @@ void on_event(void* /*arg*/, esp_event_base_t base, int32_t id, void* data) {
         ESP_LOGI(TAG, "connected, ip " IPSTR, IP2STR(&event->ip_info.ip));
         g_backoff.reset();
         start_sntp();
+        if (g_on_connected != nullptr) {
+            g_on_connected();
+        }
         log_free_heap("connected");
     }
 }
@@ -212,7 +216,8 @@ constexpr bool has_bench_credentials() {
 
 }  // namespace
 
-void start_network() {
+void start_network(void (*on_connected)()) {
+    g_on_connected = on_connected;
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     esp_netif_create_default_wifi_sta();
