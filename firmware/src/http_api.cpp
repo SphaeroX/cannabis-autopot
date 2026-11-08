@@ -6,6 +6,7 @@
 #include "esp_timer.h"
 #include "mdns.h"
 #include "nvs_config_store.h"
+#include "ota_update.h"
 
 namespace autopot {
 
@@ -276,6 +277,10 @@ void start_mdns() {
 
 }  // namespace
 
+bool http_api_running() {
+    return g_server != nullptr;
+}
+
 void start_http_api(ApiState* state) {
     if (g_server != nullptr) {
         return;
@@ -300,6 +305,7 @@ void start_http_api(ApiState* state) {
     register_uri("/api/v1/pump-test", HTTP_POST, &post_pump_test);
     register_uri("/api/v1/sim", HTTP_GET, &get_sim);
     register_uri("/api/v1/sim", HTTP_PUT, &put_sim);
+    register_uri("/api/v1/ota", HTTP_POST, &handle_ota_upload);
     ESP_LOGI(TAG, "REST API v1 listening on port 80");
     start_mdns();
 }

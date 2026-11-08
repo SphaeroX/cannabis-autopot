@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -175,6 +176,50 @@ class ApiClient {
     throw ApiException(ApiErrorKind.server, 'HTTP ${r.statusCode}');
   }
 
+  /// Uploads a firmware image to the free OTA slot. The pot restarts after a 200.
+  /// [onProgress] gets 0..1 while the body is handed to the socket.
+  Future<OtaUploadResult> uploadFirmware(
+    Uint8List bytes, {
+    bool force = false,
+    void Function(double progress)? onProgress,
+  }) async {
+    final request = _UploadRequest(
+      _uri('ota', force ? {'force': '1'} : null),
+      bytes,
+      onProgress,
+    );
+    final http.Response r;
+    try {
+      r = await http.Response.fromStream(
+        await _http.send(request).timeout(const Duration(minutes: 3)),
+      );
+    } on TimeoutException {
+      throw const ApiException(ApiErrorKind.offline, 'timeout');
+    } on http.ClientException catch (e) {
+      throw ApiException(ApiErrorKind.offline, e.message);
+    } on Exception catch (e) {
+      throw ApiException(ApiErrorKind.offline, e.toString());
+    }
+    if (r.statusCode == 200) {
+      final j = _object(r);
+      return OtaUploadResult(
+        updated: j['updated'] == true,
+        version: j['version'] as String?,
+        previous: j['previous'] as String?,
+      );
+    }
+    if (r.statusCode == 400 || r.statusCode == 409 || r.statusCode == 413) {
+      final j = _object(r);
+      return OtaUploadResult(
+        updated: false,
+        error: j['error'] as String? ?? 'server',
+        current: j['current'] as String?,
+        newVersion: j['new'] as String?,
+      );
+    }
+    throw ApiException(ApiErrorKind.server, 'HTTP ${r.statusCode}');
+  }
+
   Future<bool> restart() async {
     final r = await _send(_http.post(_uri('restart')));
     return _parse(r, (j) => j['restarting'] == true);
@@ -191,4 +236,34 @@ class ApiClient {
   );
 
   void close() => _http.close();
+}
+
+/// POST with a raw body that is pulled chunk by chunk, so the progress follows the socket
+/// (backpressure) instead of jumping to 100 % at once.
+class _UploadRequest extends http.BaseRequest {
+  _UploadRequest(Uri url, this.bytes, this.onProgress) : super('POST', url) {
+    headers['Content-Type'] = 'application/octet-stream';
+    contentLength = bytes.length;
+  }
+
+  static const _chunk = 16 * 1024;
+  final Uint8List bytes;
+  final void Function(double progress)? onProgress;
+
+  @override
+  http.ByteStream finalize() {
+    super.finalize();
+    return http.ByteStream(_chunks());
+  }
+
+  Stream<List<int>> _chunks() async* {
+    for (var offset = 0; offset < bytes.length; offset += _chunk) {
+      final end = offset + _chunk < bytes.length
+          ? offset + _chunk
+          : bytes.length;
+      yield bytes.sublist(offset, end);
+      onProgress?.call(end / bytes.length);
+    }
+    if (bytes.isEmpty) onProgress?.call(1);
+  }
 }

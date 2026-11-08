@@ -51,6 +51,9 @@
 - Safety first for actuators: the pump defaults to OFF at boot and after any fault. A
   watchdog or maximum runtime caps every pump run.
 - Secrets: never in source, logs, REST responses or commits. Bench defaults come only from `.env`.
+- Firmware version: semantic `x.y.z` in `PROJECT_VER` (`firmware/CMakeLists.txt`). Bump it
+  for every image that is handed out; OTA installs only newer versions without a
+  confirmation.
 
 ## Git
 

@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../calibration/calibration_page.dart';
 import '../core/app_prefs.dart';
 import '../l10n/app_localizations.dart';
+import '../ota/ota_page.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'settings_controller.dart';
@@ -221,6 +222,16 @@ class _SettingsPageState extends State<SettingsPage> {
               leading: const Icon(Icons.restart_alt),
               title: Text(l.settingsRestart),
               onTap: _restart,
+            ),
+            ListTile(
+              leading: const Icon(Icons.system_update_alt),
+              title: Text(l.settingsFirmware),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => OtaPage(api: widget.api),
+                ),
+              ),
             ),
           ]),
         ],

@@ -38,6 +38,8 @@ Behaviour details: [control-loop.md](control-loop.md). Parts, pins, geometry:
 - No battery in V1. A later battery would go through an external charger module.
 - No automatic fertiliser dosing and no fertiliser in the tank.
 - No cloud backend, no Firebase or app push. Telegram covers remote alerts.
+- No signed firmware images / Secure Boot and no update server in V1: OTA takes a local
+  `firmware.bin` from the app (possible later option).
 - No tank level sensor in V1.
 - No multi-pot management.
 

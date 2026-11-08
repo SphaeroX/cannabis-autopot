@@ -42,7 +42,7 @@
     - NVS config, Wi-Fi, BLE provisioning, HTTP REST server, mDNS
     - Telegram client (`esp_http_client` over TLS with the certificate bundle), see
       "Alarms and Telegram" below
-    - OTA (`esp_https_ota`, two OTA slots)
+    - OTA (upload over the REST API into the free slot with `esp_ota_ops`, rollback)
 
     Adapters talk to the core through small interfaces (time source, sensor reader,
     pump driver, notifier, config store), so the core can be tested with fakes.
@@ -173,6 +173,19 @@
   `POST /calibration`). Firmware: calibration requests go through a queue to the control
   task, which measures fresh, validates (`apply_calibration`) and saves to NVS;
   `POST /restart` restarts after 0.5 s. Config changes apply after a restart.
+- **OTA (Task 22):** firmware `lib/ota/` (semantic version parse/compare, app header
+  check `read_image_version`, size and downgrade rules `check_ota`, self-test decision),
+  adapter `src/ota_update.*` (`POST /api/v1/ota` streams 4 KB chunks with
+  `OTA_WITH_SEQUENTIAL_WRITES`; self-test task on a "pending verify" image checks Wi-Fi,
+  `http_api_running()` and the control-loop heartbeat `ApiState::loop_ticks`, then
+  `esp_ota_mark_app_valid_cancel_rollback` or `..._invalid_rollback_and_reboot` after
+  120 s). `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y` (bootloader must be flashed once over
+  USB). Version: `PROJECT_VER` in `firmware/CMakeLists.txt`. Test build with a failing
+  self-test: `PLATFORMIO_BUILD_FLAGS=-DAUTOPOT_OTA_SELFTEST_FAIL`. No pull from a release
+  server and no signed images (non-goals). App `lib/ota/` (`FirmwareImage` reads the version
+  from the file, `OtaController` upload → restart → version check, `OtaPage` from Settings →
+  Device; older/unknown versions need a confirmation and are sent with `force=1`).
+  `ApiClient.uploadFirmware` streams the body from a generator so progress follows the socket.
 - **Manual watering (Task 21):** `WateringController::start_manual` (run not evaluated,
   override keeps it running while `pump_allowed` is false), `Runtime::request_manual`
   (TankEmpty / moisture fault lock, busy, cap), `POST /api/v1/pump-test` through a length-1

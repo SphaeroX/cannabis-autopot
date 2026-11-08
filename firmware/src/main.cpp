@@ -8,6 +8,7 @@
 #include "network.h"
 #include "nvs_config_store.h"
 #include "nvs_flash.h"
+#include "ota_update.h"
 #include "telegram.h"
 
 namespace {
@@ -139,4 +140,5 @@ extern "C" void app_main() {
     autopot::start_telegram();
     static autopot::ApiState* api = autopot::start_control_loop(config);
     autopot::start_network([] { autopot::start_http_api(api); });
+    autopot::start_ota_self_test(api);
 }

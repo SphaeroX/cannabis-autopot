@@ -388,6 +388,7 @@ void control_task(void* arg) {
         snap.firmware_version = firmware_version;
         snap.mode = ctx->mode;
         snap.uptime_s = static_cast<uint32_t>(now_real / 1000);
+        ctx->api->loop_ticks.fetch_add(1, std::memory_order_relaxed);
         snap.clock_minutes = clock_minutes;
         snap.status = out.status;
         snap.has_moisture = has_reading;

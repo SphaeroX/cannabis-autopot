@@ -283,6 +283,28 @@ class CalibrationResult {
   final String? error;
 }
 
+/// Result of POST /api/v1/ota (Task 22).
+class OtaUploadResult {
+  const OtaUploadResult({
+    required this.updated,
+    this.version,
+    this.previous,
+    this.error,
+    this.current,
+    this.newVersion,
+  });
+  final bool updated;
+  final String? version;
+  final String? previous;
+
+  /// null when updated; needs_confirm | invalid_image | image_too_large | empty_image
+  final String? error;
+
+  /// For needs_confirm: running and uploaded version.
+  final String? current;
+  final String? newVersion;
+}
+
 /// Result of POST /api/v1/pump-test (manual watering, Task 21).
 class PumpTestResult {
   const PumpTestResult({

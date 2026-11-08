@@ -9,3 +9,6 @@ CONFIG_BT_NIMBLE_ENABLED=y
 CONFIG_BTDM_CTRL_MODE_BLE_ONLY=y
 # Provisioning security 1 (Curve25519 + AES-CTR with a proof of possession); off by default in IDF 6.1.
 CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1=y
+# OTA rollback (Task 22): a new image boots as "pending verify"; the self-test marks it
+# valid, otherwise the bootloader returns to the previous slot.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

@@ -686,4 +686,55 @@ size_t write_restart_response(char* out, size_t cap) {
     return w.length();
 }
 
+bool ota_force_requested(const char* query) {
+    char buf[8];
+    if (query == nullptr || !query_value(query, "force", buf, sizeof(buf))) {
+        return false;
+    }
+    return std::strcmp(buf, "1") == 0 || std::strcmp(buf, "true") == 0;
+}
+
+int ota_http_status(OtaVerdict refused) {
+    switch (refused) {
+        case OtaVerdict::kTooLarge:
+            return 413;
+        case OtaVerdict::kEmpty:
+            return 400;
+        default:
+            return 409;
+    }
+}
+
+size_t write_ota_done_response(const char* version, const char* previous, char* out, size_t cap) {
+    JsonWriter w(out, cap);
+    w.begin_object()
+        .bool_field("updated", true)
+        .string_field("version", version)
+        .string_field("previous", previous)
+        .bool_field("restarting", true)
+        .end_object();
+    return w.length();
+}
+
+size_t write_ota_refused_response(OtaVerdict refused, const char* current, const char* next,
+                                  char* out, size_t cap) {
+    JsonWriter w(out, cap);
+    w.begin_object();
+    switch (refused) {
+        case OtaVerdict::kTooLarge:
+            w.string_field("error", "image_too_large");
+            break;
+        case OtaVerdict::kEmpty:
+            w.string_field("error", "empty_image");
+            break;
+        default:
+            w.string_field("error", "needs_confirm")
+                .string_field("current", current)
+                .string_field("new", next);
+            break;
+    }
+    w.end_object();
+    return w.length();
+}
+
 }  // namespace autopot

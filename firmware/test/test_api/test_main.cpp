@@ -556,6 +556,34 @@ void test_api_pump_test_responses_match_fixtures() {
                              std::string(g_buf, len).c_str());
 }
 
+void test_api_ota_responses_match_fixtures() {
+    size_t len = autopot::write_ota_done_response("0.22.1", "0.22.0", g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("ota_response.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+    len = autopot::write_ota_refused_response(autopot::OtaVerdict::kNeedsConfirm, "0.22.0",
+                                              "0.21.0", g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("ota_needs_confirm_response.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+    TEST_ASSERT_EQUAL(409, autopot::ota_http_status(autopot::OtaVerdict::kNeedsConfirm));
+    TEST_ASSERT_EQUAL(413, autopot::ota_http_status(autopot::OtaVerdict::kTooLarge));
+    TEST_ASSERT_EQUAL(400, autopot::ota_http_status(autopot::OtaVerdict::kEmpty));
+    len = autopot::write_ota_refused_response(autopot::OtaVerdict::kTooLarge, "0.22.0", "", g_buf,
+                                              sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(R"({"error":"image_too_large"})", std::string(g_buf, len).c_str());
+    len = autopot::write_ota_refused_response(autopot::OtaVerdict::kEmpty, "0.22.0", "", g_buf,
+                                              sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(R"({"error":"empty_image"})", std::string(g_buf, len).c_str());
+}
+
+void test_api_ota_force_flag_from_query() {
+    TEST_ASSERT_TRUE(autopot::ota_force_requested("force=1"));
+    TEST_ASSERT_TRUE(autopot::ota_force_requested("x=2&force=true"));
+    TEST_ASSERT_FALSE(autopot::ota_force_requested("force=0"));
+    TEST_ASSERT_FALSE(autopot::ota_force_requested(""));
+    TEST_ASSERT_FALSE(autopot::ota_force_requested(nullptr));
+    TEST_ASSERT_FALSE(autopot::ota_force_requested("noforce=1"));
+}
+
 void test_api_restart_response_matches_fixture() {
     const size_t len = autopot::write_restart_response(g_buf, sizeof(g_buf));
     TEST_ASSERT_EQUAL_STRING(compact(read_fixture("restart_response.json")).c_str(),
@@ -598,6 +626,8 @@ int main() {
     RUN_TEST(test_api_pump_test_request_parses_volume_and_override);
     RUN_TEST(test_api_pump_test_request_needs_exactly_one_amount);
     RUN_TEST(test_api_pump_test_responses_match_fixtures);
+    RUN_TEST(test_api_ota_responses_match_fixtures);
+    RUN_TEST(test_api_ota_force_flag_from_query);
     RUN_TEST(test_api_empty_history_page);
     RUN_TEST(test_api_history_query_defaults_and_limits);
     return UNITY_END();

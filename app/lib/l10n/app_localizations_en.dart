@@ -671,4 +671,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waterOverride => 'Pump anyway';
+
+  @override
+  String get settingsFirmware => 'Firmware update';
+
+  @override
+  String get otaTitle => 'Firmware update';
+
+  @override
+  String otaCurrent(String version) {
+    return 'Running on the pot: $version';
+  }
+
+  @override
+  String get otaCurrentUnknown => 'Running on the pot: unknown (not reachable)';
+
+  @override
+  String get otaHint =>
+      'Choose firmware.bin from a build (pio run -e esp32dev). The pot installs it into its second slot, restarts and checks itself; if the check fails it returns to the current version.';
+
+  @override
+  String get otaPick => 'Choose file';
+
+  @override
+  String otaFile(String name, int size, String version) {
+    return '$name · $size KB · version $version';
+  }
+
+  @override
+  String get otaNewer => 'Newer than the running version.';
+
+  @override
+  String get otaSameOrOlder =>
+      'Same or older than the running version. Installing needs a confirmation.';
+
+  @override
+  String get otaUnknownVersion =>
+      'The versions cannot be compared. Installing needs a confirmation.';
+
+  @override
+  String get otaInstall => 'Install';
+
+  @override
+  String get otaInstallAnyway => 'Install anyway';
+
+  @override
+  String get otaConfirmTitle => 'Install this version?';
+
+  @override
+  String otaConfirmBody(String current, String next) {
+    return 'The pot runs $current. The file contains $next. Install it anyway?';
+  }
+
+  @override
+  String get otaCancel => 'Cancel';
+
+  @override
+  String otaUploading(int percent) {
+    return 'Uploading… $percent %';
+  }
+
+  @override
+  String get otaRestarting => 'Installed. The pot restarts, please wait…';
+
+  @override
+  String otaDone(String version) {
+    return 'Done: the pot runs $version. It checks itself for up to 2 minutes and returns to the old version if something fails.';
+  }
+
+  @override
+  String otaRolledBack(String version) {
+    return 'The pot went back to $version: the new firmware failed its self-test.';
+  }
+
+  @override
+  String get otaErrInvalid => 'This file is not a firmware for this pot.';
+
+  @override
+  String get otaErrEmpty => 'The file is empty.';
+
+  @override
+  String get otaErrTooLarge =>
+      'The file is larger than the pot\'s firmware slot (3 MB).';
+
+  @override
+  String get otaErrNeedsConfirm =>
+      'The pot refused an older or unknown version without confirmation.';
+
+  @override
+  String get otaErrOffline => 'The pot is not reachable.';
+
+  @override
+  String get otaErrTimeout =>
+      'The pot did not come back within 2 minutes. Check it and the Wi-Fi.';
+
+  @override
+  String get otaErrServer =>
+      'The update failed on the pot. The current firmware keeps running.';
 }

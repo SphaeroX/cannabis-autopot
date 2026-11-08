@@ -92,7 +92,8 @@ after a Gradle build), remove that folder and run again. Debug APK:
 `cd app && flutter build apk --debug`.
 
 **App against a real pot (sim mode):** `cd app && dart run tool/smoke_api.dart autopot.local`
-(API client), `AUTOPOT_HOST=autopot.local flutter test test/board` (status page and sim panel
+(API client), `dart run tool/smoke_ota.dart autopot.local <firmware.bin> [force]` (OTA upload
+with progress and the version after the restart), `AUTOPOT_HOST=autopot.local flutter test test/board` (status page and sim panel
 on live data; skipped without the variable). App unit/widget tests use the shared fixtures
 in `tests/api/`.
 

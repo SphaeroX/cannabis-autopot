@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:autopot/api/api_client.dart';
 import 'package:autopot/api/models.dart';
@@ -292,6 +293,62 @@ void main() {
     test('a server error throws', () async {
       final api = clientFor((r) async => json('{"error":"timeout"}', 503));
       expect(() => api.pumpTest(waterMl: 50), throwsA(isA<ApiException>()));
+    });
+  });
+
+  group('OTA upload (Task 22)', () {
+    test('streams the image and reports progress', () async {
+      final bytes = Uint8List.fromList(List.filled(100000, 7));
+      final api = clientFor((r) async {
+        expect(r.method, 'POST');
+        expect(r.url.path, '/api/v1/ota');
+        expect(r.url.query, '');
+        expect(r.headers['content-type'], 'application/octet-stream');
+        expect(r.bodyBytes.length, 100000);
+        return json(fixture('ota_response.json'));
+      });
+      final progress = <double>[];
+      final result = await api.uploadFirmware(bytes, onProgress: progress.add);
+      expect(result.updated, isTrue);
+      expect(result.version, '0.22.1');
+      expect(result.previous, '0.22.0');
+      expect(progress.last, 1.0);
+      expect(progress, orderedEquals([...progress]..sort()));
+    });
+
+    test('force adds the query flag', () async {
+      final api = clientFor((r) async {
+        expect(r.url.queryParameters['force'], '1');
+        return json(fixture('ota_response.json'));
+      });
+      await api.uploadFirmware(Uint8List(200), force: true);
+    });
+
+    test('refusals are results with the reason', () async {
+      var answer = json(fixture('ota_needs_confirm_response.json'), 409);
+      final api = clientFor((r) async => answer);
+      final refused = await api.uploadFirmware(Uint8List(200));
+      expect(refused.updated, isFalse);
+      expect(refused.error, 'needs_confirm');
+      expect(refused.current, '0.22.0');
+      expect(refused.newVersion, '0.21.0');
+      answer = json('{"error":"image_too_large"}', 413);
+      expect(
+        (await api.uploadFirmware(Uint8List(200))).error,
+        'image_too_large',
+      );
+      answer = json('{"error":"invalid_image"}', 400);
+      expect((await api.uploadFirmware(Uint8List(200))).error, 'invalid_image');
+    });
+
+    test('a server error throws', () async {
+      final api = clientFor(
+        (r) async => json('{"error":"ota_write_failed"}', 500),
+      );
+      expect(
+        () => api.uploadFirmware(Uint8List(200)),
+        throwsA(isA<ApiException>()),
+      );
     });
   });
 }

@@ -1287,6 +1287,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pump anyway'**
   String get waterOverride;
+
+  /// No description provided for @settingsFirmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update'**
+  String get settingsFirmware;
+
+  /// No description provided for @otaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update'**
+  String get otaTitle;
+
+  /// No description provided for @otaCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Running on the pot: {version}'**
+  String otaCurrent(String version);
+
+  /// No description provided for @otaCurrentUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Running on the pot: unknown (not reachable)'**
+  String get otaCurrentUnknown;
+
+  /// No description provided for @otaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose firmware.bin from a build (pio run -e esp32dev). The pot installs it into its second slot, restarts and checks itself; if the check fails it returns to the current version.'**
+  String get otaHint;
+
+  /// No description provided for @otaPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get otaPick;
+
+  /// No description provided for @otaFile.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {size} KB · version {version}'**
+  String otaFile(String name, int size, String version);
+
+  /// No description provided for @otaNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer than the running version.'**
+  String get otaNewer;
+
+  /// No description provided for @otaSameOrOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Same or older than the running version. Installing needs a confirmation.'**
+  String get otaSameOrOlder;
+
+  /// No description provided for @otaUnknownVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'The versions cannot be compared. Installing needs a confirmation.'**
+  String get otaUnknownVersion;
+
+  /// No description provided for @otaInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get otaInstall;
+
+  /// No description provided for @otaInstallAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Install anyway'**
+  String get otaInstallAnyway;
+
+  /// No description provided for @otaConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install this version?'**
+  String get otaConfirmTitle;
+
+  /// No description provided for @otaConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot runs {current}. The file contains {next}. Install it anyway?'**
+  String otaConfirmBody(String current, String next);
+
+  /// No description provided for @otaCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get otaCancel;
+
+  /// No description provided for @otaUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading… {percent} %'**
+  String otaUploading(int percent);
+
+  /// No description provided for @otaRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed. The pot restarts, please wait…'**
+  String get otaRestarting;
+
+  /// No description provided for @otaDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: the pot runs {version}. It checks itself for up to 2 minutes and returns to the old version if something fails.'**
+  String otaDone(String version);
+
+  /// No description provided for @otaRolledBack.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot went back to {version}: the new firmware failed its self-test.'**
+  String otaRolledBack(String version);
+
+  /// No description provided for @otaErrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a firmware for this pot.'**
+  String get otaErrInvalid;
+
+  /// No description provided for @otaErrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is empty.'**
+  String get otaErrEmpty;
+
+  /// No description provided for @otaErrTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than the pot\'s firmware slot (3 MB).'**
+  String get otaErrTooLarge;
+
+  /// No description provided for @otaErrNeedsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot refused an older or unknown version without confirmation.'**
+  String get otaErrNeedsConfirm;
+
+  /// No description provided for @otaErrOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot is not reachable.'**
+  String get otaErrOffline;
+
+  /// No description provided for @otaErrTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot did not come back within 2 minutes. Check it and the Wi-Fi.'**
+  String get otaErrTimeout;
+
+  /// No description provided for @otaErrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The update failed on the pot. The current firmware keeps running.'**
+  String get otaErrServer;
 }
 
 class _AppLocalizationsDelegate

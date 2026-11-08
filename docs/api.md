@@ -176,9 +176,31 @@ Response `200` `{"accepted": <number of commands>}`; example request/response:
 [`sim_put_request.json`](../tests/api/sim_put_request.json),
 [`sim_put_response.json`](../tests/api/sim_put_response.json).
 
-## Not yet available
+## `POST /api/v1/ota[?force=1]`
 
-OTA (Task 22).
+Firmware update (Task 22). Body: the raw `firmware.bin` (`Content-Type:
+application/octet-stream`, `Content-Length` required), streamed into the free OTA slot.
+Example: `curl -X POST http://autopot.local/api/v1/ota --data-binary @firmware.bin`.
+
+1. Size: 0 bytes → `400 empty_image`; larger than the slot (3 MB) → `413 image_too_large`
+   (answered before the body is read).
+2. Header: the first bytes must be an ESP32 app image of project `cannabis_autopot`;
+   otherwise `400 invalid_image`.
+3. Version (`esp_app_desc_t.version`, semantic `x.y.z`): newer → installed. Same, older or
+   not comparable → `409 needs_confirm` with `current` and `new`, unless `force=1` (or
+   `force=true`). Example: [`ota_needs_confirm_response.json`](../tests/api/ota_needs_confirm_response.json).
+4. Written and verified (`esp_ota_end`) → `200`, the pot restarts after 1 s. Example:
+   [`ota_response.json`](../tests/api/ota_response.json).
+
+Refused uploads are read to the end before the answer, so clients get the JSON instead of
+a connection reset. Other errors: `500 ota_begin_failed` / `ota_write_failed` /
+`ota_switch_failed` / `no_ota_slot`; the running firmware stays active.
+
+After the restart the new image runs as "pending verify". Its self-test (Wi-Fi connected,
+REST server running, control loop ticking) marks it valid; if that does not happen within
+2 minutes, or the image crashes before, the bootloader returns to the previous slot.
+Clients check `firmware_version` in `GET /api/v1/status` after the restart (uptime lower
+than before = restarted).
 
 ---
 Maintenance: update together with firmware and app whenever an endpoint or field changes.

@@ -8,6 +8,7 @@
 #include "history.h"
 #include "light_gate.h"
 #include "moisture.h"
+#include "ota.h"
 #include "plant_sim.h"
 #include "runtime.h"
 #include "safety.h"
@@ -126,6 +127,18 @@ PatchResult parse_pump_test_json(const char* body, size_t len, ManualRequest* re
 int pump_test_http_status(const ManualOutcome& outcome);  // 200 started, 409 otherwise
 size_t write_pump_test_response(const ManualOutcome& outcome, int32_t water_ml,
                                 bool override_safety, char* out, size_t cap);
+
+// --- Task 22: OTA ----------------------------------------------------------------------
+
+// POST /api/v1/ota?force=1: force is "1" or "true".
+bool ota_force_requested(const char* query);
+int ota_http_status(OtaVerdict refused);  // 409 needs_confirm, 413 too large, 400 empty
+// {"updated":true,"version":..,"previous":..,"restarting":true}
+size_t write_ota_done_response(const char* version, const char* previous, char* out, size_t cap);
+// {"error":"needs_confirm","current":..,"new":..} | {"error":"image_too_large"} |
+// {"error":"empty_image"}
+size_t write_ota_refused_response(OtaVerdict refused, const char* current, const char* next,
+                                  char* out, size_t cap);
 
 // --- Task 20: history ----------------------------------------------------------------
 

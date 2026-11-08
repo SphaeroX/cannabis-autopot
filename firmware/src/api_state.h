@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include "api.h"
 #include "config.h"
 #include "freertos/FreeRTOS.h"
@@ -23,6 +25,7 @@ struct ApiState {
     SimSnapshot sim;
     Config saved_config{};  // what GET /config returns; applied after a restart
     OperatingMode mode = OperatingMode::kSim;
+    std::atomic<uint32_t> loop_ticks{0};  // control-loop heartbeat for the OTA self-test
     QueueHandle_t sim_commands = nullptr;
     QueueHandle_t calibration_requests = nullptr;  // CalibrationRequest, length 1
     QueueHandle_t calibration_replies = nullptr;   // CalibrationOutcome, length 1

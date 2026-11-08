@@ -2,6 +2,7 @@ import 'package:autopot/api/models.dart';
 import 'package:autopot/calibration/calibration_page.dart';
 import 'package:autopot/core/app_prefs.dart';
 import 'package:autopot/l10n/app_localizations.dart';
+import 'package:autopot/ota/ota_page.dart';
 import 'package:autopot/settings/settings_controller.dart';
 import 'package:autopot/settings/settings_page.dart';
 import 'package:autopot/ui/theme.dart';
@@ -172,6 +173,16 @@ void main() {
       await tester.tap(find.text('Forget this pot'));
       await tester.pumpAndSettle();
       expect(prefs.host, isNull);
+    });
+
+    testWidgets('firmware update opens the OTA page', (tester) async {
+      when(() => api.getStatus()).thenAnswer((_) async => statusFixture());
+      await pumpPage(tester);
+      await tester.scrollUntilVisible(find.text('Firmware update'), 300);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Firmware update'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OtaPage), findsOneWidget);
     });
   });
 

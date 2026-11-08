@@ -352,5 +352,82 @@
   "waterBlockedTank": "The pot reports an empty tank. Pumping dry can damage the pump.",
   "waterBlockedSensor": "The moisture sensor reports a fault, so the pot cannot check the soil.",
   "waterOverrideQuestion": "Pump anyway? Only do this if you have checked the pot.",
-  "waterOverride": "Pump anyway"
+  "waterOverride": "Pump anyway",
+  "settingsFirmware": "Firmware update",
+  "otaTitle": "Firmware update",
+  "otaCurrent": "Running on the pot: {version}",
+  "@otaCurrent": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaCurrentUnknown": "Running on the pot: unknown (not reachable)",
+  "otaHint": "Choose firmware.bin from a build (pio run -e esp32dev). The pot installs it into its second slot, restarts and checks itself; if the check fails it returns to the current version.",
+  "otaPick": "Choose file",
+  "otaFile": "{name} · {size} KB · version {version}",
+  "@otaFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "int"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaNewer": "Newer than the running version.",
+  "otaSameOrOlder": "Same or older than the running version. Installing needs a confirmation.",
+  "otaUnknownVersion": "The versions cannot be compared. Installing needs a confirmation.",
+  "otaInstall": "Install",
+  "otaInstallAnyway": "Install anyway",
+  "otaConfirmTitle": "Install this version?",
+  "otaConfirmBody": "The pot runs {current}. The file contains {next}. Install it anyway?",
+  "@otaConfirmBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "otaCancel": "Cancel",
+  "otaUploading": "Uploading… {percent} %",
+  "@otaUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "otaRestarting": "Installed. The pot restarts, please wait…",
+  "otaDone": "Done: the pot runs {version}. It checks itself for up to 2 minutes and returns to the old version if something fails.",
+  "@otaDone": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaRolledBack": "The pot went back to {version}: the new firmware failed its self-test.",
+  "@otaRolledBack": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaErrInvalid": "This file is not a firmware for this pot.",
+  "otaErrEmpty": "The file is empty.",
+  "otaErrTooLarge": "The file is larger than the pot's firmware slot (3 MB).",
+  "otaErrNeedsConfirm": "The pot refused an older or unknown version without confirmation.",
+  "otaErrOffline": "The pot is not reachable.",
+  "otaErrTimeout": "The pot did not come back within 2 minutes. Check it and the Wi-Fi.",
+  "otaErrServer": "The update failed on the pot. The current firmware keeps running."
 }
