@@ -7,14 +7,14 @@
 
 ## Ziel
 
-Die echte Firmware läuft auf dem ESP-DO im Simulationsmodus: Die Hauptschleife verdrahtet die gesamte Regel-Logik mit dem Pflanzenmodell, die Pumpen werden nie geschaltet, Taster und LEDs sind echt. Man sieht im seriellen Log einen kompletten Trockenlauf mit Gießen und Leertank-Alarm.
+Die echte Firmware läuft auf dem ESP-DO im Simulationsmodus: Die Hauptschleife verdrahtet die gesamte Regel-Logik mit dem Pflanzenmodell, die Pumpen werden nie geschaltet, Taster und Board-LED sind echt. Man sieht im seriellen Log einen kompletten Trockenlauf mit Gießen und Leertank-Alarm.
 
 ## Kontext & Abhängigkeiten
 
 - **Voraussetzung:** Task 12 archiviert.
 - **Relevantes Vorwissen:**
   - `Roadmap/README.md`: Sim-Modus ist Default bis Task 24; im Sim-Modus werden Pumpen-GPIOs nie angesteuert.
-  - Config-Feld Betriebsmodus `sim`/`real` aus Task 07; Sim-Adapter aus Task 12; Taster/LED-Adapter aus Task 11.
+  - Config-Feld Betriebsmodus `sim`/`real` aus Task 07; Sim-Adapter aus Task 12; Taster-/LED-Adapter aus Task 11.
   - ESP-IDF-Bordmittel (FreeRTOS-Tasks, `esp_timer`, optional `esp_console`) sind keine neuen Abhängigkeiten.
 
 ## Umfang
@@ -55,7 +55,7 @@ Alle Tests dieses Tasks werden permanent in den Test-Ordnern des Projekts abgele
 Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder einen konkreten Befehl belegt sind:
 
 - `cd firmware && ../.venv/Scripts/pio.exe test -e native` ist grün, `../.venv/Scripts/pio.exe run -e esp32dev` baut, `clang-format --dry-run --Werror` ist sauber und `pio check -e esp32dev` meldet keine neuen Defekte.
-- Prüfprotokoll: Mit Zeitraffer ≥ 60 zeigt das serielle Log innerhalb von 10 Minuten Echtzeit einen Gießvorgang in der Dunkelphase. Nach dem seriellen Befehl "Tank leer" zeigt es TankEmpty, die rote LED blinkt, ein Tasterdruck quittiert.
+- Prüfprotokoll: Mit Zeitraffer ≥ 60 zeigt das serielle Log innerhalb von 10 Minuten Echtzeit einen Gießvorgang in der Dunkelphase. Nach dem seriellen Befehl "Tank leer" zeigt es TankEmpty, L13 blinkt im Alarm-Muster, ein Tasterdruck quittiert.
 - Prüfprotokoll: Während des gesamten Trockenlaufs liegt an M1/M2 keine Spannung an (Multimeter).
 
 ## Offene Fragen / Annahmen

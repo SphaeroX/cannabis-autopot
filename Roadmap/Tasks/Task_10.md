@@ -29,7 +29,7 @@ Die zentrale Regelung: Ist die Erde zu trocken und ist es dunkel, wird portionie
 
 **Gehört nicht dazu:**
 
-- TankEmpty-Zustand, Fehlerreaktionen, Taster, LEDs (Task 11).
+- TankEmpty-Zustand, Fehlerreaktionen, Taster, Status-LED (Task 11).
 - Echte PWM-Ansteuerung (Task 24).
 
 ## Umsetzungsschritte

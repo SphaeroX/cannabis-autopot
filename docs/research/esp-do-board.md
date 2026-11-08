@@ -54,6 +54,7 @@ x to the right, y towards the DC/USB edge, z up from the PCB top face.
 | USB-C | back edge, x = 34.7–43.8 (centre 39.3), flush with the PCB edge, z = 0–3.3 |
 | PCB notch | back edge, x = 15.2–28.2, 1.9 mm deep |
 | ESP32 chip | x = 21.5–27.4, y = 64.0–70.0 |
+| Status LED L13 (GPIO13) | centre ≈ (33.9, 37.7), picked by the owner on a drawing (±1–2 mm); between the 3 × 4 header (right edge x ≈ 32.8, from y ≈ 42) and the long 3 × 12 header (from x ≈ 38.4); SMD parts are not in the 3D model |
 | PCB antenna ⚠ | most likely between chip and notch (x ≈ 15–28, y ≈ 72–83.5); this area is empty in the model |
 | Motor / encoder connectors | front edge: blocks at x = 1.8–16.0 and x = 37.4–51.4 (y = 7–12), smaller plugs at y ≈ 1–6 |
 
@@ -83,7 +84,9 @@ headers. JST plugs at the front edge need ≈ 15 mm in front of the board.
 
   - The connector labels are the **reverse** of the earlier assumption (which took the
     related board's channel order): GPIO27/13 drive the connector labelled **M2**.
-  - GPIO13 also drives the onboard blue LED. Observed in Task 06: the LED is off while the
+  - GPIO13 also drives the onboard blue LED, silkscreen **L13**, just above the red power
+    LED. Confirmed 2026-11-08 with a blink test (GPIO13 blinked L13, GPIO2 did not).
+    Observed in Task 06: the LED is off while the
     firmware runs and while reset is held, but **lights up briefly right after reset is
     released**, i.e. GPIO13 goes high during ROM/second-stage boot before `app_main` drives
     it LOW. With DIP 2 ON this reaches the driver's IN2. Resolution: DIP 2 and 4 OFF,

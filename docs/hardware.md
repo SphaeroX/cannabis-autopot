@@ -13,7 +13,7 @@
 | Soil moisture | Capacitive v1.2 with LDO, 3.3 V, analog: Aideepen ([B08GCRZVSR](https://www.amazon.de/dp/B08GCRZVSR)) | [research/soil-moisture-sensor.md](research/soil-moisture-sensor.md) |
 | Light sensor | Analog phototransistor breakout ALS-PT19 (Adafruit 2748 type) on a 3-wire cable | placed where the grow light hits; not bought yet |
 | Refill button | Momentary push button, 12 mm panel mount (assumed standard part) | acknowledges "tank refilled"; the board's reset button cannot do this |
-| LEDs | 5 mm LEDs, red = tank empty (blinking), green = status | visible from outside; not bought yet |
+| Status LED | the board's own blue LED **L13** (GPIO13), seen through a window in the housing lid | no extra part; one LED, the state is shown by blink patterns (decided 2026-11-08) |
 
 The full shopping list with quantities is in the [README](../README.md#shopping-list-v1).
 
@@ -29,10 +29,11 @@ Provisional mapping (Task 06). The firmware header is `firmware/src/board_pins.h
 | Function | GPIO | Notes |
 |---|---|---|
 | Watering pump, connector M2, IN1 (forward) | 27 | DIP 1 **ON** |
-| (M2 IN2, reverse) | 13 | DIP 2 **OFF**: not connected to the driver; GPIO13 is the blue onboard LED, driven LOW |
+| (M2 IN2, reverse) | 13 | DIP 2 **OFF**: not connected to the driver; GPIO13 is the blue onboard LED **L13** (blink test 2026-11-08), driven LOW |
 | Air pump, connector M1, IN1 (forward) | 4 | DIP 3 **ON** |
 | (M1 IN2, reverse) | 2 | DIP 4 **OFF**: not connected; GPIO2 (strapping pin) stays unused |
-| Moisture, light, refill button, LEDs | open | assigned in Tasks 08, 09 and 11 |
+| Status LED (onboard L13) | 13 | the same GPIO13 as above; free for the LED because DIP 2 is OFF |
+| Moisture, light, refill button | open | assigned in Tasks 08, 09 and 11 |
 
 **DIP switch setting (required): 1 and 3 ON, 2 and 4 OFF.** Both pumps only run forward,
 so each uses only its IN1 input. Why (Task 06): GPIO13 has a pull-up after reset and goes
@@ -71,7 +72,6 @@ bought yet: verify when it arrives and update this table. All values in mm.
 | Moisture sensor (capacitive v1.2) | ≈ 98 × 23 × 1.6 (goes into the soil, only its cable matters for CAD) | 3 wires (VCC, GND, AOUT), 3-pin 2.54 mm plug (Aideepen product page) | Assumed |
 | Light sensor (ALS-PT19 breakout) | 7.8 × 10.6, PCB 1.6–3.2 thick | 3 pins (VIN, GND, OUT), 2.5–5.5 V; clip pocket ≈ 12 × 14 × 6 | Assumed ([Adafruit 2748](https://www.adafruit.com/product/2748)) |
 | Refill button | 12 mm panel-mount momentary: bore Ø 12.2, wall ≤ 6, ≈ 20 deep behind the wall | 2 wires to a GPIO with pull-up | Assumed |
-| LEDs | 5 mm LED; bore Ø 5.1 for a press fit, or Ø 6.5 with a plastic LED holder | 2 wires each, series resistor | Assumed |
 | Power plug | Barrel plug 5.5 / 2.1, plug body ≈ Ø 10 × 30 incl. strain relief | Opening in the housing ≥ Ø 12 in front of the board's jack | Assumed (standard plug) |
 
 The board's own button is EN/reset and cannot be read as an input, so the refill button is
@@ -111,7 +111,7 @@ Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Expo
 | `drip_ring` | hollow ring Ø 108 / 92 × 8, walls 1.3 / 1.2, 10 × Ø 1.5 drip holes down, barb Ø 3.6 / 2.0 × 10 up at 115° for the 3 × 5 tube | flat, barb up |
 | `rim_band_main`, `rim_band_short` | **rim band** (the common design element): U-profile around the pot rim, top at z = 324.8. Outer wall r 80.2–81.5 and inner wall r 72.7–74.0 (both down to z 310), floor on the rim, hook leg r 75.7–77.0 inside the collar, **cable channel r 74–80.2 × 6 mm** above the rim. Main segment runs from the pump pod over 0° and 270° to the housing and carries the **air pump bay** (see below), the **moisture-sensor sleeve** (225°, r 64, pocket 6 × 24 × 35 open at the bottom, sensor top stops at z = 271 → electrode centre 88 mm below the soil surface, assumes a 98 mm sensor ⚠) and the **light-sensor well** (270°, 8.1 × 11.2 × 7.3 deep for the ALS-PT19 breakout); short segment between pump pod and housing | upside down (top on the bed) |
 | `electronics_housing` | 62 wide, depth to r 118.1, z 213.3–324.8, **concave back r 80.2 hugging the pot**, rim-band piece on top with cable gate from the channel; board standing with **DC/USB edge down**: DC opening Ø 12 and USB-C 14 × 8 in the bottom wall, plugs reach 21 mm up to the jacks (cables leave hidden at the bottom); 4 standoffs Ø 6 with Ø 2.5 holes on the measured hole pattern; two vent slots in the bottom; rounded bottom edges R 4 | upside down (top on the bed) |
-| `housing_lid` | plate 62 × 111.5 × 1.6, rounded bottom corners R 4, 0.8 mm front chamfer, 4 mm push-in lip (0.2 mm play); button Ø 12.2 at y −3 and LEDs Ø 5.1 (red −Y, green +Y) in a row 11 mm above the inner floor, in the plug zone below the board | plate on the bed |
+| `housing_lid` | plate 62 × 111.5 × 1.6, rounded bottom corners R 4, 0.8 mm front chamfer, 4 mm push-in lip (0.2 mm play); button Ø 12.2 at y −3, 11 mm above the inner floor, in the plug zone below the board; **L13 light tube**: Ø 6.6 / 4.0 bore, from the lid inner face to 2 mm before the PCB (28 mm long), axis on L13 (y = +7.3, z = 282.3); open, or with a 3 mm clear acrylic rod as a light pipe; also shields the red power LED next to L13 | plate on the bed (tube up) |
 | `pump_pod` | 70.6 wide, depth to r 128.5, z 245–324.8 (open bottom), **concave back**, rounded front edges R 6, rim-band piece on top. Peristaltic pump turned 90°: motor through a bulkhead (teardrop hole Ø 34, 2 × Ø 2.5 screw holes 43.8 apart) toward the pot, head behind a teardrop front window Ø 28, hose block sideways so one hose leaves up (through the band to the drip ring) and one down. Closed **hose duct** 7 × 13 from the pod bottom down to z 112, side exit toward the ring notch | upside down (top on the bed) |
 
 **Air pump bay** (part of `rim_band_main`, at 210.5° right next to the electronics housing,
@@ -144,15 +144,15 @@ Features carried over from the legacy design, each needing a redesign check in C
 - LST anchor holes in the collar
 - Cable and hose channels with drip loops
 - Light-sensor clip at the rim
-- Housing hole for the button and a window for the LEDs
+- Housing hole for the button and a window for the onboard status LED L13
 
 **Electronics housing (decided in Task 05, reworked 2026-11-08):** a box hooked over the pot
 rim at −X with a concave back that follows the pot, joined to the rim band. The board
 stands with the DC/USB edge down, so both plugs go in from below and disappear in the
 housing. ⚠ The PCB antenna is now at the bottom edge (z ≈ 235–247), about 10 mm from the
 wet substrate behind the pot wall; check Wi-Fi reception in Task 14/25 and move the board
-up or add a spacer if it is weak. The refill button and both LEDs sit in the lid below the
-board.
+up or add a spacer if it is weak. The refill button sits in the lid below the board, and
+the lid has a window in front of the onboard status LED L13.
 
 ---
 Maintenance: update immediately when pins, parts or CAD dimensions change.

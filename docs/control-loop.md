@@ -30,7 +30,7 @@ The values here are defaults from the legacy research, not measurements.
 5. Wait **10–20 min** for the wet front to reach the sensor, then re-measure.
    - Reading fell → OK → cooldown until the next cycle.
    - Reading did not fall → **TankEmpty** state (or pump blocked / sensor out of soil).
-     Block the pump, blink the red LED, send a Telegram alarm, show it in the app.
+     Block the pump, blink the status LED (L13) in the alarm pattern, send a Telegram alarm, show it in the app.
 6. Hysteresis ±100–150 counts against flapping.
 
 ## Leaving TankEmpty

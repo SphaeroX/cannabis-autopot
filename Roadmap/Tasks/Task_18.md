@@ -57,7 +57,7 @@ Alle Tests dieses Tasks werden permanent in den Test-Ordnern des Projekts abgele
 Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder einen konkreten Befehl belegt sind:
 
 - `cd app && flutter test` ist grün, `flutter analyze` ist sauber und `dart format --output=none --set-exit-if-changed .` meldet nichts.
-- Prüfprotokoll: Die App findet den Topf per mDNS. Mit dem Sim-Panel werden Zeitraffer, Tank leer und Tag/Nacht gesetzt; Dashboard, rote LED und Telegram reagieren wie erwartet.
+- Prüfprotokoll: Die App findet den Topf per mDNS. Mit dem Sim-Panel werden Zeitraffer, Tank leer und Tag/Nacht gesetzt; Dashboard, Board-LED L13 und Telegram reagieren wie erwartet.
 
 ## Offene Fragen / Annahmen
 

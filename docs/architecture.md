@@ -32,7 +32,7 @@
     No ESP-IDF includes are allowed here, so the code compiles and is tested on the PC
     (`native` env).
   - `firmware/src/` holds ESP-IDF adapters and wiring:
-    - ADC with `adc_cali`, motor PWM (LEDC), GPIO/button/LEDs
+    - ADC with `adc_cali`, motor PWM (LEDC), GPIO/button/status LED
     - NVS config, Wi-Fi, BLE provisioning, HTTP REST server, mDNS
     - Telegram client (`esp_http_client` over TLS with the certificate bundle)
     - OTA (`esp_https_ota`, two OTA slots)

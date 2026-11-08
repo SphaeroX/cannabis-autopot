@@ -17,7 +17,7 @@ with an off-the-shelf controller board instead of a custom PCB.
 - **Moisture-controlled watering:** capacitive sensor, portioned dosing, hysteresis.
 - **Empty-tank detection:** no moisture rise 10–20 min after pumping → pump blocked, alarm.
 - **Light gate:** water only in the grow light's dark phase, with a fail-safe time window.
-- **Refill button** plus **red/green LEDs**.
+- **Refill button** plus the board's **onboard status LED** (L13, blink patterns per state).
 - **Air pump** (tank aeration) on a duty cycle.
 - **Telegram alarms** (tank empty, sensor faults).
 - **Flutter app (Android + iOS):**

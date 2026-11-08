@@ -21,9 +21,9 @@ Der fertige Topf läuft mit Pflanze im Echtbetrieb: Alle gedruckten Teile sind m
 
 **Gehört dazu:**
 
-- Endmontage: Teile, Pumpen, Sensoren, Taster, LEDs, Verkabelung, Dichtheitstest.
+- Endmontage: Teile, Pumpen, Sensoren, Taster, Verkabelung, Dichtheitstest.
 - Echtbetrieb mit Substrat und Pflanze über mindestens 48 h im Modus `real`.
-- Echter Leertank-Test: Tank leeren → TankEmpty, rote LED, Telegram, Banner in der App; nachfüllen, Taster → normaler Betrieb.
+- Echter Leertank-Test: Tank leeren → TankEmpty, L13 im Alarm-Muster, Telegram, Banner in der App; nachfüllen, Taster → normaler Betrieb.
 - Nachkalibrierung des eingebauten Sensors, falls nötig.
 - Betriebsanleitung `docs/user-guide.md` (englisch): Einrichtung per App, Pflege, Regeln, Alarme und ihre Bedeutung, Fehlersuche.
 - Root-`README.md` aktualisieren (echte Fotos optional, Status V1). Die Abschnitte "Board setup" (CH340-Treiber, **DIP 1/3 ON, 2/4 OFF**, Stecker M2 = Gießpumpe, M1 = Luftpumpe) aus Task 06 übernehmen bzw. in die Anleitung ausbauen (Nutzerwunsch).
@@ -57,7 +57,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 - `cd firmware && ../.venv/Scripts/pio.exe test -e native` ist grün, `../.venv/Scripts/pio.exe run -e esp32dev` baut, `clang-format --dry-run --Werror` ist sauber und `pio check -e esp32dev` meldet keine neuen Defekte.
 - `cd app && flutter test` ist grün, `flutter analyze` ist sauber und `dart format --output=none --set-exit-if-changed .` meldet nichts.
 - Prüfprotokoll: Im 48-h-Echtbetrieb gab es mindestens einen Gießvorgang in der Dunkelphase, der Verlauf zeigt den Feuchteanstieg, und kein Wasser ist ausgelaufen.
-- Prüfprotokoll: Leerer Tank führt zu TankEmpty, roter LED, genau einer Telegram-Nachricht und dem Banner in der App; nach dem Auffüllen und Tasterdruck läuft der Betrieb normal weiter.
+- Prüfprotokoll: Leerer Tank führt zu TankEmpty, L13 im Alarm-Muster, genau einer Telegram-Nachricht und dem Banner in der App; nach dem Auffüllen und Tasterdruck läuft der Betrieb normal weiter.
 - `docs/user-guide.md` existiert. In `docs/project-brief.md` steht keine offene Entscheidung mehr ohne Vermerk.
 
 ## Offene Fragen / Annahmen
