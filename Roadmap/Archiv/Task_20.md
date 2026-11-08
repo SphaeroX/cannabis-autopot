@@ -72,23 +72,28 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Entscheidungen: Speicherort eigene Partition `history` (1,9 MB, aus Task 14 reserviert) statt NVS-Blob; Abtastung alle 10 min Steuerzeit (Annahme aus dem Task), Datensatz 16 Byte; Zeitstempel = Wanduhr beim Boot (SNTP) + Steuerzeit; `ts` 0 = unbekannt.
+- Firmware: 13 Tests `test_history` (u. a. Wrap, Remount, abgerissener Schreibvorgang, CRC, Blocklesen) und 3 neue in `test_api`; Gesamt 209 Firmware-Tests grün. App: 10 Tests (Client, Repository inkl. Reset-Erkennung und Limit, Chart-Fenster, Seite, Leerzustand); Gesamt 80 App-Tests grün.
+- **Am Board (Sim, 2026-11-08):** ×3600 für 20 s → 107 Datensätze; `GET /history` paginiert (100 + 7, `more` korrekt); App-Client `dart run tool/smoke_api.dart` → 127 Datensätze in 2 Seiten.
+- **Gefundener Fehler am Board:** Der Mount las alle 122 880 Slots einzeln und löste den Task-Watchdog aus (> 5 s). Test ergänzt (Mount höchstens ein Lesezugriff pro 32 Slots), behoben mit 1-KB-Blocklesen; Mount danach ≈ 0,4 s.
+- Freier Heap nach dem Verbinden jetzt ≈ 128 KB (statische Puffer für History/HTTP); reicht für TLS.
+- **Offen (Nutzer, Handy):** Verlauf in der App über mehrere simulierte Tage ansehen.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** Firmware `lib/history/` + `src/history_store.*`, Abtastung im Control-Loop, `GET /api/v1/history` mit Paging; App `lib/history/` (Repository mit Dateispeicher, Verlaufsseite mit fl_chart, Trend-Karte), Einbindung in die Tab-Shell mit Sync höchstens einmal pro Minute. `docs/api.md` und Fixture `tests/api/history.json`.
+- **Learnings & Stolpersteine:** Flash-Scans beim Boot blockweise lesen (Watchdog). Seq → Slot rechnen statt suchen; Lücken durch abgerissene Schreibvorgänge mit kurzer Rückwärtssuche überbrücken. Heredocs mit `\0` in Python-Ersetzungen erzeugen echte NUL-Bytes: Bytes explizit setzen.
+- **Wichtige Entscheidungen und ihre Gründe:** Eigene Partition statt NVS (Größe, Verschleiß). Der Verlauf läuft in Steuerzeit, damit der Zeitraffer in der App sichtbar ist. Die App hält bis 20 000 Datensätze (≈ 140 Tage) und startet neu, wenn das Board weniger hat.
+- **Auswirkungen auf Folge-Tasks:** Task 21: manuelle Läufe sollten im Verlauf erscheinen (Sampler `add_pumped`). Task 22: OTA darf die `history`-Partition nicht anfassen. Task 25: im Echtbetrieb ist `ts` echte Zeit.
+- **Hinweise zu Tests und Befehlen:** Firmware: `../.venv/Scripts/pio.exe test -e native -f test_history -f test_api`. Board: `curl "http://autopot.local/api/v1/history?since=0&limit=5"`. App: `flutter test test/history`, `dart run tool/smoke_api.dart`.

@@ -8,6 +8,7 @@
 
 #include "api.h"
 #include "config.h"
+#include "history.h"
 #include "json_flat.h"
 
 using autopot::JsonValue;
@@ -465,6 +466,45 @@ void test_api_calibration_request_error_has_its_own_name() {
         std::string(g_buf, len).c_str());
 }
 
+void test_api_history_page_matches_fixture() {
+    autopot::HistoryRecord r[2] = {};
+    r[0].seq = 41;
+    r[0].ts = 1794168000;
+    r[0].moisture_mv = 2100;
+    r[0].light_mv = 2200;
+    r[1].seq = 42;
+    r[1].ts = 1794168600;
+    r[1].moisture_mv = 1935;
+    r[1].light_mv = 50;
+    r[1].pumped_ml = 50;
+    autopot::set_flags(r[1], true, true, false, false, false);
+    const size_t len = autopot::write_history_json(r, 2, true, 57, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING(compact(read_fixture("history.json")).c_str(),
+                             std::string(g_buf, len).c_str());
+}
+
+void test_api_empty_history_page() {
+    const size_t len = autopot::write_history_json(nullptr, 0, false, 0, g_buf, sizeof(g_buf));
+    TEST_ASSERT_EQUAL_STRING("{\"records\":[],\"next\":0,\"more\":false,\"newest\":0}",
+                             std::string(g_buf, len).c_str());
+}
+
+void test_api_history_query_defaults_and_limits() {
+    uint32_t since = 99;
+    size_t limit = 0;
+    autopot::parse_history_query("", &since, &limit);
+    TEST_ASSERT_EQUAL_UINT32(0, since);
+    TEST_ASSERT_EQUAL(autopot::kHistoryPageMax, limit);
+    autopot::parse_history_query("since=41&limit=2", &since, &limit);
+    TEST_ASSERT_EQUAL_UINT32(41, since);
+    TEST_ASSERT_EQUAL(2, limit);
+    autopot::parse_history_query("limit=5000&since=x", &since, &limit);
+    TEST_ASSERT_EQUAL_UINT32(0, since);
+    TEST_ASSERT_EQUAL(autopot::kHistoryPageMax, limit);
+    autopot::parse_history_query("limit=0", &since, &limit);
+    TEST_ASSERT_EQUAL(1, limit);
+}
+
 void test_api_restart_response_matches_fixture() {
     const size_t len = autopot::write_restart_response(g_buf, sizeof(g_buf));
     TEST_ASSERT_EQUAL_STRING(compact(read_fixture("restart_response.json")).c_str(),
@@ -503,5 +543,8 @@ int main() {
     RUN_TEST(test_api_calibration_sensor_fault_is_409);
     RUN_TEST(test_api_calibration_request_error_has_its_own_name);
     RUN_TEST(test_api_restart_response_matches_fixture);
+    RUN_TEST(test_api_history_page_matches_fixture);
+    RUN_TEST(test_api_empty_history_page);
+    RUN_TEST(test_api_history_query_defaults_and_limits);
     return UNITY_END();
 }

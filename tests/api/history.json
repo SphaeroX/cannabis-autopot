@@ -1,0 +1,9 @@
+{
+  "records": [
+    {"seq": 41, "ts": 1794168000, "moisture_mv": 2100, "light_mv": 2200, "pumped_ml": 0, "dark": false, "pump": false, "tank_empty": false, "moisture_fault": false, "light_fault": false},
+    {"seq": 42, "ts": 1794168600, "moisture_mv": 1935, "light_mv": 50, "pumped_ml": 50, "dark": true, "pump": true, "tank_empty": false, "moisture_fault": false, "light_fault": false}
+  ],
+  "next": 42,
+  "more": true,
+  "newest": 57
+}

@@ -106,6 +106,23 @@ as `moist_dry_mv` / `moist_wet_mv`; applies after a restart.
 Restarts the pot 0.5 s after answering `200` [`{"restarting": true}`](../tests/api/restart_response.json).
 Use it after config or calibration changes.
 
+## `GET /api/v1/history?since=<seq>&limit=<n>`
+
+Stored samples (one every 10 minutes of control time; in sim mode time-lapsed), oldest
+first, with `seq > since`. `since` defaults to 0, `limit` to and at most 100 (at least 1);
+invalid numbers fall back to the defaults. Example: [`history.json`](../tests/api/history.json).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `records[]` | object | `seq`, `ts`, `moisture_mv` (-1 = none yet), `light_mv`, `pumped_ml` (since the previous record), `dark`, `pump`, `tank_empty`, `moisture_fault`, `light_fault` |
+| `next` | int | seq of the last record in this page (`since` for the next page); 0 for an empty page |
+| `more` | bool | newer records remain |
+| `newest` | int | newest seq on the pot; lower than the client's last seq = the pot's history was erased |
+
+`ts` is wall-clock seconds (UTC) from SNTP at boot plus control time, so in sim mode the
+timeline runs time-lapsed. `ts` 0 = time unknown (recorded before the clock was synced);
+clients leave such records out of time-based charts.
+
 ## `GET /api/v1/sim`
 
 Simulator state (sim mode only, else `409`). Example: [`sim.json`](../tests/api/sim.json).
@@ -139,7 +156,7 @@ Response `200` `{"accepted": <number of commands>}`; example request/response:
 
 ## Not yet available
 
-History (Task 20), pump test (Task 21), OTA (Task 22).
+Pump test (Task 21), OTA (Task 22).
 
 ---
 Maintenance: update together with firmware and app whenever an endpoint or field changes.

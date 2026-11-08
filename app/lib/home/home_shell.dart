@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../core/app_prefs.dart';
+import '../history/history_page.dart';
+import '../history/history_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../settings/settings_page.dart';
 import '../status/status_controller.dart';
@@ -48,11 +50,34 @@ class _HomeShellState extends State<HomeShell> {
   late final ApiClient _api =
       widget.api ?? ApiClient(ApiClient.baseUriFor(widget.host));
   late final StatusController _status = StatusController(_api);
+  late final HistoryRepository _history = HistoryRepository(
+    _api,
+    FileHistoryStorage(widget.host),
+  );
   int _tab = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _status.addListener(_maybeSyncHistory);
+    _history.load();
+  }
+
+  /// Keeps the trend card fresh: at most one history sync per minute while polling.
+  void _maybeSyncHistory() {
+    final last = _history.lastSync;
+    if (_status.online &&
+        (last == null ||
+            DateTime.now().difference(last) > const Duration(minutes: 1))) {
+      _history.sync();
+    }
+  }
+
+  @override
   void dispose() {
+    _status.removeListener(_maybeSyncHistory);
     _status.dispose();
+    _history.dispose();
     if (widget.api == null) _api.close();
     super.dispose();
   }
@@ -63,7 +88,7 @@ class _HomeShellState extends State<HomeShell> {
     final body = switch (_tab) {
       1 =>
         widget.historyTab?.call(context, _api, _status) ??
-            Center(child: Text(l.historyComingSoon)),
+            HistoryPage(repository: _history, config: _status.config),
       2 =>
         widget.settingsTab?.call(context, _api, _status) ??
             SettingsPage(
@@ -76,7 +101,9 @@ class _HomeShellState extends State<HomeShell> {
         host: widget.host,
         extraActions:
             widget.statusExtras?.call(context, _api, _status) ?? const [],
-        trend: widget.trend?.call(context, _api, _status),
+        trend:
+            widget.trend?.call(context, _api, _status) ??
+            TrendCard(repository: _history, config: _status.config),
       ),
     };
     return Scaffold(

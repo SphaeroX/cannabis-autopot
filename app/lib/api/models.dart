@@ -283,6 +283,86 @@ class CalibrationResult {
   final String? error;
 }
 
+/// One stored sample (GET /api/v1/history). `ts` 0 = time unknown (before SNTP sync).
+class HistoryRecord {
+  const HistoryRecord({
+    required this.seq,
+    required this.ts,
+    required this.moistureMv,
+    required this.lightMv,
+    required this.pumpedMl,
+    required this.dark,
+    required this.pump,
+    required this.tankEmpty,
+    required this.moistureFault,
+    required this.lightFault,
+  });
+
+  factory HistoryRecord.fromJson(Map<String, dynamic> j) => HistoryRecord(
+    seq: _req<int>(j, 'seq'),
+    ts: _req<int>(j, 'ts'),
+    moistureMv: _req<int>(j, 'moisture_mv'),
+    lightMv: _req<int>(j, 'light_mv'),
+    pumpedMl: _req<int>(j, 'pumped_ml'),
+    dark: _req<bool>(j, 'dark'),
+    pump: _req<bool>(j, 'pump'),
+    tankEmpty: _req<bool>(j, 'tank_empty'),
+    moistureFault: _req<bool>(j, 'moisture_fault'),
+    lightFault: _req<bool>(j, 'light_fault'),
+  );
+
+  final int seq;
+  final int ts;
+  final int moistureMv; // -1 = no measurement yet
+  final int lightMv;
+  final int pumpedMl;
+  final bool dark;
+  final bool pump;
+  final bool tankEmpty;
+  final bool moistureFault;
+  final bool lightFault;
+
+  Map<String, Object> toJson() => {
+    'seq': seq,
+    'ts': ts,
+    'moisture_mv': moistureMv,
+    'light_mv': lightMv,
+    'pumped_ml': pumpedMl,
+    'dark': dark,
+    'pump': pump,
+    'tank_empty': tankEmpty,
+    'moisture_fault': moistureFault,
+    'light_fault': lightFault,
+  };
+}
+
+class HistoryPageData {
+  const HistoryPageData({
+    required this.records,
+    required this.next,
+    required this.more,
+    required this.newest,
+  });
+
+  factory HistoryPageData.fromJson(Map<String, dynamic> j) {
+    final raw = j['records'];
+    if (raw is! List) throw const FormatException('missing field "records"');
+    return HistoryPageData(
+      records: [
+        for (final r in raw) HistoryRecord.fromJson(r as Map<String, dynamic>),
+      ],
+      next: _req<int>(j, 'next'),
+      more: _req<bool>(j, 'more'),
+      newest: _req<int>(j, 'newest'),
+    );
+  }
+
+  final List<HistoryRecord> records;
+  final int next;
+  final bool more;
+  final int newest;
+}
+
 enum ApiErrorKind { offline, notInSimMode, badResponse, server }
 
 class ApiException implements Exception {

@@ -5,6 +5,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
+#include "history.h"
 
 namespace autopot {
 
@@ -25,6 +26,8 @@ struct ApiState {
     QueueHandle_t sim_commands = nullptr;
     QueueHandle_t calibration_requests = nullptr;  // CalibrationRequest, length 1
     QueueHandle_t calibration_replies = nullptr;   // CalibrationOutcome, length 1
+    HistoryLog* history = nullptr;                 // nullptr if the partition is missing
+    SemaphoreHandle_t history_mutex = nullptr;     // guards `history` (append vs. read)
 };
 
 }  // namespace autopot

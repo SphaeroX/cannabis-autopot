@@ -1113,6 +1113,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart the pot to apply'**
   String get calRestart;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No history yet. The pot records a value every 10 minutes.'**
+  String get historyEmpty;
+
+  /// No description provided for @range24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24 h'**
+  String get range24h;
+
+  /// No description provided for @range7d.
+  ///
+  /// In en, this message translates to:
+  /// **'7 d'**
+  String get range7d;
+
+  /// No description provided for @range30d.
+  ///
+  /// In en, this message translates to:
+  /// **'30 d'**
+  String get range30d;
+
+  /// No description provided for @historyWaterings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 watering} other{{count} waterings}} · {ml} ml'**
+  String historyWaterings(int count, String ml);
+
+  /// No description provided for @historyMoisture.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil moisture'**
+  String get historyMoisture;
+
+  /// No description provided for @historyLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow light'**
+  String get historyLight;
+
+  /// No description provided for @historyMoistureAxisPct.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get historyMoistureAxisPct;
+
+  /// No description provided for @historyMoistureAxisMv.
+  ///
+  /// In en, this message translates to:
+  /// **'mV'**
+  String get historyMoistureAxisMv;
+
+  /// No description provided for @historyUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {ago} ago'**
+  String historyUpdated(String ago);
+
+  /// No description provided for @historyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved history; the pot is not reachable.'**
+  String get historyOffline;
+
+  /// No description provided for @trendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 24 hours'**
+  String get trendTitle;
 }
 
 class _AppLocalizationsDelegate

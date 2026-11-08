@@ -173,6 +173,15 @@
   `POST /calibration`). Firmware: calibration requests go through a queue to the control
   task, which measures fresh, validates (`apply_calibration`) and saves to NVS;
   `POST /restart` restarts after 0.5 s. Config changes apply after a restart.
+- **History (Task 20):** firmware `lib/history/` (16-byte `HistoryRecord` with CRC-8,
+  `HistoryLog` ring buffer over the `history` partition through `FlashBackend`: entering a
+  sector erases it, torn records are skipped and never rewritten, seq → slot is computed,
+  mount reads 1 KB blocks; `HistorySampler` every 10 min control time with the pumped ml),
+  adapter `src/history_store.*` (`esp_partition`), `GET /api/v1/history`. 480 sectors ×
+  256 records ≈ 122 000 records (> 2 years). App `lib/history/` (`HistoryRepository` syncs
+  pages since the last seq, dedupes, detects an erased pot, keeps ≤ 20 000 records in a
+  JSON file per pot; `HistoryPage` with 24 h / 7 d / 30 d, moisture line in % with
+  calibration, watering dots, dark phases as a band; `TrendCard` on the status screen).
 - **Android build:** BLE/location permissions and cleartext HTTP in `AndroidManifest.xml`;
   `android/build.gradle.kts` compiles all library plugins against API 36 (flutter_blue_plus
   1.34.5 targets 33, its AndroidX dependencies need ≥ 34).

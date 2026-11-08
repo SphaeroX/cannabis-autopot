@@ -148,5 +148,15 @@ class ApiClient {
     return _parse(r, (j) => j['restarting'] == true);
   }
 
+  Future<HistoryPageData> getHistory({
+    required int since,
+    int limit = 100,
+  }) async => _parse(
+    await _send(
+      _http.get(_uri('history', {'since': '$since', 'limit': '$limit'})),
+    ),
+    HistoryPageData.fromJson,
+  );
+
   void close() => _http.close();
 }

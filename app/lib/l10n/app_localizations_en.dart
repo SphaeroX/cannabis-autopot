@@ -564,4 +564,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calRestart => 'Restart the pot to apply';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyEmpty =>
+      'No history yet. The pot records a value every 10 minutes.';
+
+  @override
+  String get range24h => '24 h';
+
+  @override
+  String get range7d => '7 d';
+
+  @override
+  String get range30d => '30 d';
+
+  @override
+  String historyWaterings(int count, String ml) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waterings',
+      one: '1 watering',
+    );
+    return '$_temp0 · $ml ml';
+  }
+
+  @override
+  String get historyMoisture => 'Soil moisture';
+
+  @override
+  String get historyLight => 'Grow light';
+
+  @override
+  String get historyMoistureAxisPct => '%';
+
+  @override
+  String get historyMoistureAxisMv => 'mV';
+
+  @override
+  String historyUpdated(String ago) {
+    return 'Updated $ago ago';
+  }
+
+  @override
+  String get historyOffline =>
+      'Showing saved history; the pot is not reachable.';
+
+  @override
+  String get trendTitle => 'Last 24 hours';
 }

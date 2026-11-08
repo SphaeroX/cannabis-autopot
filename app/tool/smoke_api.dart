@@ -35,6 +35,19 @@ Future<void> main(List<String> args) async {
       await api.putSim(SimChange(lightOverride: sim.lightOverride));
       print('restored light=${sim.lightOverride}');
     }
+    var since = 0;
+    var total = 0;
+    var pages = 0;
+    var newest = 0;
+    while (true) {
+      final page = await api.getHistory(since: since, limit: 100);
+      total += page.records.length;
+      pages++;
+      newest = page.newest;
+      if (!page.more || page.records.isEmpty) break;
+      since = page.next;
+    }
+    print('history: $total records in $pages pages, newest seq $newest');
     final bad = await api.putConfig({'portion_ml': 9999});
     print(
       'invalid config put -> saved=${bad.saved} errors=${bad.errors.map((e) => '${e.key}:${e.reason}').join(',')}',

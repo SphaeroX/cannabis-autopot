@@ -1,5 +1,7 @@
 #include "control_loop.h"
 
+#include <ctime>
+
 #include "alarm_policy.h"
 #include "connectivity.h"
 #include "esp_app_desc.h"
@@ -8,6 +10,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
+#include "history_store.h"
 #include "io_panel.h"
 #include "network.h"
 #include "nvs_config_store.h"
@@ -29,6 +32,7 @@ constexpr uint32_t kTaskStackBytes = 6144;
 constexpr UBaseType_t kTaskPriority = 5;
 constexpr UBaseType_t kQueueLength = 8;
 constexpr uint64_t kRoutineRepeatMs = 3ULL * 60ULL * 60ULL * 1000ULL;
+constexpr uint64_t kHistoryIntervalMs = 10ULL * 60ULL * 1000ULL;  // control time (Task 20)
 
 uint64_t real_ms() {
     return static_cast<uint64_t>(esp_timer_get_time() / 1000);
@@ -207,6 +211,8 @@ void control_task(void* arg) {
     MoistureReading last_reading;
     int32_t last_light_mv = 0;
     const char* firmware_version = esp_app_get_description()->version;
+    static HistorySampler sampler(kHistoryIntervalMs);
+    int64_t epoch_at_control_zero = -1;  // wall clock (s) minus control time, once synced
 
     for (;;) {
         const uint64_t now_real = real_ms() - real_start;
@@ -336,6 +342,33 @@ void control_task(void* arg) {
         if (out.light_sampled) {
             last_light_mv = model.light_mv();
         }
+        if (out.watering.event == WateringEvent::kPumpStarted) {
+            sampler.add_pumped(out.watering.portion_ml);
+        }
+        if (epoch_at_control_zero < 0) {
+            const time_t wall = time(nullptr);
+            struct tm local = {};
+            localtime_r(&wall, &local);
+            if (clock_is_valid(local.tm_year + 1900)) {
+                epoch_at_control_zero =
+                    static_cast<int64_t>(wall) - static_cast<int64_t>(sim_ms / 1000);
+            }
+        }
+        if (ctx->api->history != nullptr && sampler.due(sim_ms)) {
+            sampler.taken(sim_ms);
+            HistoryRecord rec{};
+            const int64_t base = epoch_at_control_zero < 0 ? 0 : epoch_at_control_zero;
+            rec.ts = static_cast<uint32_t>(base + static_cast<int64_t>(sim_ms / 1000));
+            rec.moisture_mv = has_reading ? static_cast<int16_t>(last_reading.median_mv) : -1;
+            rec.light_mv = static_cast<int16_t>(last_light_mv);
+            rec.pumped_ml = sampler.take_pumped();
+            set_flags(rec, out.light.state == GateState::kDark, rec.pumped_ml > 0,
+                      runtime.safety().tank_empty(), runtime.safety().moisture_fault(),
+                      runtime.safety().light_fault());
+            xSemaphoreTake(ctx->api->history_mutex, portMAX_DELAY);
+            ctx->api->history->append(rec);
+            xSemaphoreGive(ctx->api->history_mutex);
+        }
         xSemaphoreTake(ctx->api->mutex, portMAX_DELAY);
         StatusSnapshot& snap = ctx->api->status;
         snap.firmware_version = firmware_version;
@@ -376,6 +409,17 @@ ApiState* start_control_loop(const Config& config) {
     api.sim_commands = xQueueCreate(kQueueLength, sizeof(SimCommand));
     api.calibration_requests = xQueueCreate(1, sizeof(CalibrationRequest));
     api.calibration_replies = xQueueCreate(1, sizeof(CalibrationOutcome));
+    api.history_mutex = xSemaphoreCreateMutex();
+    static PartitionFlash history_flash;
+    if (history_flash.ok()) {
+        static HistoryLog history(history_flash);
+        history.mount();
+        api.history = &history;
+        ESP_LOGI(TAG, "history: %lu sectors, records %lu..%lu",
+                 static_cast<unsigned long>(history_flash.sector_count()),
+                 static_cast<unsigned long>(history.oldest_seq()),
+                 static_cast<unsigned long>(history.newest_seq()));
+    }
     api.saved_config = config;
     api.mode = config.operating_mode();
     configASSERT(api.mutex != nullptr && api.sim_commands != nullptr);

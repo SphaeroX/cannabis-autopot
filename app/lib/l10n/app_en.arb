@@ -289,5 +289,35 @@
       }
     }
   },
-  "calRestart": "Restart the pot to apply"
+  "calRestart": "Restart the pot to apply",
+  "historyTitle": "History",
+  "historyEmpty": "No history yet. The pot records a value every 10 minutes.",
+  "range24h": "24 h",
+  "range7d": "7 d",
+  "range30d": "30 d",
+  "historyWaterings": "{count, plural, =1{1 watering} other{{count} waterings}} · {ml} ml",
+  "@historyWaterings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMoisture": "Soil moisture",
+  "historyLight": "Grow light",
+  "historyMoistureAxisPct": "%",
+  "historyMoistureAxisMv": "mV",
+  "historyUpdated": "Updated {ago} ago",
+  "@historyUpdated": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "historyOffline": "Showing saved history; the pot is not reachable.",
+  "trendTitle": "Last 24 hours"
 }

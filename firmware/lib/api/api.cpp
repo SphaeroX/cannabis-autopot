@@ -1,5 +1,6 @@
 #include "api.h"
 
+#include <cstdlib>
 #include <cstring>
 
 #include "json_flat.h"
@@ -509,6 +510,90 @@ size_t write_calibration_response(const CalibrationOutcome& o, char* out, size_t
             .bool_field("restart_required", true);
     }
     w.end_object();
+    return w.length();
+}
+
+namespace {
+
+// Value of `key` in a URL query ("a=1&b=2"), copied into buf; false if absent.
+bool query_value(const char* query, const char* key, char* buf, size_t cap) {
+    const size_t key_len = std::strlen(key);
+    const char* p = query;
+    while (p != nullptr && *p != '\0') {
+        if (std::strncmp(p, key, key_len) == 0 && p[key_len] == '=') {
+            const char* v = p + key_len + 1;
+            size_t n = 0;
+            while (v[n] != '\0' && v[n] != '&' && n + 1 < cap) {
+                buf[n] = v[n];
+                ++n;
+            }
+            buf[n] = '\0';
+            return true;
+        }
+        p = std::strchr(p, '&');
+        if (p != nullptr) {
+            ++p;
+        }
+    }
+    return false;
+}
+
+bool parse_uint(const char* text, unsigned long long* out) {
+    if (*text == '\0') {
+        return false;
+    }
+    char* end = nullptr;
+    const unsigned long long v = std::strtoull(text, &end, 10);
+    if (*end != '\0' || text[0] == '-') {
+        return false;
+    }
+    *out = v;
+    return true;
+}
+
+}  // namespace
+
+void parse_history_query(const char* query, uint32_t* since, size_t* limit) {
+    *since = 0;
+    *limit = kHistoryPageMax;
+    if (query == nullptr) {
+        return;
+    }
+    char buf[24];
+    unsigned long long v = 0;
+    if (query_value(query, "since", buf, sizeof(buf)) && parse_uint(buf, &v) &&
+        v <= 0xFFFFFFFFull) {
+        *since = static_cast<uint32_t>(v);
+    }
+    if (query_value(query, "limit", buf, sizeof(buf)) && parse_uint(buf, &v)) {
+        *limit = v < 1 ? 1 : (v > kHistoryPageMax ? kHistoryPageMax : static_cast<size_t>(v));
+    }
+}
+
+size_t write_history_json(const HistoryRecord* records, size_t count, bool more, uint32_t newest,
+                          char* out, size_t cap) {
+    JsonWriter w(out, cap);
+    w.begin_object().begin_array("records");
+    for (size_t i = 0; i < count; ++i) {
+        const HistoryRecord& r = records[i];
+        w.begin_object()
+            .int_field("seq", r.seq)
+            .int_field("ts", r.ts)
+            .int_field("moisture_mv", r.moisture_mv)
+            .int_field("light_mv", r.light_mv)
+            .int_field("pumped_ml", r.pumped_ml)
+            .bool_field("dark", flag_dark(r))
+            .bool_field("pump", flag_pump(r))
+            .bool_field("tank_empty", flag_tank_empty(r))
+            .bool_field("moisture_fault", flag_moisture_fault(r))
+            .bool_field("light_fault", flag_light_fault(r))
+            .end_object();
+    }
+    w.end_array()
+        .int_field("next", count > 0 ? records[count - 1].seq : 0)
+        .bool_field("more", more)
+        .int_field("newest", newest)
+        .end_object();
     return w.length();
 }
 

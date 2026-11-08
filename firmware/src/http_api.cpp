@@ -203,6 +203,26 @@ esp_err_t post_restart(httpd_req_t* req) {
     return ESP_OK;
 }
 
+esp_err_t get_history(httpd_req_t* req) {
+    static char out[24 * 1024];  // kHistoryPageMax records at ~170 bytes each
+    static HistoryRecord page[kHistoryPageMax];
+    char query[64] = {};
+    httpd_req_get_url_query_str(req, query, sizeof(query));
+    uint32_t since = 0;
+    size_t limit = kHistoryPageMax;
+    parse_history_query(query, &since, &limit);
+    if (g_state->history == nullptr) {
+        return send_error(req, 500, "history_unavailable");
+    }
+    xSemaphoreTake(g_state->history_mutex, portMAX_DELAY);
+    bool more = false;
+    const size_t n = g_state->history->read_since(since, page, limit, &more);
+    const uint32_t newest = g_state->history->newest_seq();
+    xSemaphoreGive(g_state->history_mutex);
+    const size_t len = write_history_json(page, n, more, newest, out, sizeof(out));
+    return len > 0 ? send_json(req, 200, out, len) : send_error(req, 500, "overflow");
+}
+
 void register_uri(const char* uri, httpd_method_t method, esp_err_t (*handler)(httpd_req_t*)) {
     httpd_uri_t route = {};
     route.uri = uri;
@@ -247,6 +267,7 @@ void start_http_api(ApiState* state) {
     register_uri("/api/v1/config/schema", HTTP_GET, &get_config_schema);
     register_uri("/api/v1/calibration", HTTP_POST, &post_calibration);
     register_uri("/api/v1/restart", HTTP_POST, &post_restart);
+    register_uri("/api/v1/history", HTTP_GET, &get_history);
     register_uri("/api/v1/sim", HTTP_GET, &get_sim);
     register_uri("/api/v1/sim", HTTP_PUT, &put_sim);
     ESP_LOGI(TAG, "REST API v1 listening on port 80");

@@ -5,6 +5,7 @@
 #include <cstdint>
 
 #include "config.h"
+#include "history.h"
 #include "light_gate.h"
 #include "moisture.h"
 #include "plant_sim.h"
@@ -112,5 +113,17 @@ size_t write_calibration_request_error(const PatchResult& result, char* out, siz
 size_t write_calibration_response(const CalibrationOutcome& outcome, char* out, size_t cap);
 
 size_t write_restart_response(char* out, size_t cap);
+
+// --- Task 20: history ----------------------------------------------------------------
+
+constexpr size_t kHistoryPageMax = 100;
+
+// GET /api/v1/history?since=<seq>&limit=<n>: since defaults to 0, limit to and at most
+// kHistoryPageMax (at least 1). Invalid numbers fall back to the defaults.
+void parse_history_query(const char* query, uint32_t* since, size_t* limit);
+
+// {"records":[...],"next":<last seq or since>,"more":bool,"newest":<newest seq on the pot>}
+size_t write_history_json(const HistoryRecord* records, size_t count, bool more, uint32_t newest,
+                          char* out, size_t cap);
 
 }  // namespace autopot
