@@ -11,7 +11,9 @@ Status: legacy repo (2026-09-14/15), condensed 2026-11-07.
   - Nominal 5 V, no-load 0.4 A, **inrush 3 A**.
   - Flow ≤ 150 ml/min, silicone tube 3 × 5 mm, height 42 mm.
   - Reversible by swapping polarity.
-  - ⚠ Diameter not documented. Measure before designing the housing.
+  - Measured (3D model `cad/reference/peristaltic_pump_body.step`, 2026-11-08): head
+    Ø 42.4, motor Ø 32, height 43.5, two M3-size ears (Ø 3.1) 43.8 apart, hose outer
+    Ø 4.5 in the model. Full table in [../hardware.md](../hardware.md#measured-part-dimensions).
 - **Why peristaltic:**
   - The liquid stays inside the tube, so it never touches the mechanics.
   - Self-priming.
@@ -30,6 +32,8 @@ Status: legacy repo (2026-09-14/15), condensed 2026-11-07.
   [B0FXB5BMTT](https://www.amazon.de/dp/B0FXB5BMTT) (8.48 EUR).
   - 5 V, ~1 W (0.2 A), < 35 dB.
   - Comes with 1.15 m tubing and an air stone.
+  - Measured (3D model `cad/reference/air_pump_body.step`): cylinder Ø 30 × 65, air hose
+    outer Ø 4.7 at the bottom, cable at the top.
   - Alternatives: B093GPMT1Z, B0B82JX6Z4.
 - Cut off the USB plug and wire red/black to M2.
 - Fit a **check valve** in the air line.
@@ -40,8 +44,9 @@ Status: legacy repo (2026-09-14/15), condensed 2026-11-07.
 ## Drive
 
 - The ESP-DO board's H-bridge outputs M1/M2 replace the separate MOSFET + flyback diode
-  of the legacy PCB. See [esp-do-board.md](esp-do-board.md) for the open verification
-  points (driver current, supply rail).
+  of the legacy PCB. Driver is most likely an AT8833 (DRV8833 type, 1.5 A RMS / 2 A peak,
+  overcurrent trip 2–3.3 A, VM from the 5 V jack input), see [esp-do-board.md](esp-do-board.md).
+  The PWM soft start keeps the 3 A inrush below the trip level.
 
 ---
 Maintenance: update with measured flow rate, inrush current and pump dimensions.

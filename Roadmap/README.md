@@ -14,11 +14,11 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-07 – Roadmap angelegt, noch kein Task begonnen.
+Stand: 2026-11-08 – Task 01 erledigt (Teilemaße aus 3D-Modellen, Treiber recherchiert). Nächster Task: 02.
 
 | Task | Titel | Status |
 |---|---|---|
-| 01 | Board und Teile vermessen | offen |
+| 01 | Board und Teile vermessen | erledigt |
 | 02 | CAD-Basis: Tank und Füße | offen |
 | 03 | Erdtopf, Filtergitter, Kragen | offen |
 | 04 | Tropfring und Pumpen-/Schlauchführung | offen |
@@ -55,6 +55,11 @@ Globale Informationen, Architekturentscheidungen und Wissen, das für das gesamt
 - **[Roadmap-Planung] Simulation zuerst:** Die gesamte Regel-Logik wird zuerst gegen eine simulierte Pflanze entwickelt und geprüft (Tasks 12–13). Echte Sensoren und Pumpen kommen erst in Tasks 23–24. Bis dahin ist der Sim-Modus der Default. Im Sim-Modus werden die Pumpen-GPIOs nie angesteuert.
 - **[Roadmap-Planung] Messwert-Verlauf:** Ringpuffer im Flash auf dem Board (~7 Tage). Die App holt ihn ab und speichert länger (Task 20).
 - **[Roadmap-Planung] Neue Abhängigkeiten** (PlatformIO-Libs, ESP-IDF-Komponenten außerhalb von ESP-IDF, pub-Pakete) nur nach Rückfrage beim Nutzer. Angenommene Abhängigkeiten in `docs/architecture.md` festhalten.
+- **[Task 01] Referenzkörper für CAD:** Board, Peristaltikpumpe und Luftpumpe liegen als reverse-engineerte STEP-Modelle (3D-Scan des Nutzers) in `cad/reference/`. Maße stehen in `docs/hardware.md` ("Measured part dimensions"). SolidCraft darf nur in seinem Temp-Ordner öffnen: Dateien vorher dorthin kopieren.
+- **[Task 01] Board ist 53,2 × 83,45 mm** (nicht UNO-Format 69 × 53). Lochbild 4 × Ø 3,2, unsymmetrisch. DC-Buchse (5,5 × 2,1) und USB-C an derselben Schmalseite, PCB-Antenne vermutlich auch dort.
+- **[Task 01] Motortreiber und Pins (⚠ aus dem Schaltplan des verwandten Boards NULLLAB ESP32-UNO):** AT8833 (DRV8833-Typ), VM aus der DC-Buchse. M1 = GPIO27/13 → Gießpumpe, M2 = GPIO4/2 → Luftpumpe. In Task 06 beim ersten Lauf bestätigen.
+- **[Task 01] Entscheidung MOSFET-Reserve: nein.** Der Nutzer hat den Board-Treiber für beide Pumpen freigegeben. Begründung: AT8833/DRV8833 liefert 1,5 A RMS / 2 A Spitze pro Brücke bei 5 V, die Pumpe zieht im Lauf 0,4 A. Den 3-A-Anlauf begrenzt der PWM-Softstart; trippt der Überstromschutz (2–3,3 A) doch, schaltet der Treiber nur kurz ab und läuft wieder an. Das Gehäuse (Task 05) sieht keinen MOSFET-Platz vor. Falls Task 24 doch einen Treiberengpass zeigt, kommt ein kleines Modul außen an das Gehäuse (Rückfrage beim Nutzer).
+- **[Task 01] Standardteile noch nicht gekauft:** Lichtsensor (ALS-PT19-Breakout), 12-mm-Taster, 5-mm-LEDs und das Netzteil (5 V ≥ 3 A, 5,5 × 2,1) sind als typische Teile angenommen. Beim Kauf Maße in `docs/hardware.md` prüfen.
 - **[Roadmap-Planung] Sprache:** Die Roadmap-Dateien sind auf ausdrücklichen Wunsch des Nutzers deutsch. Code, Kommentare, `docs/` und Commit-Messages bleiben englisch.
 
 ## Auffälligkeiten & Details
@@ -66,4 +71,5 @@ Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkung
 - **ADC2 ist mit aktivem WLAN unbrauchbar.** Analoge Sensoren nur an ADC1 (GPIO32–39).
 - **RAM ist knapp** (klassischer ESP32 mit WLAN + BLE + TLS). Den BT-Speicher nach dem Provisioning freigeben (Task 14).
 - **iOS-Builds brauchen macOS/Xcode.** Entwickelt wird unter Windows. App-Tests laufen plattformunabhängig, echte Geräte-Tests zunächst auf Android (Task 17).
+- **Refill-Taster (offen, Task 01 → Task 05/11):** Der Nutzer möchte den Taster auf dem Board statt eines eigenen nutzen. Der Reset-Taster (EN) startet den ESP32 neu und ist nicht als Eingang lesbar; ein Neustart sieht auf dem klassischen ESP32 aus wie ein Power-On. Nutzbar wäre nur ein BOOT-Taster an GPIO0, falls das Board einen hat. Entscheidung mit dem Nutzer vor Task 05 treffen.
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).

@@ -24,7 +24,7 @@ Ein lauffähiges ESP-IDF-Skeleton, das auf dem Board bootet, mit einer ersten ec
 
 - `firmware/CMakeLists.txt`, `firmware/src/CMakeLists.txt`, `firmware/src/main.cpp` mit `app_main` und Boot-Log.
 - Erste Logik-Komponente `firmware/lib/pump_safety/`: Pumpe default AUS, angeforderte Laufzeit auf eine harte Maximallaufzeit begrenzen.
-- Pin-Header (z. B. `firmware/src/board_pins.h`) mit den Werten aus Task 01. Unbestätigtes ist im Kommentar als Annahme markiert und in `docs/hardware.md` gespiegelt.
+- Pin-Header (z. B. `firmware/src/board_pins.h`) mit den Werten aus Task 01 (M1 = GPIO27/13 Gießpumpe, M2 = GPIO4/2 Luftpumpe, ⚠ aus verwandtem Schaltplan; Zuordnung beim ersten Lauf bestätigen, z. B. GPIO13 = blaue Board-LED). Unbestätigtes ist im Kommentar als Annahme markiert und in `docs/hardware.md` gespiegelt.
 - GPIO-Init beim Boot: Motortreiber-Pins definiert LOW.
 - `extra_scripts`-Hook, der optionale `.env`-Werte als Build-Flags übergibt. Ohne `.env` baut die Firmware trotzdem.
 - Plattformversion `espressif32` nach dem ersten erfolgreichen Build in `platformio.ini` pinnen.

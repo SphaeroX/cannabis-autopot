@@ -23,6 +23,9 @@
   (standard Dart style). Code is organised by feature (`lib/status/`, `lib/setup/`, ...).
 - CAD exports: `cad/export/<part_name>.step` and `.stl`, with `part_name` in `snake_case`
   (e.g. `drip_ring`, `soil_pot`, `tank_shell`).
+- Bought parts as reference bodies (not printed): `cad/reference/<part_name>.step`
+  (e.g. `esp_do_board`, `peristaltic_pump_body`, `air_pump_body`). Reverse-engineered from
+  3D scans by the owner; use them as clearance bodies in the SolidCraft design.
 
 ## Structure
 

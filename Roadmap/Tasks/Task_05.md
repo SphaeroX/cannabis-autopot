@@ -13,7 +13,7 @@ Die letzte CAD-Baugruppe liefern: ein Gehäuse für das ESP-DO-Board über dem W
 
 - **Voraussetzung:** Task 01 (Board-Maße, MOSFET-Entscheidung) und Task 04 archiviert.
 - **Relevantes Vorwissen:**
-  - `docs/hardware.md`, Abschnitt "Electronics housing": vollständig über dem Wasserniveau, PCB-Antenne fern vom nassen Substrat, USB-C und DC-Buchse erreichbar. Das alte 60 × 40-mm-Bulge passt nicht (Board ≈ 69 × 53 mm plus Kabel).
+  - `docs/hardware.md`, Abschnitt "Electronics housing": vollständig über dem Wasserniveau, PCB-Antenne fern vom nassen Substrat, USB-C und DC-Buchse erreichbar. Das alte 60 × 40-mm-Bulge passt nicht (Board gemessen 53,2 × 83,45 mm plus Kabel, ≥ 30 mm Platz über gesteckten Dupont-Kabeln). Referenzkörper: `cad/reference/esp_do_board.step`, `peristaltic_pump_body.step`, `air_pump_body.step`; Maße in `docs/hardware.md` ("Measured part dimensions").
   - Lichtsensor-Clip am Rand (dort, wo das Grow-Light hinfällt); Feuchtesensor ≈ 88 mm tief, r ≈ 64 mm, außerhalb des Tropfrings.
   - `Roadmap/README.md`: Entscheidung zur MOSFET-Reserve aus Task 01; Pumpenposition aus Task 04.
   - SolidCraft: vor der ersten Modellierung `skill_reference {"skill":"solidcraft-modeling"}` lesen. Exportnamen nach `docs/conventions.md`: `cad/export/<part_name>.step` und `.stl` in `snake_case`. Druckbett Sovol SV08: 350 × 350 × 345 mm.
@@ -22,7 +22,7 @@ Die letzte CAD-Baugruppe liefern: ein Gehäuse für das ESP-DO-Board über dem W
 
 **Gehört dazu:**
 
-- Elektronikgehäuse mit Board-Befestigung (gemessenes Lochbild), Kabeldurchführungen, Belüftung gegen Kondenswasser, ggf. Platz für ein MOSFET-Modul.
+- Elektronikgehäuse mit Board-Befestigung (gemessenes Lochbild), Kabeldurchführungen, Belüftung gegen Kondenswasser. Kein MOSFET-Platz (Entscheidung Task 01).
 - Taster-Bohrung und LED-Fenster (rot/grün) von außen sichtbar.
 - Feuchtesensor-Halter bzw. -Führung in definierter Tiefe.
 - Lichtsensor-Clip am Rand.
@@ -61,7 +61,8 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 ## Offene Fragen / Annahmen
 
 - Belüftung gegen Kondenswasser und Spritzschutz: Umfang mit dem Nutzer klären.
-- Bleibt die Strombelastbarkeit des Treibers aus Task 01 unklar, wird der MOSFET-Platz vorsorglich vorgesehen.
+- Task 01 hat entschieden: kein MOSFET-Platz (siehe `Roadmap/README.md`).
+- Offen: Refill-Taster eigenständig (12 mm) oder Board-Taster per Stößel (nur sinnvoll, wenn das Board einen BOOT-Taster an GPIO0 hat). Vor Schritt 4 mit dem Nutzer klären, siehe `Roadmap/README.md`.
 
 ## Notizen zu diesem Task
 
