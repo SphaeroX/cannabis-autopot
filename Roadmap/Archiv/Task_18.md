@@ -68,23 +68,27 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Annahmen: Polling 5 s im Vordergrund, kein Hintergrund-Polling; Sim-Panel-Zeitraffer als feste Stufen ×1/×60/×600/×3600; "Erde trocknen" setzt 2400 mV.
+- Tests zuerst rot, dann grün: API-Client 12 (gegen `tests/api/`), Status-Controller 7, Status-Seite 5, Connect-Seite 3. Gesamt 53 App-Tests grün, `flutter analyze` sauber, Debug-APK baut.
+- **Gegen das echte Board (Sim-Modus, 2026-11-08):** `dart run tool/smoke_api.dart` → Status (`moisture=2076 mV (37 %)`, `gate=bright`), Config (25 Keys), Sim lesen, Licht auf `dark` und zurück, ungültige Config → `portion_ml:out_of_range`. `AUTOPOT_HOST=autopot.local flutter test test/board` → Status-Seite zeigt "Connected · autopot.local" und Live-Werte, Tipp auf "Dark" im Sim-Panel schaltet das Board, Ausgangszustand wiederhergestellt.
+- mDNS-Discovery ließ sich unter Windows nicht prüfen (`multicast_dns` startet nicht, setsockopt 10042); Prüfung auf dem Handy durch den Nutzer.
+- **Offen (Nutzer, Handy):** Topf per mDNS finden, Dashboard live, Sim-Regler (Zeitraffer, Tank leer, Tag/Nacht) mit Reaktion von Dashboard, L13 und Telegram.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `lib/api/` (Modelle, Client, mDNS-Discovery), `lib/status/` (Controller, Seite), `lib/sim/sim_panel.dart`, `lib/ui/widgets.dart` (StatusChip, AlertBanner, MetricTile, MoistureRing, SectionCard, Zahlenformat), `lib/home/` (ConnectPage, HomeShell), Android-Multicast-Lock, Smoke-Skript und optionaler Board-Test. Abweichung: Discovery nur auf dem Handy prüfbar; Trend-Karte folgt mit Task 20, "Water now" mit Task 21 (Platzhalter-Slots in `StatusPage`/`HomeShell`).
+- **Learnings & Stolpersteine:** flutter_test ersetzt HTTP in seiner Zone: für Tests gegen das echte Board einen echten `HttpClient` über `HttpOverrides.runWithHttpOverrides` bauen und Verbindungen aus der Testzone nicht in `runAsync` wiederverwenden. `ensureVisible` statt `scrollUntilVisible` vor Taps in langen Listen. Windows sperrt gelegentlich Build-Ordner (`build/app/intermediates/assets/debug`), löschen und neu bauen.
+- **Wichtige Entscheidungen und ihre Gründe:** Strikte Modell-Validierung (fehlende/falsche Felder → Fehler), unbekannte Enum-Werte → `unknown` statt Absturz. Config wird einmal geladen und nach Änderungen invalidiert. Sim-Befehle lösen nach 150 ms ein Refresh aus (Board übernimmt im nächsten Tick).
+- **Auswirkungen auf Folge-Tasks:** Task 19 füllt den Settings-Tab über `HomeShell.settingsTab` und nutzt `ApiClient.putConfig`/`StatusController.invalidateConfig`. Task 20 liefert die Trend-Karte (`HomeShell.trend`) und den History-Tab. Task 21 hängt "Water now" über `HomeShell.statusExtras` an. Für den Handy-Test braucht der Topf WLAN (Bench oder BLE-Einrichtung).
+- **Hinweise zu Tests und Befehlen:** `cd app && flutter test`, `flutter analyze`, `dart run tool/smoke_api.dart autopot.local`, `AUTOPOT_HOST=autopot.local flutter test test/board`, `flutter build apk --debug`.

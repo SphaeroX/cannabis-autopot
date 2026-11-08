@@ -1,0 +1,241 @@
+// Typed models of the REST API v1 (docs/api.md). Pure Dart; parsing is strict: a missing or
+// mistyped field throws FormatException, unknown enum strings map to `unknown`.
+
+enum PotMode { sim, real, unknown }
+
+enum OverallStatus { normal, watering, tankEmpty, fault, unknown }
+
+enum LightGate { bright, dark, failsafe, unknown }
+
+enum WateringState { idle, pumping, waiting, cooldown, unknown }
+
+T _req<T>(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key)) throw FormatException('missing field "$key"');
+  final value = json[key];
+  if (value is! T) throw FormatException('field "$key" has the wrong type');
+  return value;
+}
+
+T? _opt<T>(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key)) throw FormatException('missing field "$key"');
+  final value = json[key];
+  if (value == null) return null;
+  if (value is! T) throw FormatException('field "$key" has the wrong type');
+  return value;
+}
+
+E _enum<E extends Enum>(
+  List<E> values,
+  String raw,
+  E fallback, [
+  Map<String, E> aliases = const {},
+]) {
+  if (aliases.containsKey(raw)) return aliases[raw]!;
+  for (final v in values) {
+    if (v.name == raw) return v;
+  }
+  return fallback;
+}
+
+class PotStatus {
+  const PotStatus({
+    required this.apiVersion,
+    required this.firmwareVersion,
+    required this.mode,
+    required this.uptimeS,
+    required this.clockMinutes,
+    required this.status,
+    required this.moistureMv,
+    required this.moisturePct,
+    required this.moistureStatus,
+    required this.lightMv,
+    required this.lightGate,
+    required this.lightFault,
+    required this.wateringState,
+    required this.pumpOn,
+    required this.airPumpOn,
+    required this.pendingWaterMl,
+    required this.tankEmpty,
+    required this.moistureFault,
+    required this.lightSensorFault,
+  });
+
+  factory PotStatus.fromJson(Map<String, dynamic> j) => PotStatus(
+    apiVersion: _req<int>(j, 'api_version'),
+    firmwareVersion: _req<String>(j, 'firmware_version'),
+    mode: _enum(PotMode.values, _req<String>(j, 'mode'), PotMode.unknown),
+    uptimeS: _req<int>(j, 'uptime_s'),
+    clockMinutes: _req<int>(j, 'clock_minutes'),
+    status: _enum(
+      OverallStatus.values,
+      _req<String>(j, 'status'),
+      OverallStatus.unknown,
+      {'tank_empty': OverallStatus.tankEmpty},
+    ),
+    moistureMv: _opt<int>(j, 'moisture_mv'),
+    moisturePct: _opt<int>(j, 'moisture_pct'),
+    moistureStatus: _opt<String>(j, 'moisture_status'),
+    lightMv: _req<int>(j, 'light_mv'),
+    lightGate: _enum(
+      LightGate.values,
+      _req<String>(j, 'light_gate'),
+      LightGate.unknown,
+    ),
+    lightFault: _req<String>(j, 'light_fault'),
+    wateringState: _enum(
+      WateringState.values,
+      _req<String>(j, 'watering_state'),
+      WateringState.unknown,
+    ),
+    pumpOn: _req<bool>(j, 'pump_on'),
+    airPumpOn: _req<bool>(j, 'air_pump_on'),
+    pendingWaterMl: _req<int>(j, 'pending_water_ml'),
+    tankEmpty: _req<bool>(j, 'tank_empty'),
+    moistureFault: _req<bool>(j, 'moisture_fault'),
+    lightSensorFault: _req<bool>(j, 'light_sensor_fault'),
+  );
+
+  final int apiVersion;
+  final String firmwareVersion;
+  final PotMode mode;
+  final int uptimeS;
+  final int clockMinutes;
+  final OverallStatus status;
+  final int? moistureMv;
+  final int? moisturePct;
+  final String? moistureStatus;
+  final int lightMv;
+  final LightGate lightGate;
+  final String lightFault;
+  final WateringState wateringState;
+  final bool pumpOn;
+  final bool airPumpOn;
+  final int pendingWaterMl;
+  final bool tankEmpty;
+  final bool moistureFault;
+  final bool lightSensorFault;
+}
+
+/// All config keys with integer values (same keys as NVS, docs/control-loop.md).
+class PotConfig {
+  PotConfig(Map<String, int> values) : values = Map.unmodifiable(values);
+
+  factory PotConfig.fromJson(Map<String, dynamic> j) {
+    final values = <String, int>{};
+    j.forEach((k, v) {
+      if (v is! int) throw FormatException('config "$k" is not an integer');
+      values[k] = v;
+    });
+    return PotConfig(values);
+  }
+
+  final Map<String, int> values;
+  int? operator [](String key) => values[key];
+}
+
+class FieldError {
+  const FieldError({
+    required this.key,
+    required this.reason,
+    this.min,
+    this.max,
+  });
+
+  factory FieldError.fromJson(Map<String, dynamic> j) => FieldError(
+    key: _req<String>(j, 'key'),
+    reason: _req<String>(j, 'reason'),
+    min: j['min'] is int ? j['min'] as int : null,
+    max: j['max'] is int ? j['max'] as int : null,
+  );
+
+  final String key;
+  final String
+  reason; // unknown_key | not_an_integer | out_of_range | invalid_value
+  final int? min;
+  final int? max;
+}
+
+class ConfigPutResult {
+  const ConfigPutResult({
+    required this.saved,
+    this.restartRequired = false,
+    this.errors = const [],
+  });
+
+  final bool saved;
+  final bool restartRequired;
+  final List<FieldError> errors;
+
+  FieldError? errorFor(String key) {
+    for (final e in errors) {
+      if (e.key == key) return e;
+    }
+    return null;
+  }
+}
+
+class SimState {
+  const SimState({
+    required this.speed,
+    required this.tankMl,
+    required this.soilMv,
+    required this.lightOverride,
+    required this.fault,
+  });
+
+  factory SimState.fromJson(Map<String, dynamic> j) => SimState(
+    speed: _req<int>(j, 'speed'),
+    tankMl: _req<int>(j, 'tank_ml'),
+    soilMv: _req<int>(j, 'soil_mv'),
+    lightOverride: _req<String>(j, 'light_override'),
+    fault: _req<String>(j, 'fault'),
+  );
+
+  final int speed;
+  final int tankMl;
+  final int soilMv;
+  final String lightOverride; // auto | bright | dark
+  final String fault; // none | moisture | light_sat | light_open
+}
+
+/// PUT /api/v1/sim; only non-null fields are sent.
+class SimChange {
+  const SimChange({
+    this.speed,
+    this.tankMl,
+    this.tankEmpty,
+    this.soilMv,
+    this.lightOverride,
+    this.fault,
+    this.button,
+  });
+
+  final int? speed;
+  final int? tankMl;
+  final bool? tankEmpty;
+  final int? soilMv;
+  final String? lightOverride;
+  final String? fault;
+  final bool? button;
+
+  Map<String, Object> toJson() => {
+    'speed': ?speed,
+    'tank_empty': ?tankEmpty,
+    'tank_ml': ?tankMl,
+    'light_override': ?lightOverride,
+    'fault': ?fault,
+    'soil_mv': ?soilMv,
+    'button': ?button,
+  };
+}
+
+enum ApiErrorKind { offline, notInSimMode, badResponse, server }
+
+class ApiException implements Exception {
+  const ApiException(this.kind, [this.detail]);
+  final ApiErrorKind kind;
+  final String? detail;
+  @override
+  String toString() =>
+      'ApiException($kind${detail == null ? '' : ': $detail'})';
+}

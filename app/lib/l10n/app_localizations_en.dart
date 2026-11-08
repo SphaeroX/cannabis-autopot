@@ -157,4 +157,218 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetry => 'Retry';
+
+  @override
+  String get connectManualTitle => 'Enter the address';
+
+  @override
+  String get connectFoundTitle => 'Pots on this network';
+
+  @override
+  String statusConnected(String host) {
+    return 'Connected · $host';
+  }
+
+  @override
+  String statusOffline(String ago) {
+    return 'Offline · last seen $ago';
+  }
+
+  @override
+  String statusOfflineNever(String host) {
+    return 'Offline · cannot reach $host';
+  }
+
+  @override
+  String get chipNormal => 'Healthy';
+
+  @override
+  String get chipWatering => 'Watering';
+
+  @override
+  String get chipTankEmpty => 'Tank empty';
+
+  @override
+  String get chipFault => 'Fault';
+
+  @override
+  String get chipOffline => 'Offline';
+
+  @override
+  String get chipSim => 'Simulation';
+
+  @override
+  String get bannerTankEmptyTitle => 'Tank empty';
+
+  @override
+  String get bannerTankEmptyBody =>
+      'Watering is blocked. Refill the tank, then press the refill button.';
+
+  @override
+  String get bannerMoistureFaultTitle => 'Moisture sensor fault';
+
+  @override
+  String get bannerMoistureFaultBody =>
+      'Watering is blocked. Check the sensor and its cable.';
+
+  @override
+  String get bannerLightFaultTitle => 'Light sensor implausible';
+
+  @override
+  String get bannerLightFaultBody =>
+      'Watering follows the failsafe window. Check the light sensor.';
+
+  @override
+  String get bannerOfflineTitle => 'Pot not reachable';
+
+  @override
+  String get bannerOfflineBody =>
+      'Check that the pot has power and is on the same Wi-Fi.';
+
+  @override
+  String get moistureTitle => 'Soil moisture';
+
+  @override
+  String moistureRaw(String mv, String thr) {
+    return '$mv mV raw · threshold $thr mV';
+  }
+
+  @override
+  String get moistureUnknown => 'No measurement yet';
+
+  @override
+  String get nextRefill => 'Refill the tank, then press the refill button';
+
+  @override
+  String get nextSensor => 'Check the moisture sensor';
+
+  @override
+  String get nextPumping => 'Watering now';
+
+  @override
+  String get nextWaiting => 'Waiting for the water to reach the sensor';
+
+  @override
+  String nextPending(String ml) {
+    return 'Dry · waters in the next dark phase ($ml ml)';
+  }
+
+  @override
+  String get nextDry => 'Dry · waters at the next check';
+
+  @override
+  String get nextFine => 'Moist enough';
+
+  @override
+  String get tileLight => 'Light';
+
+  @override
+  String get tileTank => 'Tank';
+
+  @override
+  String get tileWatering => 'Watering';
+
+  @override
+  String get tileAirPump => 'Air pump';
+
+  @override
+  String get lightBright => 'Bright';
+
+  @override
+  String get lightDark => 'Dark';
+
+  @override
+  String get lightFailsafe => 'Failsafe';
+
+  @override
+  String get tankOk => 'OK';
+
+  @override
+  String get tankEmpty => 'Empty';
+
+  @override
+  String get wateringIdle => 'Idle';
+
+  @override
+  String get wateringPumping => 'Pumping';
+
+  @override
+  String get wateringWaiting => 'Settling';
+
+  @override
+  String get wateringCooldown => 'Resting';
+
+  @override
+  String get on => 'On';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String footer(String mode, String version, String uptime) {
+    return '$mode · firmware $version · up $uptime';
+  }
+
+  @override
+  String get modeSim => 'Simulation';
+
+  @override
+  String get modeReal => 'Real';
+
+  @override
+  String get simTitle => 'Simulation';
+
+  @override
+  String get simSpeed => 'Time-lapse';
+
+  @override
+  String get simTank => 'Tank';
+
+  @override
+  String get simEmptyTank => 'Empty tank';
+
+  @override
+  String get simFillTank => 'Fill tank';
+
+  @override
+  String get simLight => 'Grow light';
+
+  @override
+  String get simLightAuto => 'Auto';
+
+  @override
+  String get simLightBright => 'Bright';
+
+  @override
+  String get simLightDark => 'Dark';
+
+  @override
+  String get simFault => 'Fault';
+
+  @override
+  String get simFaultNone => 'None';
+
+  @override
+  String get simFaultMoisture => 'Moisture';
+
+  @override
+  String get simFaultLightSat => 'Light sat.';
+
+  @override
+  String get simFaultLightOpen => 'Light open';
+
+  @override
+  String get simButton => 'Press refill button';
+
+  @override
+  String get simDry => 'Dry the soil';
+
+  @override
+  String get actionFailed => 'The pot did not accept the change. Try again.';
+
+  @override
+  String get historyComingSoon => 'History';
+
+  @override
+  String get settingsTitle => 'Settings';
 }

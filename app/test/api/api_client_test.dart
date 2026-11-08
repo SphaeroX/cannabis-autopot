@@ -1,0 +1,191 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:autopot/api/api_client.dart';
+import 'package:autopot/api/models.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+/// Shared contract fixtures (also used by the firmware tests): `<repo>/tests/api/`.
+String fixture(String name) => File('../tests/api/$name').readAsStringSync();
+
+ApiClient clientFor(Future<http.Response> Function(http.Request r) handler) =>
+    ApiClient(Uri.parse('http://autopot.local'), MockClient(handler));
+
+http.Response json(String body, [int status = 200]) =>
+    http.Response(body, status, headers: {'content-type': 'application/json'});
+
+void main() {
+  group('status', () {
+    test('parses the status fixture', () async {
+      final api = clientFor((r) async {
+        expect(r.url.path, '/api/v1/status');
+        return json(fixture('status.json'));
+      });
+      final s = await api.getStatus();
+      expect(s.apiVersion, 1);
+      expect(s.firmwareVersion, '84b084e');
+      expect(s.mode, PotMode.sim);
+      expect(s.uptimeS, 3600);
+      expect(s.clockMinutes, 1215);
+      expect(s.status, OverallStatus.normal);
+      expect(s.moistureMv, 2100);
+      expect(s.moisturePct, 36);
+      expect(s.moistureStatus, 'ok');
+      expect(s.lightMv, 2200);
+      expect(s.lightGate, LightGate.bright);
+      expect(s.lightFault, 'none');
+      expect(s.wateringState, WateringState.idle);
+      expect(s.pumpOn, isFalse);
+      expect(s.airPumpOn, isTrue);
+      expect(s.pendingWaterMl, 50);
+      expect(s.tankEmpty, isFalse);
+      expect(s.moistureFault, isFalse);
+      expect(s.lightSensorFault, isFalse);
+    });
+
+    test('accepts null moisture before the first measurement', () {
+      final map = jsonDecode(fixture('status.json')) as Map<String, dynamic>
+        ..['moisture_mv'] = null
+        ..['moisture_pct'] = null
+        ..['moisture_status'] = null;
+      final s = PotStatus.fromJson(map);
+      expect(s.moistureMv, isNull);
+      expect(s.moisturePct, isNull);
+    });
+
+    test('rejects a status with a missing or mistyped field', () {
+      final map = jsonDecode(fixture('status.json')) as Map<String, dynamic>
+        ..remove('tank_empty');
+      expect(() => PotStatus.fromJson(map), throwsFormatException);
+      final wrong = jsonDecode(fixture('status.json')) as Map<String, dynamic>
+        ..['uptime_s'] = 'soon';
+      expect(() => PotStatus.fromJson(wrong), throwsFormatException);
+    });
+
+    test('unknown enum values do not crash', () {
+      final map = jsonDecode(fixture('status.json')) as Map<String, dynamic>
+        ..['status'] = 'brand_new';
+      expect(PotStatus.fromJson(map).status, OverallStatus.unknown);
+    });
+
+    test('network errors become ApiException(offline)', () async {
+      final api = clientFor(
+        (r) async => throw http.ClientException('no route'),
+      );
+      await expectLater(
+        api.getStatus(),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.kind,
+            'kind',
+            ApiErrorKind.offline,
+          ),
+        ),
+      );
+    });
+  });
+
+  group('config', () {
+    test('parses the config fixture into all keys', () async {
+      final api = clientFor((r) async => json(fixture('config.json')));
+      final c = await api.getConfig();
+      expect(c.values.length, 25);
+      expect(c['portion_ml'], 50);
+      expect(c['pump_max_run_s'], 30);
+      expect(c['moist_thr_mv'], 1900);
+    });
+
+    test('successful PUT reports restart_required', () async {
+      final api = clientFor((r) async {
+        expect(r.method, 'PUT');
+        expect(jsonDecode(r.body), {'portion_ml': 70});
+        return json(fixture('config_put_ok_response.json'));
+      });
+      final result = await api.putConfig({'portion_ml': 70});
+      expect(result.saved, isTrue);
+      expect(result.restartRequired, isTrue);
+      expect(result.errors, isEmpty);
+    });
+
+    test('400 response lists the field errors', () async {
+      final api = clientFor(
+        (r) async => json(fixture('config_put_invalid_response.json'), 400),
+      );
+      final result = await api.putConfig({'portion_ml': 9999});
+      expect(result.saved, isFalse);
+      expect(result.errors.map((e) => e.key), [
+        'portion_ml',
+        'nope',
+        'settle_s',
+        'cycle_s',
+      ]);
+      expect(result.errors.first.reason, 'out_of_range');
+      expect(result.errors.first.min, 5);
+      expect(result.errors.first.max, 500);
+      expect(result.errorFor('settle_s')!.reason, 'not_an_integer');
+    });
+  });
+
+  group('sim', () {
+    test('parses the sim fixture', () async {
+      final api = clientFor((r) async => json(fixture('sim.json')));
+      final s = await api.getSim();
+      expect(s.speed, 60);
+      expect(s.tankMl, 1600);
+      expect(s.soilMv, 2100);
+      expect(s.lightOverride, 'auto');
+      expect(s.fault, 'none');
+    });
+
+    test('PUT sends only the given fields and returns accepted', () async {
+      final api = clientFor((r) async {
+        expect(jsonDecode(r.body), jsonDecode(fixture('sim_put_request.json')));
+        return json(fixture('sim_put_response.json'));
+      });
+      final accepted = await api.putSim(
+        const SimChange(
+          speed: 600,
+          tankEmpty: true,
+          lightOverride: 'dark',
+          fault: 'moisture',
+          soilMv: 2400,
+          button: true,
+        ),
+      );
+      expect(accepted, 6);
+    });
+
+    test('409 in real mode becomes ApiException(notInSimMode)', () async {
+      final api = clientFor(
+        (r) async => json(fixture('sim_put_real_mode_response.json'), 409),
+      );
+      await expectLater(
+        api.putSim(const SimChange(speed: 60)),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.kind,
+            'kind',
+            ApiErrorKind.notInSimMode,
+          ),
+        ),
+      );
+    });
+  });
+
+  test('base uri accepts host names and IPs', () {
+    expect(
+      ApiClient.baseUriFor('autopot.local'),
+      Uri.parse('http://autopot.local'),
+    );
+    expect(
+      ApiClient.baseUriFor('192.168.2.121'),
+      Uri.parse('http://192.168.2.121'),
+    );
+    expect(
+      ApiClient.baseUriFor('http://10.0.0.5:8080'),
+      Uri.parse('http://10.0.0.5:8080'),
+    );
+  });
+}

@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–17 erledigt: Firmware komplett im Sim-Modus, Flutter-App angelegt mit BLE-Einrichtung (Handy-Test durch den Nutzer am Ende). Nutzerauftrag: Tasks bis zur fertigen App selbstständig abarbeiten. Nächster Task: 18 (Dashboard und Sim-Panel).
+Stand: 2026-11-08 – Tasks 01–18 erledigt: Firmware komplett im Sim-Modus; App mit BLE-Einrichtung, Discovery, Dashboard und Sim-Panel (gegen das echte Board geprüft, Handy-Test durch den Nutzer am Ende). Nächster Task: 19 (Einstellungen und Kalibrierung).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -35,7 +35,7 @@ Stand: 2026-11-08 – Tasks 01–17 erledigt: Firmware komplett im Sim-Modus, Fl
 | 15 | REST-API v1, mDNS, docs/api.md | erledigt |
 | 16 | Telegram-Alarme | erledigt |
 | 17 | App-Durchstich und BLE-Setup | erledigt (Handy-Test am Ende) |
-| 18 | Dashboard und Sim-Panel | offen |
+| 18 | Dashboard und Sim-Panel | erledigt |
 | 19 | Einstellungen und Kalibrierung | offen |
 | 20 | Verlauf end-to-end | offen |
 | 21 | Manuelles Gießen / Pumpentest | offen |

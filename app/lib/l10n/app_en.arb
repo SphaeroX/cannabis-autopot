@@ -4,18 +4,22 @@
   "navStatus": "Status",
   "navHistory": "History",
   "navSettings": "Settings",
-
   "connectTitle": "Connect to your pot",
   "connectSearching": "Searching the local network…",
   "connectFound": "Found {name}",
-  "@connectFound": {"placeholders": {"name": {"type": "String"}}},
+  "@connectFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connectNotFound": "No pot found on this network. Enter its address or set up a new pot.",
   "connectManualLabel": "Address",
   "connectManualHint": "autopot.local or 192.168.x.x",
   "connectButton": "Connect",
   "connectSetupNew": "Set up a new pot",
   "connectRetry": "Search again",
-
   "setupTitle": "Set up a new pot",
   "setupScanning": "Looking for pots nearby…",
   "setupNoDevices": "No pot in Bluetooth range. Power the pot and keep the phone close.",
@@ -37,7 +41,13 @@
   "setupStepApply": "Joining the Wi-Fi…",
   "setupStepWaiting": "Waiting for the pot to connect…",
   "setupDone": "The pot is online at {ip}",
-  "@setupDone": {"placeholders": {"ip": {"type": "String"}}},
+  "@setupDone": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
   "setupOpenDashboard": "Open status",
   "setupErrorWrongPop": "The pairing code is wrong. Check it in the pot's boot log and try again.",
   "setupErrorWifiAuth": "The Wi-Fi password is wrong. Restart the pot and try again.",
@@ -46,8 +56,124 @@
   "setupErrorTimeout": "The pot did not report back in time. Check its log and try again.",
   "setupErrorTransport": "The Bluetooth connection failed. Move closer and try again.",
   "setupTryAgain": "Try again",
-
   "commonCancel": "Cancel",
   "commonSave": "Save",
-  "commonRetry": "Retry"
+  "commonRetry": "Retry",
+  "connectManualTitle": "Enter the address",
+  "connectFoundTitle": "Pots on this network",
+  "statusConnected": "Connected · {host}",
+  "@statusConnected": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOffline": "Offline · last seen {ago}",
+  "@statusOffline": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOfflineNever": "Offline · cannot reach {host}",
+  "@statusOfflineNever": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "chipNormal": "Healthy",
+  "chipWatering": "Watering",
+  "chipTankEmpty": "Tank empty",
+  "chipFault": "Fault",
+  "chipOffline": "Offline",
+  "chipSim": "Simulation",
+  "bannerTankEmptyTitle": "Tank empty",
+  "bannerTankEmptyBody": "Watering is blocked. Refill the tank, then press the refill button.",
+  "bannerMoistureFaultTitle": "Moisture sensor fault",
+  "bannerMoistureFaultBody": "Watering is blocked. Check the sensor and its cable.",
+  "bannerLightFaultTitle": "Light sensor implausible",
+  "bannerLightFaultBody": "Watering follows the failsafe window. Check the light sensor.",
+  "bannerOfflineTitle": "Pot not reachable",
+  "bannerOfflineBody": "Check that the pot has power and is on the same Wi-Fi.",
+  "moistureTitle": "Soil moisture",
+  "moistureRaw": "{mv} mV raw · threshold {thr} mV",
+  "@moistureRaw": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      },
+      "thr": {
+        "type": "String"
+      }
+    }
+  },
+  "moistureUnknown": "No measurement yet",
+  "nextRefill": "Refill the tank, then press the refill button",
+  "nextSensor": "Check the moisture sensor",
+  "nextPumping": "Watering now",
+  "nextWaiting": "Waiting for the water to reach the sensor",
+  "nextPending": "Dry · waters in the next dark phase ({ml} ml)",
+  "@nextPending": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDry": "Dry · waters at the next check",
+  "nextFine": "Moist enough",
+  "tileLight": "Light",
+  "tileTank": "Tank",
+  "tileWatering": "Watering",
+  "tileAirPump": "Air pump",
+  "lightBright": "Bright",
+  "lightDark": "Dark",
+  "lightFailsafe": "Failsafe",
+  "tankOk": "OK",
+  "tankEmpty": "Empty",
+  "wateringIdle": "Idle",
+  "wateringPumping": "Pumping",
+  "wateringWaiting": "Settling",
+  "wateringCooldown": "Resting",
+  "on": "On",
+  "off": "Off",
+  "footer": "{mode} · firmware {version} · up {uptime}",
+  "@footer": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "uptime": {
+        "type": "String"
+      }
+    }
+  },
+  "modeSim": "Simulation",
+  "modeReal": "Real",
+  "simTitle": "Simulation",
+  "simSpeed": "Time-lapse",
+  "simTank": "Tank",
+  "simEmptyTank": "Empty tank",
+  "simFillTank": "Fill tank",
+  "simLight": "Grow light",
+  "simLightAuto": "Auto",
+  "simLightBright": "Bright",
+  "simLightDark": "Dark",
+  "simFault": "Fault",
+  "simFaultNone": "None",
+  "simFaultMoisture": "Moisture",
+  "simFaultLightSat": "Light sat.",
+  "simFaultLightOpen": "Light open",
+  "simButton": "Press refill button",
+  "simDry": "Dry the soil",
+  "actionFailed": "The pot did not accept the change. Try again.",
+  "historyComingSoon": "History",
+  "settingsTitle": "Settings"
 }

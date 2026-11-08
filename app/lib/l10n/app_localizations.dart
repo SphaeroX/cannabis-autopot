@@ -363,6 +363,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get commonRetry;
+
+  /// No description provided for @connectManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address'**
+  String get connectManualTitle;
+
+  /// No description provided for @connectFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pots on this network'**
+  String get connectFoundTitle;
+
+  /// No description provided for @statusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · {host}'**
+  String statusConnected(String host);
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · last seen {ago}'**
+  String statusOffline(String ago);
+
+  /// No description provided for @statusOfflineNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · cannot reach {host}'**
+  String statusOfflineNever(String host);
+
+  /// No description provided for @chipNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get chipNormal;
+
+  /// No description provided for @chipWatering.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering'**
+  String get chipWatering;
+
+  /// No description provided for @chipTankEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank empty'**
+  String get chipTankEmpty;
+
+  /// No description provided for @chipFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Fault'**
+  String get chipFault;
+
+  /// No description provided for @chipOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get chipOffline;
+
+  /// No description provided for @chipSim.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get chipSim;
+
+  /// No description provided for @bannerTankEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank empty'**
+  String get bannerTankEmptyTitle;
+
+  /// No description provided for @bannerTankEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering is blocked. Refill the tank, then press the refill button.'**
+  String get bannerTankEmptyBody;
+
+  /// No description provided for @bannerMoistureFaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moisture sensor fault'**
+  String get bannerMoistureFaultTitle;
+
+  /// No description provided for @bannerMoistureFaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering is blocked. Check the sensor and its cable.'**
+  String get bannerMoistureFaultBody;
+
+  /// No description provided for @bannerLightFaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light sensor implausible'**
+  String get bannerLightFaultTitle;
+
+  /// No description provided for @bannerLightFaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering follows the failsafe window. Check the light sensor.'**
+  String get bannerLightFaultBody;
+
+  /// No description provided for @bannerOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot not reachable'**
+  String get bannerOfflineTitle;
+
+  /// No description provided for @bannerOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the pot has power and is on the same Wi-Fi.'**
+  String get bannerOfflineBody;
+
+  /// No description provided for @moistureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil moisture'**
+  String get moistureTitle;
+
+  /// No description provided for @moistureRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'{mv} mV raw · threshold {thr} mV'**
+  String moistureRaw(String mv, String thr);
+
+  /// No description provided for @moistureUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurement yet'**
+  String get moistureUnknown;
+
+  /// No description provided for @nextRefill.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill the tank, then press the refill button'**
+  String get nextRefill;
+
+  /// No description provided for @nextSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the moisture sensor'**
+  String get nextSensor;
+
+  /// No description provided for @nextPumping.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering now'**
+  String get nextPumping;
+
+  /// No description provided for @nextWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the water to reach the sensor'**
+  String get nextWaiting;
+
+  /// No description provided for @nextPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry · waters in the next dark phase ({ml} ml)'**
+  String nextPending(String ml);
+
+  /// No description provided for @nextDry.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry · waters at the next check'**
+  String get nextDry;
+
+  /// No description provided for @nextFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Moist enough'**
+  String get nextFine;
+
+  /// No description provided for @tileLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get tileLight;
+
+  /// No description provided for @tileTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank'**
+  String get tileTank;
+
+  /// No description provided for @tileWatering.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering'**
+  String get tileWatering;
+
+  /// No description provided for @tileAirPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Air pump'**
+  String get tileAirPump;
+
+  /// No description provided for @lightBright.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get lightBright;
+
+  /// No description provided for @lightDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get lightDark;
+
+  /// No description provided for @lightFailsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Failsafe'**
+  String get lightFailsafe;
+
+  /// No description provided for @tankOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get tankOk;
+
+  /// No description provided for @tankEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get tankEmpty;
+
+  /// No description provided for @wateringIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get wateringIdle;
+
+  /// No description provided for @wateringPumping.
+  ///
+  /// In en, this message translates to:
+  /// **'Pumping'**
+  String get wateringPumping;
+
+  /// No description provided for @wateringWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Settling'**
+  String get wateringWaiting;
+
+  /// No description provided for @wateringCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting'**
+  String get wateringCooldown;
+
+  /// No description provided for @on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get on;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get off;
+
+  /// No description provided for @footer.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} · firmware {version} · up {uptime}'**
+  String footer(String mode, String version, String uptime);
+
+  /// No description provided for @modeSim.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get modeSim;
+
+  /// No description provided for @modeReal.
+  ///
+  /// In en, this message translates to:
+  /// **'Real'**
+  String get modeReal;
+
+  /// No description provided for @simTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get simTitle;
+
+  /// No description provided for @simSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-lapse'**
+  String get simSpeed;
+
+  /// No description provided for @simTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank'**
+  String get simTank;
+
+  /// No description provided for @simEmptyTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty tank'**
+  String get simEmptyTank;
+
+  /// No description provided for @simFillTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill tank'**
+  String get simFillTank;
+
+  /// No description provided for @simLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow light'**
+  String get simLight;
+
+  /// No description provided for @simLightAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get simLightAuto;
+
+  /// No description provided for @simLightBright.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get simLightBright;
+
+  /// No description provided for @simLightDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get simLightDark;
+
+  /// No description provided for @simFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Fault'**
+  String get simFault;
+
+  /// No description provided for @simFaultNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get simFaultNone;
+
+  /// No description provided for @simFaultMoisture.
+  ///
+  /// In en, this message translates to:
+  /// **'Moisture'**
+  String get simFaultMoisture;
+
+  /// No description provided for @simFaultLightSat.
+  ///
+  /// In en, this message translates to:
+  /// **'Light sat.'**
+  String get simFaultLightSat;
+
+  /// No description provided for @simFaultLightOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Light open'**
+  String get simFaultLightOpen;
+
+  /// No description provided for @simButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Press refill button'**
+  String get simButton;
+
+  /// No description provided for @simDry.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry the soil'**
+  String get simDry;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The pot did not accept the change. Try again.'**
+  String get actionFailed;
+
+  /// No description provided for @historyComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyComingSoon;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
 }
 
 class _AppLocalizationsDelegate

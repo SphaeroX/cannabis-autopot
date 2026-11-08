@@ -1,0 +1,116 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'models.dart';
+
+/// Client for the pot's REST API v1 (docs/api.md). Pure Dart (also used by tool/ scripts).
+class ApiClient {
+  ApiClient(
+    this.baseUri, [
+    http.Client? client,
+    this.timeout = const Duration(seconds: 6),
+  ]) : _http = client ?? http.Client();
+
+  final Uri baseUri;
+  final Duration timeout;
+  final http.Client _http;
+
+  /// "autopot.local", "192.168.2.121" or a full "http://host:port" URL.
+  static Uri baseUriFor(String host) =>
+      host.contains('://') ? Uri.parse(host) : Uri(scheme: 'http', host: host);
+
+  Uri _uri(String path, [Map<String, String>? query]) =>
+      baseUri.replace(path: '/api/v1/$path', queryParameters: query);
+
+  Future<http.Response> _send(Future<http.Response> request) async {
+    try {
+      return await request.timeout(timeout);
+    } on TimeoutException {
+      throw const ApiException(ApiErrorKind.offline, 'timeout');
+    } on http.ClientException catch (e) {
+      throw ApiException(ApiErrorKind.offline, e.message);
+    } on Exception catch (e) {
+      throw ApiException(ApiErrorKind.offline, e.toString());
+    }
+  }
+
+  Map<String, dynamic> _object(http.Response r) {
+    try {
+      final decoded = jsonDecode(utf8.decode(r.bodyBytes));
+      if (decoded is Map<String, dynamic>) return decoded;
+    } on FormatException {
+      // fall through
+    }
+    throw ApiException(
+      ApiErrorKind.badResponse,
+      'HTTP ${r.statusCode}: not a JSON object',
+    );
+  }
+
+  T _parse<T>(http.Response r, T Function(Map<String, dynamic>) parse) {
+    if (r.statusCode == 409) {
+      throw const ApiException(ApiErrorKind.notInSimMode);
+    }
+    if (r.statusCode != 200) {
+      throw ApiException(ApiErrorKind.server, 'HTTP ${r.statusCode}');
+    }
+    try {
+      return parse(_object(r));
+    } on FormatException catch (e) {
+      throw ApiException(ApiErrorKind.badResponse, e.message);
+    }
+  }
+
+  static const _jsonHeaders = {'Content-Type': 'application/json'};
+
+  Future<PotStatus> getStatus() async =>
+      _parse(await _send(_http.get(_uri('status'))), PotStatus.fromJson);
+
+  Future<PotConfig> getConfig() async =>
+      _parse(await _send(_http.get(_uri('config'))), PotConfig.fromJson);
+
+  Future<ConfigPutResult> putConfig(Map<String, int> changes) async {
+    final r = await _send(
+      _http.put(
+        _uri('config'),
+        headers: _jsonHeaders,
+        body: jsonEncode(changes),
+      ),
+    );
+    if (r.statusCode == 200) {
+      final j = _object(r);
+      return ConfigPutResult(
+        saved: j['saved'] == true,
+        restartRequired: j['restart_required'] == true,
+      );
+    }
+    if (r.statusCode == 400) {
+      final j = _object(r);
+      final fields = (j['fields'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(FieldError.fromJson)
+          .toList();
+      return ConfigPutResult(saved: false, errors: fields);
+    }
+    throw ApiException(ApiErrorKind.server, 'HTTP ${r.statusCode}');
+  }
+
+  Future<SimState> getSim() async =>
+      _parse(await _send(_http.get(_uri('sim'))), SimState.fromJson);
+
+  /// Returns the number of accepted commands.
+  Future<int> putSim(SimChange change) async {
+    final r = await _send(
+      _http.put(
+        _uri('sim'),
+        headers: _jsonHeaders,
+        body: jsonEncode(change.toJson()),
+      ),
+    );
+    return _parse(r, (j) => j['accepted'] as int? ?? 0);
+  }
+
+  void close() => _http.close();
+}

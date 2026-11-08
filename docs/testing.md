@@ -89,6 +89,11 @@ PowerShell or the editor. If `flutter test` cannot delete `build\unit_test_asset
 after a Gradle build), remove that folder and run again. Debug APK:
 `cd app && flutter build apk --debug`.
 
+**App against a real pot (sim mode):** `cd app && dart run tool/smoke_api.dart autopot.local`
+(API client), `AUTOPOT_HOST=autopot.local flutter test test/board` (status page and sim panel
+on live data; skipped without the variable). App unit/widget tests use the shared fixtures
+in `tests/api/`.
+
 **Security-1 reference vector:** `~/.platformio/penv/.espidf-6.1.0/Scripts/python.exe
 app/tool/gen_security1_vector.py` regenerates `app/test/setup/security1_vector.json`
 (ESP-IDF's Python ships `cryptography`).

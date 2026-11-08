@@ -154,6 +154,17 @@
   their 0x2901 user descriptors, write-then-read per exchange, MTU 512 on Android).
   The security-1 implementation is checked against a vector generated with the ESP-IDF
   Python and Espressif's algorithm (`app/tool/gen_security1_vector.py`).
+- **Status and discovery (Task 18):** `lib/api/` (pure Dart: `models.dart` strict typed
+  parsing, `api_client.dart` on `http`, `discovery.dart` mDNS browse of `_autopot._tcp`
+  → SRV → A record), `lib/status/` (`StatusController` polls every 5 s while visible, loads
+  the config once and the sim state in sim mode; `StatusPage`: header with connection line
+  and chips, alert banners, moisture ring with threshold tick and next action, 2 × 2 tiles),
+  `lib/sim/sim_panel.dart` (time-lapse ×1/×60/×600/×3600, empty/fill tank, light override,
+  faults, dry soil, refill button), `lib/home/` (`ConnectPage`: discovery list, manual
+  address, "set up a new pot"; `HomeShell`: Status / History / Settings tabs).
+  Android holds a Wi-Fi multicast lock while browsing (`MainActivity.kt`, channel
+  `autopot/multicast`). `multicast_dns` cannot start on Windows (socket option error
+  10042), so discovery is only checked on the phone.
 - **Android build:** BLE/location permissions and cleartext HTTP in `AndroidManifest.xml`;
   `android/build.gradle.kts` compiles all library plugins against API 36 (flutter_blue_plus
   1.34.5 targets 33, its AndroidX dependencies need ≥ 34).

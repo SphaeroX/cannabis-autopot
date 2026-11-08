@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'api/discovery.dart';
 import 'core/app_prefs.dart';
+import 'home/connect_page.dart';
+import 'home/home_shell.dart';
 import 'l10n/app_localizations.dart';
 import 'setup/ble_driver.dart';
-import 'setup/setup_page.dart';
 import 'ui/theme.dart';
 
 /// Root widget: themes, localisation, and the choice between "connect / set up" and the
@@ -13,14 +15,15 @@ class AutopotApp extends StatelessWidget {
     super.key,
     required this.prefs,
     required this.bleDriver,
+    required this.discovery,
     this.home,
   });
 
   final AppPrefs prefs;
   final BleSetupDriver bleDriver;
+  final PotDiscovery discovery;
 
-  /// Builds the main screen for a known pot (injected so later tasks and tests can supply
-  /// the full tab shell).
+  /// Main screen for a known pot; defaults to [HomeShell].
   final Widget Function(BuildContext context, String host)? home;
 
   @override
@@ -36,50 +39,18 @@ class AutopotApp extends StatelessWidget {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: prefs.host == null
-            ? _NoPotPage(prefs: prefs, bleDriver: bleDriver)
-            : (home?.call(context, prefs.host!) ??
-                  _PlaceholderHome(prefs: prefs)),
-      ),
-    );
-  }
-}
-
-class _NoPotPage extends StatelessWidget {
-  const _NoPotPage({required this.prefs, required this.bleDriver});
-  final AppPrefs prefs;
-  final BleSetupDriver bleDriver;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.connectTitle)),
-      body: Center(
-        child: FilledButton(
-          key: const Key('open-setup'),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => SetupPage(
-                driver: bleDriver,
-                onDone: (host) {
-                  prefs.setHost(host);
-                  Navigator.of(context).popUntil((r) => r.isFirst);
-                },
+            ? ConnectPage(
+                prefs: prefs,
+                discovery: discovery,
+                bleDriver: bleDriver,
+              )
+            : KeyedSubtree(
+                key: ValueKey(prefs.host),
+                child:
+                    home?.call(context, prefs.host!) ??
+                    HomeShell(host: prefs.host!, prefs: prefs),
               ),
-            ),
-          ),
-          child: Text(l.connectSetupNew),
-        ),
       ),
     );
   }
-}
-
-class _PlaceholderHome extends StatelessWidget {
-  const _PlaceholderHome({required this.prefs});
-  final AppPrefs prefs;
-
-  @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: Center(child: Text(prefs.host ?? '')));
 }
