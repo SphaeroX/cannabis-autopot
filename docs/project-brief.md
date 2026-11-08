@@ -54,8 +54,8 @@ Behaviour details: [control-loop.md](control-loop.md). Parts, pins, geometry:
 - **Board verification:** motor driver IC, current rating (3 A pump inrush), supply rail
   of M1/M2, exact M1/M2 GPIOs, board size. Measure on the real board.
 - **Final pin map:** after the board check.
-- **Electronics housing:** the legacy bulge does not fit the UNO-format board. Shape and position are decided in CAD.
-- **Final CAD dimensions:** the start values in [hardware.md](hardware.md) still have to be confirmed.
+- ~~**Electronics housing**~~ — decided in Task 05: box hooked over the pot rim, see [hardware.md](hardware.md).
+- ~~**Final CAD dimensions**~~ — modelled in Tasks 02–05 (`cad/autopot.sc`, table in [hardware.md](hardware.md)); confirmed by the combined print test at the end of Task 05.
 - **Measurement history storage:** on the device (flash ring buffer), only in the app, or both.
 - **App state management and packages:** BLE, mDNS, charts. Decided when the app is created.
 - **Calibration values** and light thresholds: measured with the real substrate and grow light.

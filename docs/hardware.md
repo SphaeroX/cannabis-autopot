@@ -73,7 +73,7 @@ authoritative once it exists; update this table when it changes.
 | Drip ring | Ø ≤ 105 mm, 8–12 holes pointing down/inward | **Modelled:** hollow ring Ø 108 outer / 92 inner × 8, 10 holes Ø 1.5 straight down on r = 50, barb up at +Y; lies on the soil (z = 291) |
 | Sensor | electrode centre 75 mm deep, r ≈ 55 mm | ≈ 88 mm deep, r ≈ 64 mm, outside the ring |
 
-### Modelled parts (Tasks 02–04)
+### Modelled parts (Tasks 02–05)
 
 Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Exports in
 `cad/export/`: STEP in assembly position, STL already turned into print orientation.
@@ -87,8 +87,12 @@ Design file: `cad/autopot.sc` (SolidCraft, all sizes are named parameters). Expo
 | `soil_pot` | Ø 159.8 × 181.8, wall 1.3, floor 1.8 with 78 drain holes Ø 3 (8/16/24/30 on circles r ≈ 20/38/56/72); collar 12 mm × 2.6 wall with 8 × Ø 4 LST holes; sensor cable notch 6 × 8 at the rim (−X side) | floor on the bed |
 | `drip_ring` | hollow ring Ø 108 / 92 × 8, walls 1.3 / 1.2, 10 × Ø 1.5 drip holes down, barb Ø 3.6 / 2.0 × 10 up for the 3 × 5 tube | flat, barb up |
 | `pump_holder` | hooks over the pot rim at +Y (arc leg r 75–77 inside the collar, 0.3 mm play); plate 54 × 60 × 3 at 23 mm from the pot wall with motor hole Ø 34 and 2 × Ø 2.5 holes (M3 self-tapping) 43.8 apart; strut to the pot wall below. Pump: motor through the plate toward the pot, head outside, hose block up | on its side (54 mm tall) |
+| `electronics_housing` | box 37.9 × 60 × 109.3 at −X, hooks over the rim (top wall 2.0 = hook arm, arc leg r 75–77), top flush with the rim; board standing, components outward, DC/USB edge up; 4 standoffs Ø 6 × 5 with Ø 2.5 holes on the measured hole pattern; DC opening Ø 12 and USB-C opening 14 × 8 in the top wall; Ø 8 × 7 cable hole in the back wall behind the pot's sensor notch; bottom slot 30 × 10 (cables + vent); peg Ø 4 on the −Y side for the air pump eyelet | upside down (top wall on the bed) |
+| `housing_lid` | plate 60 × 109.3 × 1.3 with 4 mm push-in lip (0.2 mm play); button hole Ø 12.2 and two LED holes Ø 5.1 (red −Y, green +Y) in a row 11 mm above the inner floor, below the board | plate on the bed |
+| `sensor_holder` | sleeve 8.6 × 26.6 at r = 64, angle 215°, hooks over the rim; pocket 6 × 24 × 35 for the sensor electronics, open at the bottom, sensor top stops at z = 271; cable channel 5 × 10 up through the arm. Electrode centre 88 mm below the soil surface (assumes 98 mm sensor, electrode centre 30 mm above the tip ⚠) | upside down (arm on the bed) |
+| `light_sensor_clip` | hooks over the rim at −Y (270°); pocket 11.2 × 8.4 × 3 facing up for the ALS-PT19 breakout, cable slot outward | on its side (16 mm tall) |
 
-**Layout around the pot:** fill spout +X, pump holder and hose path +Y, sensor cable notch −X.
+**Layout around the pot:** fill spout +X, pump holder and hose path +Y, electronics housing and sensor cable notch −X, moisture sensor 215°, light sensor clip −Y.
 Water path: tank → suction hose down through the grid notch → up through the ring hole →
 outside the pot to the pump → over the rim to the drip-ring barb. The air hose takes the
 same ring hole and grid notch to the air stone. The pump reference body
@@ -106,10 +110,12 @@ Features carried over from the legacy design, each needing a redesign check in C
 - Light-sensor clip at the rim
 - Housing hole for the button and a window for the LEDs
 
-**Electronics housing:** the legacy side bulge (60 × 40 mm) was sized for a custom PCB and
-**cannot hold the ESP-DO board** (53.2 × 83.45 mm measured, plus plugged jumper wires). The housing for
-the board is an open CAD decision. It must sit fully above the water level, keep the PCB
-antenna clear of the wet substrate, and provide USB-C/DC-jack access.
+**Electronics housing (decided in Task 05):** a separate box hooked over the pot rim at −X
+(`electronics_housing` + `housing_lid`, see the table above). It sits far above the water
+level (bottom at z ≈ 209, max water at z ≈ 85). The board stands with the DC/USB edge up, so
+the PCB antenna is the highest part (z ≈ 302–314, above the soil surface at z = 291) and the
+plugs enter from the top. The refill button and both LEDs sit in the lid below the board.
+The moisture-sensor cable runs through the pot's rim notch straight into the back wall.
 
 ---
 Maintenance: update immediately when pins, parts or CAD dimensions change.

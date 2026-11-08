@@ -62,7 +62,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
   - Task 04: Pumpe saugt aus dem Tank, Tropfring verteilt gleichmäßig, an der Wand läuft kein Wasser herunter.
   - Task 05: Board, Taster und LEDs passen; USB-C und DC sind steckbar; der Sensor sitzt in der vorgesehenen Tiefe.
 - Fällt die Druckprüfung durch, werden die Korrekturen hier eingearbeitet und die betroffenen Exporte neu erzeugt.
-- `docs/hardware.md` beschreibt das Gehäuse. In `docs/project-brief.md` sind die beiden CAD-Entscheidungen als erledigt markiert.
+- `docs/hardware.md` beschreibt das Gehäuse. In `docs/project-brief.md` sind die beiden CAD-Entscheidungen als erledigt markiert. ✓ (2026-11-08)
 
 ## Offene Fragen / Annahmen
 
@@ -73,6 +73,35 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 ## Notizen zu diesem Task
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
+
+### Konzept (2026-11-08)
+
+- **Gehäuse an −X**, über den Topfrand gehängt (Deckwand = Hakenarm, Bogenbein wie beim Pumpenhalter), Oberkante bündig mit dem Rand. Board steht senkrecht, Bauteile nach außen, DC/USB-Kante oben → Antenne liegt am höchsten (z 302–314, Erdoberfläche 291) und die Stecker kommen von oben. Die Sensorkabel-Kerbe im Topfrand trifft ein Loch in der Rückwand.
+- **Belüftung/Spritzschutz** (offene Frage): einfach gehalten. Schlitz unten (Kabel + Kondenswasser ab), oben die Steckeröffnungen als Abzug. Keine Dichtung; das Gehäuse sitzt außen am Topf, Gießwasser kommt nur innen über den Tropfring.
+- **Deckel** vorne, Stecklippe; Taster und LEDs unten im Deckel, wo hinter dem Board Platz ist (Tasterkörper ~20 mm tief).
+- **Feuchtesensor:** Hülse bei 215° schützt die Sensorelektronik in der Erde, Sensor wird von unten eingeschoben bis zum Anschlag (Oberkante z 271), Kabel nach oben. Annahme Sensorlänge 98 mm, Elektrodenmitte 30 mm über der Spitze ⚠ (Sensor noch nicht gekauft).
+- **Lichtsensor-Clip** bei −Y auf dem Rand, Tasche nach oben.
+- **Luftpumpe:** hängt mit ihrer Öse an einem Zapfen an der −Y-Seite des Gehäuses.
+- Druckausrichtung: Gehäuse kopfüber (Deckwand auf dem Bett, Boden wird eine 38-mm-Brücke mit Schlitz), Deckel flach, Sensorhülse kopfüber, Clip auf der Seite. STL sind bereits so gedreht.
+
+### Messwerte (SolidCraft, 2026-11-08)
+
+| Teil | Volumen | Bounding Box (mm) | Masse PETG ≈ |
+|---|---|---|---|
+| `electronics_housing` | 28 136 mm³ (Rechnung ≈ 28 131) | x −118,3…−68,7, y −40…30 (inkl. Zapfen), z 209,1–318,3 | 36 g |
+| `housing_lid` | 12 701 mm³ (Rechnung 12 701) | 60 × 109,3 × 5,3 | 16 g |
+| `sensor_holder` | 12 723 mm³ (Rechnung ≈ 12 675) | z 236–318,3, bei 215° | 16 g |
+| `light_sensor_clip` | 1 141 mm³ (Rechnung ≈ 1 144) | 16 × 18,4 × 17,3 | 1,5 g |
+
+- **Board-Referenz** (`cad/reference/esp_do_board.step`) im Gehäuse eingesetzt (`ref_board`): `inspect.interference` Board ↔ Gehäuse = 0 Überschneidungen. Board-Löcher vs. Abstandshalter (y/z): (19,09/247,61) vs (19,1/247,65), (−8,86/247,80) vs (−8,9/247,85), (24,41/299,65) vs (24,4/299,65), (−23,82/298,68) vs (−23,8/298,65) → alle < 0,05 mm. DC-Buchse (−94,38/18,8) vs. Öffnung (−94,4/18,8). Innenraum 57,4 × 36,6 × 106 ≥ Board 53,2 × 83,45 + 30 mm Kabelraum + 20 mm unten ✓.
+- Gehäuseunterkante z 209,1 > Max-Wasserlinie z 84,8 ✓.
+- Sensor-Elektrodenmitte: Oberkante 271 − 98 + 30 = z 203 = Erdoberfläche 291 − 88 ✓.
+- `check_parameters {D_out: 150, soil_h: 120, sens_depth: 80}`: keine Fehler.
+- Bild: `docs/img/cad-housing.png`.
+
+### Stand
+
+Konstruktion aller Teile (Tasks 02–05) ist fertig. **Offen: die gesammelte Druckprüfung durch den Nutzer** (siehe Akzeptanzkriterien). Bis dahin bleibt dieser Task als `RUN_` liegen.
 
 ## Abschluss-Checkliste
 
