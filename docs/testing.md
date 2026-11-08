@@ -50,6 +50,10 @@ The first native build per session takes about a minute; later runs are faster.
 cannot parse the GCC 15 headers of the ESP-IDF 6.1 toolchain ("syntax error" in
 `c++config.h`).
 
+**Bench builds with extra defines:** `PLATFORMIO_BUILD_FLAGS=-D<NAME> ../.venv/Scripts/pio.exe run -e esp32dev -t upload`
+(bash syntax). Used flags: `AUTOPOT_BENCH_INVALID_CONFIG` writes `pump_max_run_s=999` to NVS
+at boot to exercise the config fallback. Reflash a normal build afterwards.
+
 ## Which tests to run
 
 - Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.

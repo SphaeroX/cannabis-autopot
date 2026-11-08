@@ -35,6 +35,36 @@ The values here are defaults from the legacy research, not measurements.
 | Light sensor implausible | no day/night change in 24 h, or saturated | alarm. Default fallback (`light_gate_failsafe = time_window`): water in a configured dark window. Alternative: `block` |
 | Light sensor open circuit | reads 0 V = "dark" | watering stays allowed (fail-safe for the plant) |
 
+## Configuration keys (NVS)
+
+Defined once in `firmware/lib/config/config.cpp` (`config_fields()`), stored as `i32` in
+the NVS namespace `autopot`. A key that is not stored uses its default. An out-of-range
+stored value falls back to the default, is logged at boot and erased from NVS. "Assumed"
+values are estimates until the real sensors and pumps are measured (Tasks 23/24).
+
+| Key | Default | Range | Unit | Meaning |
+|---|---|---|---|---|
+| `op_mode` | 0 (`sim`) | 0–1 | enum | 0 = simulation, 1 = real hardware |
+| `moist_dry_mv` | 2600 | 500–3300 | mV | calibration dry point (sensor in air), assumed |
+| `moist_wet_mv` | 1200 | 300–3000 | mV | calibration wet point (watered substrate), assumed |
+| `moist_thr_mv` | 1900 | 300–3300 | mV | water when the median is above this (dry = high mV), assumed |
+| `moist_hyst_mv` | 120 | 20–500 | mV | hysteresis against flapping |
+| `moist_samples` | 15 | 5–31 | count | samples per measurement (median) |
+| `sens_min_mv` | 100 | 0–1000 | mV | below: moisture sensor fault |
+| `sens_max_mv` | 2900 | 2000–3300 | mV | above: moisture sensor fault |
+| `settle_s` | 900 | 60–3600 | s | wait for the wet front before re-measuring |
+| `cycle_s` | 1800 | 300–86400 | s | interval between regular measurements, assumed |
+| `light_dark_pct` | 30 | 5–90 | % | "dark" = below this share of the rolling 24 h maximum |
+| `light_confirm` | 2 | 1–10 | count | consecutive dark readings needed |
+| `light_failsafe` | 0 (`time_window`) | 0–1 | enum | 0 = water in a configured window, 1 = block |
+| `pump_max_run_s` | 30 | 1–30 | s | hard cap per pump run; **30 s is a firmware ceiling** (owner, Task 07), the config can only lower it |
+| `pump_flow_mlmin` | 120 | 10–500 | ml/min | pump delivery rate, from [research/pumps.md](research/pumps.md), measured in Task 24 |
+| `portion_ml` | 50 | 5–500 | ml | water per portion (50 ml ≈ 25 s at 120 ml/min, below the 30 s cap) |
+| `air_on_min` | 15 | 0–120 | min | air pump on time per period, assumed |
+| `air_off_min` | 45 | 1–1440 | min | air pump off time; ≥ 1 so it never runs continuously |
+
+Fields for later tasks (e.g. the failsafe time window, Task 09) are added to the same table.
+
 ## Air pump
 
 - Runs on a configurable duty cycle (on/off minutes). It never runs continuously by default.

@@ -41,8 +41,11 @@
 
 ## Practices
 
-- Config defaults (thresholds, delays) are defined once in firmware, persisted in NVS and
-  validated on load. Invalid stored values fall back to the defaults and are logged.
+- Config defaults (thresholds, delays) are defined once in firmware (`config_fields()` in
+  `firmware/lib/config/config.cpp`), persisted in NVS and validated on load. Invalid stored
+  values fall back to the defaults, are logged and erased (unset key = default). Defaults
+  are not written to NVS, so a firmware update with new defaults applies to unset keys.
+  Every key is listed in `docs/control-loop.md`; a native test enforces ≤ 15 characters.
 - Safety first for actuators: the pump defaults to OFF at boot and after any fault. A
   watchdog or maximum runtime caps every pump run.
 - Secrets: never in source, logs, REST responses or commits. Bench defaults come only from `.env`.

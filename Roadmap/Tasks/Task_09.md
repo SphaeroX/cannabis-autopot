@@ -57,6 +57,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 ## Offene Fragen / Annahmen
 
+- Aus Task 07: Config-Felder `light_dark_pct`, `light_confirm`, `light_failsafe` existieren; neue Felder (Zeitfenster, absolute Grenzen) in `kFields` in `firmware/lib/config/config.cpp` ergänzen und `kConfigFieldCount` erhöhen.
 - Absolute Fallback-Grenzen haben noch keine Werte. Annahme: Platzhalter-Defaults; die Kalibrierung erfolgt in Task 23 mit dem echten Grow-Light.
 - Zeitfenster-Format (Start/Ende in lokaler Zeit): Woher kommt die Uhrzeit vor SNTP? Annahme: Ohne gültige Uhrzeit gilt der Failsafe als nicht verfügbar und es wird nach Modus `block` verfahren. Mit Task 14 (SNTP) erneut prüfen.
 

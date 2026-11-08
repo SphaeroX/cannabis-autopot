@@ -72,23 +72,27 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- **Nutzerentscheidung 2026-11-08:** harte Maximallaufzeit der Pumpe **30 s**. Umgesetzt als Firmware-Obergrenze `kPumpRuntimeCeilingS = 30`; `pump_max_run_s` (Bereich 1–30, Default 30) kann sie nur verkleinern.
+- **Annahmen (in `docs/control-loop.md` als "assumed" markiert):** Kalibrierung trocken 2600 / nass 1200 mV, Schwelle 1900 mV, Zyklus 30 min, Luftpumpe 15 min an / 45 min aus, Fördermenge 120 ml/min, Portion 50 ml (≈ 25 s, passt unter 30 s).
+- **Tests:** 17 native Tests in `firmware/test/test_config/`, zuerst rot (Header fehlte), dann grün; Fake `firmware/test/support/fake_config_store.h`. Gesamt 27 Tests grün.
+- **On-Target (2026-11-08, COM3):** Flash → Boot → Reboot: identische Config im Log (`0 of 18 keys stored`, alle Defaults, `mode: sim`, `hard max runtime 30000 ms`). Bench-Build mit `AUTOPOT_BENCH_INVALID_CONFIG`: Log `config: pump_max_run_s=999 out of range, using default 30 (key erased)`. Danach normaler Build: wieder `0 of 18 keys stored`, keine Warnung (Key wurde gelöscht).
+- Build, `clang-format --dry-run --Werror`, `pio check` sauber.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `firmware/lib/config/` mit `Config` (18 `int32_t`-Felder, Enums per Accessor `operating_mode()`, `light_failsafe()`), Feldtabelle `config_fields()` (Key, Member-Pointer, Bereich, Default, Einheit), `sanitize_config`, `load_config`, `save_config`, Interface `ConfigStore` (read/write/erase/commit). NVS-Adapter `src/nvs_config_store.*`, Laden und Loggen in `app_main`, `PumpSafety` wird mit `pump_max_run_ms()` erzeugt. Abweichung: Defaults werden **nicht** in NVS geschrieben (unset = Default), ungültige gespeicherte Werte werden nach dem Fallback **gelöscht**.
+- **Learnings & Stolpersteine:** Ein Datenmember und eine Methode dürfen nicht gleich heißen; deshalb heißt das Feld `light_fs`, der NVS-Key bleibt `light_failsafe`. Test-Includes aus `test/support/` per relativem Pfad (`../support/…`); PlatformIOs LDF findet `lib/config` darüber trotzdem. Bench-Defines gehen per `PLATFORMIO_BUILD_FLAGS` ohne Änderung an `platformio.ini`.
+- **Wichtige Entscheidungen und ihre Gründe:** Alle Felder `int32_t` (1:1 auf NVS-`i32`, eine generische Tabelle statt Code pro Feld). 30 s als Compile-Zeit-Obergrenze, damit auch eine falsche App/REST-Eingabe die Pumpe nie länger laufen lässt. Ungültige Werte löschen statt Default schreiben, damit spätere Default-Änderungen wirken.
+- **Auswirkungen auf Folge-Tasks:** Neue Felder (z. B. Failsafe-Zeitfenster in Task 09, "klarer Anstieg" in Task 11) in `kFields` ergänzen, `kConfigFieldCount` erhöhen, Tabelle in `docs/control-loop.md` nachziehen; die Tests prüfen Key-Länge und Eindeutigkeit automatisch. Task 08 nutzt `moist_*`, `sens_*`, `moist_samples` (Plausibilität trocken > nass gehört dorthin, `sanitize_config` prüft nur Einzelbereiche). Task 10: Portion → Laufzeit über `pump_flow_mlmin`; größer als `pump_max_run_s` muss in mehrere Läufe geteilt werden. Task 13 wählt über `operating_mode()`. Task 15/19 schreiben über `save_config` (lehnt ungültige Configs ab).
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_config`. Bench-Fallback: `PLATFORMIO_BUILD_FLAGS=-DAUTOPOT_BENCH_INVALID_CONFIG ../.venv/Scripts/pio.exe run -e esp32dev -t upload --upload-port COM3`, danach normalen Build flashen. Boot-Log per pyserial lesen (RTS-Puls), siehe Task 06.

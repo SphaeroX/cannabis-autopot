@@ -1,7 +1,11 @@
 #include "board_pins.h"
+#include "config.h"
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "nvs_config_store.h"
+#include "nvs_flash.h"
+#include "pump_safety.h"
 
 namespace {
 
@@ -67,6 +71,48 @@ void log_bench_defaults() {
              has_telegram ? "present" : "absent");
 }
 
+// Initialises the default NVS partition. A full or format-changed partition is erased and
+// re-initialised (config falls back to defaults, which is safe).
+void init_nvs() {
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_LOGW(TAG, "NVS partition unusable (%s), erasing", esp_err_to_name(err));
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
+}
+
+// Loads the control config from NVS and logs it (no secrets are part of Config).
+autopot::Config load_config_from_nvs() {
+    autopot::NvsConfigStore store;
+    if (store.open() != ESP_OK) {
+        ESP_LOGE(TAG, "config: NVS not available, using defaults");
+        return autopot::default_config();
+    }
+#if defined(AUTOPOT_BENCH_INVALID_CONFIG)
+    // Bench-only (Task 07 check): store an out-of-range value to exercise the fallback.
+    store.write_i32("pump_max_run_s", 999);
+    store.commit();
+    ESP_LOGW(TAG, "bench: wrote invalid pump_max_run_s=999");
+#endif
+    const autopot::LoadResult result = autopot::load_config(store);
+    for (size_t i = 0; i < result.report.fallback_count; ++i) {
+        const autopot::Fallback& fallback = result.report.fallbacks[i];
+        ESP_LOGW(TAG, "config: %s=%ld out of range, using default %ld (key erased)", fallback.key,
+                 static_cast<long>(fallback.rejected_value),
+                 static_cast<long>(fallback.used_value));
+    }
+    ESP_LOGI(TAG, "config: %u of %u keys stored, others default",
+             static_cast<unsigned>(autopot::kConfigFieldCount - result.missing_count),
+             static_cast<unsigned>(autopot::kConfigFieldCount));
+    for (const autopot::ConfigField& field : autopot::config_fields()) {
+        ESP_LOGI(TAG, "config: %-15s = %ld %s", field.key,
+                 static_cast<long>(result.config.*field.member), field.unit);
+    }
+    return result.config;
+}
+
 }  // namespace
 
 extern "C" void app_main() {
@@ -78,4 +124,14 @@ extern "C" void app_main() {
     ESP_LOGI(TAG, "pumps OFF: watering pump M2 (GPIO%d) and air pump M1 (GPIO%d) driven LOW",
              autopot::pins::kPumpIn1, autopot::pins::kAirPumpIn1);
     log_bench_defaults();
+
+    init_nvs();
+    const autopot::Config config = load_config_from_nvs();
+    ESP_LOGI(TAG, "mode: %s",
+             config.operating_mode() == autopot::OperatingMode::kSim ? "sim" : "real");
+
+    const autopot::PumpSafety pump_safety(config.pump_max_run_ms());
+    ESP_LOGI(TAG, "pump safety: hard max runtime %lu ms, pump %s",
+             static_cast<unsigned long>(pump_safety.max_runtime_ms()),
+             pump_safety.is_on(0) ? "ON" : "OFF");
 }

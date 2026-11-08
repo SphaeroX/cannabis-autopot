@@ -38,7 +38,11 @@
     - OTA (`esp_https_ota`, two OTA slots)
 
     Adapters talk to the core through small interfaces (time source, sensor reader,
-    pump driver, notifier), so the core can be tested with fakes.
+    pump driver, notifier, config store), so the core can be tested with fakes.
+  - Components so far: `lib/pump_safety/` (hard runtime cap), `lib/config/` (config
+    struct, field table, validation, load/save via the `ConfigStore` interface). Adapter
+    `src/nvs_config_store.*` implements `ConfigStore` on NVS; `app_main` initialises NVS
+    (erases and re-inits on `NO_FREE_PAGES`/`NEW_VERSION_FOUND`), loads and logs the config.
 - **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat
   id go through a custom provisioning endpoint or the REST API, and are stored in NVS.
   After provisioning, release the BT memory, because classic ESP32 RAM is tight with

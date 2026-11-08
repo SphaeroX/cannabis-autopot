@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–06 erledigt (CAD abgeschlossen, Druckprüfung beim Nutzer; Firmware-Skeleton läuft auf dem Board). Nächster Task: 07 (Konfiguration und NVS).
+Stand: 2026-11-08 – Tasks 01–07 erledigt (CAD abgeschlossen, Druckprüfung beim Nutzer; Firmware lädt die Config aus NVS auf dem Board). Nächster Task: 08 (Feuchtemessung und Kalibrierung).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -24,7 +24,7 @@ Stand: 2026-11-08 – Tasks 01–06 erledigt (CAD abgeschlossen, Druckprüfung b
 | 04 | Tropfring und Pumpen-/Schlauchführung | erledigt |
 | 05 | Elektronikgehäuse und Sensorhalter | erledigt |
 | 06 | Firmware-Durchstich | erledigt |
-| 07 | Konfiguration und NVS | offen |
+| 07 | Konfiguration und NVS | erledigt |
 | 08 | Feuchtemessung und Kalibrierung | offen |
 | 09 | Light-Gate | offen |
 | 10 | Gießzyklus und Luftpumpe | offen |
@@ -85,4 +85,5 @@ Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkung
 - **Refill-Taster (entschieden 2026-11-08):** eigener 12-mm-Einbautaster in der Gehäusewand. Der Board-Taster ist Reset (EN), nicht als Eingang lesbar, und ein Neustart sieht auf dem klassischen ESP32 aus wie ein Power-On. Der Nutzer hat zugestimmt.
 - **[Task 05] Druckprüfung offen:** Tasks 02–05 wurden ohne Probedruck abgeschlossen (Nutzerentscheidung). Der Nutzer druckt alles in schwarzem PETG. Zu prüfen: Tank dicht, Deckel und Belüftung, Ring-Lippe und Topf-Sitz, Blähton hält, Schlauchwege, Board/Taster/LEDs passen, Stecker von unten steckbar, Luftpumpe hängt frei. Befunde → Korrektur in `cad/autopot.sc`; spätestens in Task 25 abhaken.
 - **[Task 06] Erster Flash bestätigt:** USB-UART ist ein CH340 (Windows braucht den WCH-Treiber CH341SER, Board = COM3). Flash ist **8 MB**, die Firmware nutzt bisher nur 4 MB (Warnung `Detected size(8192k) larger…` im Boot-Log). Für Verlauf (Task 20) und OTA (Task 22) die Flash-Größe in `sdkconfig` auf 8 MB stellen und eine eigene Partitionstabelle anlegen. Ein Reset über EN/RTS meldet `power-on`, nicht `external pin`. **Motorstecker laut Aufdruck: GPIO27/13 (DIP 1/2) = M2, GPIO4/2 (DIP 3/4) = M1** (umgekehrt zur alten Annahme). GPIO13 (blaue LED) hat nach Reset einen Pull-up und blitzt beim Booten. **Entscheidung (Nutzer): Pumpen nur vorwärts, DIP 1/3 ON, DIP 2/4 OFF**; Gießpumpe an M2 (GPIO27), Luftpumpe an M1 (GPIO4). Ein kleiner Vorwärts-Ruckler beim Boot ist akzeptiert (Prüfung mit echter Pumpe in Task 24). In der späteren Anleitung (Task 25) erwähnen.
+- **[Task 07] Pumpen-Maximallaufzeit 30 s** (Nutzerentscheidung) ist eine feste Firmware-Obergrenze (`kPumpRuntimeCeilingS`); die Config kann sie nur senken. Config-Keys stehen in `docs/control-loop.md`; ungesetzte Keys = Default, ungültige werden geloggt und gelöscht.
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).

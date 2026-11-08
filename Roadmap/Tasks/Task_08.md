@@ -62,6 +62,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 ## Offene Fragen / Annahmen
 
+- Aus Task 07: Kalibrier- und Grenzwerte liegen in `Config` (`moist_dry_mv`, `moist_wet_mv`, `moist_thr_mv`, `moist_hyst_mv`, `moist_samples`, `sens_min_mv`, `sens_max_mv`); `sanitize_config` prüft nur Einzelbereiche, die Plausibilität trocken > nass gehört hierher.
 - Die Fehlergrenzen 100/2900 mV sind Richtwerte und werden in Task 23 mit dem echten Sensor überprüft.
 - Ob mit Prozent oder mit mV-Schwellen geregelt wird: Annahme mV-Schwellen intern, Prozent für die Anzeige.
 
