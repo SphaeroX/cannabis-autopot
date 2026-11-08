@@ -61,6 +61,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 ## Offene Fragen / Annahmen
 
+- Aus Task 15: Das Board ist im Bench-Betrieb über `.env` im WLAN (`autopot.local`); TLS-Heap prüfen (verbunden ≈ 174 KB frei, App 1,29 MB). Die Alarmzustände stehen auch in `GET /api/v1/status`.
 - Aus Task 14: Token/Chat-ID liegen in NVS-Namespace `secrets` (`tg_token`, `tg_chat`), gesetzt über den BLE-Endpunkt `telegram`; Bench-Fallback `AUTOPOT_TELEGRAM_BOT_TOKEN`/`AUTOPOT_TELEGRAM_CHAT_ID`. `Notifier`-Implementierung ersetzt `LogNotifier` in `src/control_loop.cpp`.
 - Werte für Rate-Limit und Wiederholungsintervall: Annahme max. 6 pro Stunde, Wiederholung alle 12 h. Mit dem Nutzer bestätigen.
 - RAM-Engpass bei TLS: Wird der Heap knapp, Puffergrößen anpassen und das Ergebnis in `Roadmap/README.md` festhalten.
