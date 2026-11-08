@@ -1,0 +1,14 @@
+<!-- @dsCard group="Controls" height=230 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.NumberField, { label: 'Seconds', value: '30', unit: 's', helper: 'Allowed 5–60 s. Hard stop for every pump run.' }), h(A.NumberField, { id: 'nf-err', label: 'Seconds', value: '90', unit: 's', error: 'Allowed 5–60 s. The pot did not accept 90 s.' })
+  ));
+</script>
+</body>
+</html>

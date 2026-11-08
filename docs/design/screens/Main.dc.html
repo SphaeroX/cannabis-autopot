@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Autopot status</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopot/tokens.css">
+<link rel="stylesheet" href="ds/autopot/components/bundle.css">
+<script src="ds/autopot/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1a7a3b}a:hover{color:#14602e}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; min-height: 100vh; box-sizing: border-box; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); display: flex; flex-direction: column">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px; padding: 56px 16px 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">Autopot</h1>
+<div class="ap-caption" style="display: flex; align-items: center; gap: 6px; color: {{connColor}}">
+<x-import component-from-global-scope="Autopot.Icon" name="{{connIcon}}" size="{{14}}"></x-import>
+<span>{{conn}}</span>
+</div>
+</div>
+<x-import component-from-global-scope="Autopot.StatusChip" state="{{chip}}"></x-import>
+</div>
+<sc-if value="{{hasBanner}}" hint-placeholder-val="{{false}}">
+<x-import component-from-global-scope="Autopot.AlertBanner" kind="{{bannerKind}}" title="{{bannerTitle}}">{{bannerBody}}</x-import>
+</sc-if>
+<div style="opacity: {{dim}}">
+<x-import component-from-global-scope="Autopot.MoistureCard" value="{{moist}}" threshold="{{35}}" tone="{{ringTone}}" note="{{note}}" note-tone="{{noteTone}}" raw="{{raw}}"></x-import>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; opacity: {{dim}}">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<x-import component-from-global-scope="Autopot.MetricTile" label="{{t.label}}" value="{{t.value}}" caption="{{t.caption}}" icon="{{t.icon}}" tone="{{t.tone}}"></x-import>
+</sc-for>
+</div>
+<div style="opacity: {{dim}}">
+<x-import component-from-global-scope="Autopot.TrendCard" series="{{series}}" threshold="{{35}}" water-at="{{waterAt}}" muted="{{offline}}"></x-import>
+</div>
+<sc-if value="{{isSim}}" hint-placeholder-val="{{false}}">
+<section style="display: flex; flex-direction: column; gap: 16px; padding: 20px; background: var(--sim-soft); border: 1px solid var(--sim); border-radius: var(--radius-lg)">
+<div style="display: flex; align-items: center; gap: 8px">
+<span class="ap-fg-sim"><x-import component-from-global-scope="Autopot.Icon" name="flask" size="{{20}}"></x-import></span>
+<h2 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Simulation</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between"><span>Time-lapse</span><span class="ap-fg-sim" style="font-weight: 600">× 60</span></div>
+<x-import component-from-global-scope="Autopot.Slider" min="{{1}}" max="{{100}}" value="{{60}}" tone="sim" label="Time-lapse"></x-import>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span>Tank empty</span><span class="ap-caption">Moisture stops rising after watering</span></div>
+<x-import component-from-global-scope="Autopot.Switch" tone="sim" label="Tank empty"></x-import>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span>Sensor fault</span><span class="ap-caption">Moisture reading stuck at 0 mV</span></div>
+<x-import component-from-global-scope="Autopot.Switch" tone="sim" label="Sensor fault"></x-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span>Light</span>
+<x-import component-from-global-scope="Autopot.SegmentedControl" options="{{lightOpts}}" value="Auto" tone="sim" label="Simulated light"></x-import>
+</div>
+</section>
+</sc-if>
+<div style="opacity: {{btnDim}}">
+<x-import component-from-global-scope="Autopot.Button" variant="{{btnVariant}}" icon="{{btnIcon}}" block="{{true}}">{{btnLabel}}</x-import>
+</div>
+</div>
+<x-import component-from-global-scope="Autopot.NavBar" active="status"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screenState":{"editor":"enum","options":["day","night","empty","sim","offline"],"default":"day"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.props.screenState ?? 'day';
+    var base = [48,47,46,45,44,43,42,41,40,39,38,37,36,35,46,45,44,43,42,41,40,39,38,37,48];
+    var S = {
+      day: { chip: 'ok', conn: 'autopot.local · updated 5 s ago', moist: 48, ringTone: 'water', note: 'Waters below 35 % in the dark phase', noteTone: '', raw: '1 482 mV · median of 9',
+        series: base, waterAt: [0, 14], btnVariant: 'primary', btnLabel: 'Water now',
+        tiles: [['Light','Day','Lights off at 22:00','sun','sun'],['Tank','OK','Last refill 3 days ago','tank','water'],['Last watering','6 h ago','3 × 40 ml at 03:10','droplet','water'],['Air pump','Off','Next run in 12 min','wind','leaf']] },
+      night: { chip: 'watering', conn: 'autopot.local · updated 2 s ago', moist: 34, ringTone: 'water', note: 'Pumping 40 ml · portion 2 of 3', noteTone: 'water', raw: '1 690 mV · median of 9',
+        series: [48,47,46,45,44,43,42,41,40,39,38,37,36,35,34,34,35,36,36,36,35,35,34,34,34], waterAt: [0, 15, 16], btnVariant: 'secondary', btnLabel: 'Stop pump',
+        tiles: [['Light','Night','Watering window open','moon','sim'],['Tank','OK','Last refill 3 days ago','tank','water'],['Pump','Running','12 s of max 30 s','droplet','water'],['Air pump','On','5 of 25 min cycle','wind','leaf']] },
+      empty: { chip: 'alarm', conn: 'autopot.local · updated 3 s ago', moist: 29, ringTone: 'danger', note: 'No rise after 3 portions · pump blocked', noteTone: 'danger', raw: '1 870 mV · median of 9',
+        series: [40,39,38,37,36,35,34,33,33,32,32,31,31,30,30,30,29,29,29,29,29,29,29,29,29], waterAt: [12, 13, 14], btnVariant: 'secondary', btnLabel: 'Water anyway…',
+        banner: ['danger', 'Tank empty', 'Moisture did not rise after watering, so the pump is blocked. Refill the tank, then press the refill button on the pot.'],
+        tiles: [['Light','Night','Watering window open','moon','sim'],['Tank','Empty','Alarm sent via Telegram','tank','danger'],['Last watering','2 h ago','No effect measured','droplet','danger'],['Air pump','Off','Paused while blocked','wind','muted']] },
+      sim: { chip: 'sim', conn: 'autopot.local · pumps never switched', moist: 41, ringTone: 'sim', note: 'Simulated plant · 1 h = 1 min', noteTone: 'sim', raw: '1 560 mV (simulated)',
+        series: [48,45,42,39,36,34,48,46,43,40,37,35,47,45,42,39,36,34,48,46,44,42,41,41,41], waterAt: [6, 12, 18], btnVariant: 'primary', btnLabel: 'Water now',
+        tiles: [['Light','Day','Auto · sim clock 14:20','sun','sun'],['Tank','OK','Simulated','tank','water'],['Last watering','4 h ago','Sim time · 3 × 40 ml','droplet','water'],['Air pump','Off','Next run in 3 min','wind','leaf']] },
+      offline: { chip: 'offline', conn: 'Not reachable · last data 14 min ago', moist: 47, ringTone: 'muted', note: 'Last known value', noteTone: '', raw: '1 495 mV · 14 min ago',
+        series: base, waterAt: [0, 14], btnVariant: 'primary', btnLabel: 'Water now',
+        banner: ['warning', 'Pot not reachable', 'Check that your phone is on the same Wi-Fi as the pot. Alarms still arrive via Telegram.'],
+        tiles: [['Light','Day','Last known','sun','sun'],['Tank','OK','Last known','tank','water'],['Last watering','6 h ago','3 × 40 ml at 03:10','droplet','water'],['Air pump','—','Unknown','wind','muted']] }
+    };
+    var d = S[s] || S.day, off = s === 'offline';
+    return {
+      theme: this.props.theme ?? 'dark',
+      chip: d.chip, conn: d.conn, connIcon: off ? 'wifi-off' : 'wifi', connColor: off ? 'var(--danger)' : 'var(--ink-muted)',
+      hasBanner: !!d.banner, bannerKind: d.banner ? d.banner[0] : 'danger', bannerTitle: d.banner ? d.banner[1] : '', bannerBody: d.banner ? d.banner[2] : '',
+      moist: d.moist, ringTone: d.ringTone, note: d.note, noteTone: d.noteTone || undefined, raw: d.raw,
+      tiles: d.tiles.map(function (t) { return { label: t[0], value: t[1], caption: t[2], icon: t[3], tone: t[4] }; }),
+      series: d.series, waterAt: d.waterAt, offline: off, dim: off ? 0.45 : 1,
+      isSim: s === 'sim', lightOpts: ['Auto', 'Day', 'Night'],
+      btnVariant: d.btnVariant, btnLabel: d.btnLabel, btnIcon: 'droplet', btnDim: off ? 0.4 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

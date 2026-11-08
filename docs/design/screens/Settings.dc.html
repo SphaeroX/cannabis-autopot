@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Autopot settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopot/tokens.css">
+<link rel="stylesheet" href="ds/autopot/components/bundle.css">
+<script src="ds/autopot/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1a7a3b}a:hover{color:#14602e}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="position: relative; width: 390px; min-height: 100vh; {{rootClip}} box-sizing: border-box; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); display: flex; flex-direction: column">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding: 56px 16px 32px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">Settings</h1>
+<span class="ap-caption">Changes are sent to the pot when you save</span>
+</div>
+<x-import component-from-global-scope="Autopot.SettingsGroup" title="Appearance">
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Theme" caption="System follows your phone setting" chevron="{{false}}"></x-import>
+<div class="ap-pad">
+<x-import component-from-global-scope="Autopot.SegmentedControl" options="{{themeOpts}}" value="{{themeChoice}}" label="Theme"></x-import>
+</div>
+</x-import>
+<x-import component-from-global-scope="Autopot.SettingsGroup" title="Watering">
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Water below" caption="≈ 1 650 mV with current calibration" value="35 %"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Portion size" caption="Water per pump run" value="40 ml"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Max pump runtime" caption="Hard stop for every run" value="30 s"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Re-measure after" caption="Wait for the wet front" value="15 min"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Hysteresis" caption="Against flapping" value="± 120 mV"></x-import>
+</x-import>
+<x-import component-from-global-scope="Autopot.SettingsGroup" title="Light gate">
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Dark below" caption="Share of the 24 h maximum" value="30 %"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Confirm readings" caption="Consecutive dark readings" value="2"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="If light sensor fails" caption="Water in a fixed window" value="22:00–06:00"></x-import>
+</x-import>
+<x-import component-from-global-scope="Autopot.SettingsGroup" title="Air pump">
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Duty cycle" caption="On / off per cycle" value="5 / 25 min"></x-import>
+</x-import>
+<x-import component-from-global-scope="Autopot.SettingsGroup" title="Sensor">
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Calibrate moisture sensor" caption="Dry 2 650 mV · Wet 1 120 mV"></x-import>
+</x-import>
+<x-import component-from-global-scope="Autopot.SettingsGroup" title="Device">
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Operating mode" caption="Pumps are never switched" value="Simulation" value-tone="sim"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Wi-Fi &amp; Telegram" caption="Set up again via Bluetooth"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="Firmware update" caption="Installed v0.4.0" value="v0.4.0"></x-import>
+<x-import component-from-global-scope="Autopot.SettingsRow" label="About" caption="autopot.local · 192.168.1.42"></x-import>
+</x-import>
+</div>
+<x-import component-from-global-scope="Autopot.NavBar" active="settings"></x-import>
+<sc-if value="{{editing}}" hint-placeholder-val="{{false}}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: var(--canvas); opacity: 0.75"></div>
+<div role="dialog" aria-label="Edit max pump runtime" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 20px; padding: 12px 24px 32px; background: var(--surface); border-top: 1px solid var(--border); border-radius: 28px 28px 0 0">
+<div style="display: flex; justify-content: center"><div style="width: 40px; height: 4px; border-radius: 2px; background: var(--border)"></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Max pump runtime</h2>
+<span class="ap-caption">Every pump run stops after this time, also during manual watering.</span>
+</div>
+<x-import component-from-global-scope="Autopot.NumberField" id="max-pump-s" label="Seconds" value="90" unit="s" error="Allowed 5–60 s. The pot did not accept 90 s."></x-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<x-import component-from-global-scope="Autopot.Button" variant="secondary" block="{{true}}">Cancel</x-import>
+<x-import component-from-global-scope="Autopot.Button" variant="primary" block="{{true}}" disabled="{{true}}">Save</x-import>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"editing":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var theme = this.props.theme ?? 'dark', editing = this.props.editing ?? false;
+    return {
+      theme: theme, editing: editing,
+      rootClip: editing ? 'height: 844px; overflow: hidden;' : '',
+      themeOpts: ['System', 'Light', 'Dark'],
+      themeChoice: theme === 'light' ? 'Light' : 'System'
+    };
+  }
+}
+</script>
+</body>
+</html>

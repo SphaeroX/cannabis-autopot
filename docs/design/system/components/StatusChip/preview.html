@@ -1,0 +1,14 @@
+<!-- @dsCard group="Status" height=72 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-row-wrap"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.StatusChip, { state: 'ok' }), h(A.StatusChip, { state: 'watering' }), h(A.StatusChip, { state: 'alarm' }), h(A.StatusChip, { state: 'sim' }), h(A.StatusChip, { state: 'offline' })
+  ));
+</script>
+</body>
+</html>

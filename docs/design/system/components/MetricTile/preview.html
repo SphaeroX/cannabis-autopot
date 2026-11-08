@@ -1,0 +1,14 @@
+<!-- @dsCard group="Dashboard" height=260 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { className: 'ap-grid2' }, h(A.MetricTile, { label: 'Light', value: 'Day', caption: 'Lights off at 22:00', icon: 'sun', tone: 'sun' }), h(A.MetricTile, { label: 'Tank', value: 'OK', caption: 'Last refill 3 days ago', icon: 'tank', tone: 'water' }), h(A.MetricTile, { label: 'Tank', value: 'Empty', caption: 'Alarm sent via Telegram', icon: 'tank', tone: 'danger' }), h(A.MetricTile, { label: 'Air pump', value: 'Off', caption: 'Next run in 12 min', icon: 'wind', tone: 'leaf' }))
+  ));
+</script>
+</body>
+</html>

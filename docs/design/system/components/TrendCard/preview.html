@@ -1,0 +1,14 @@
+<!-- @dsCard group="Dashboard" height=200 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.TrendCard, { series: [48,47,46,45,44,43,42,41,40,39,38,37,36,35,46,45,44,43,42,41,40,39,38,37,48], threshold: 35, waterAt: [0, 14] })
+  ));
+</script>
+</body>
+</html>

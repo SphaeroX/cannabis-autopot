@@ -1,0 +1,35 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-08T15:50:00Z" },
+  "title": "Autopot App Screens",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 900, "title": "Status · Day · Dark", "radius": 32 },
+    "StatusNight.dc.html": { "x": 470, "y": 0, "w": 390, "h": 900, "title": "Status · Night watering · Dark", "radius": 32 },
+    "StatusEmpty.dc.html": { "x": 940, "y": 0, "w": 390, "h": 1020, "title": "Status · Tank empty · Dark", "radius": 32 },
+    "StatusSim.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 1250, "title": "Status · Simulation · Dark", "radius": 32, "is_interactive": true },
+    "StatusOffline.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 1020, "title": "Status · Offline · Dark", "radius": 32 },
+    "Settings.dc.html": { "x": 2350, "y": 0, "w": 390, "h": 1560, "title": "Settings · Dark", "radius": 32, "is_interactive": true },
+    "SettingsEdit.dc.html": { "x": 2820, "y": 0, "w": 390, "h": 844, "title": "Settings · Edit error · Dark", "radius": 32 },
+    "StatusDayLight.dc.html": { "x": 0, "y": 1920, "w": 390, "h": 900, "title": "Status · Day · Light", "radius": 32 },
+    "StatusNightLight.dc.html": { "x": 470, "y": 1920, "w": 390, "h": 900, "title": "Status · Night watering · Light", "radius": 32 },
+    "StatusEmptyLight.dc.html": { "x": 940, "y": 1920, "w": 390, "h": 1020, "title": "Status · Tank empty · Light", "radius": 32 },
+    "StatusSimLight.dc.html": { "x": 1410, "y": 1920, "w": 390, "h": 1250, "title": "Status · Simulation · Light", "radius": 32, "is_interactive": true },
+    "StatusOfflineLight.dc.html": { "x": 1880, "y": 1920, "w": 390, "h": 1020, "title": "Status · Offline · Light", "radius": 32 },
+    "SettingsLight.dc.html": { "x": 2350, "y": 1920, "w": 390, "h": 1560, "title": "Settings · Light", "radius": 32, "is_interactive": true },
+    "SettingsEditLight.dc.html": { "x": 2820, "y": 1920, "w": 390, "h": 844, "title": "Settings · Edit error · Light", "radius": 32 }
+  },
+  "order": [
+    "Main.dc.html", "StatusNight.dc.html", "StatusEmpty.dc.html", "StatusSim.dc.html", "StatusOffline.dc.html", "Settings.dc.html", "SettingsEdit.dc.html",
+    "StatusDayLight.dc.html", "StatusNightLight.dc.html", "StatusEmptyLight.dc.html", "StatusSimLight.dc.html", "StatusOfflineLight.dc.html", "SettingsLight.dc.html", "SettingsEditLight.dc.html"
+  ],
+  "notes": {
+    "rowDark": { "x": 0, "y": -300, "text": "Dark theme", "kind": "title1", "maxW": 3210 },
+    "rowLight": { "x": 0, "y": 1620, "text": "Light theme", "kind": "title1", "maxW": 3210 },
+    "howto": { "x": 3300, "y": 0, "w": 360, "size": "m", "fill": "green", "text": "Every Status board is the same screen (Main) in another state; the light row reuses it with theme = light. Change a state or theme in Tweaks. The Simulation and Settings boards have working controls: press Play." }
+  },
+  "designSystems": [
+    { "title": "Autopot", "namespace": "autopot", "artifact": "https://claude.ai/artifact/11eWfEELJF1sSuHULsvrCQ", "version": "1794152676-61ac", "copiedAt": "2026-11-08T15:50:00Z" }
+  ]
+}

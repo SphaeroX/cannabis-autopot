@@ -1,0 +1,14 @@
+<!-- @dsCard group="Settings" height=230 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.SettingsGroup, { title: 'Watering' }, h(A.SettingsRow, { label: 'Water below', caption: '≈ 1 650 mV with current calibration', value: '35 %' }), h(A.SettingsRow, { label: 'Portion size', caption: 'Water per pump run', value: '40 ml' }), h(A.SettingsRow, { label: 'Max pump runtime', caption: 'Hard stop for every run', value: '30 s' }))
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!-- @dsCard group="Dashboard" height=340 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.MoistureCard, { value: 48, threshold: 35, note: 'Waters below 35 % in the dark phase', raw: '1 482 mV · median of 9' }), h(A.MoistureCard, { value: 29, threshold: 35, tone: 'danger', noteTone: 'danger', note: 'No rise after 3 portions · pump blocked', raw: '1 870 mV' })
+  ));
+</script>
+</body>
+</html>

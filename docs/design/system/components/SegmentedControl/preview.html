@@ -1,0 +1,14 @@
+<!-- @dsCard group="Controls" height=120 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.SegmentedControl, { options: ['System', 'Light', 'Dark'], value: 'System', label: 'Theme' }), h(A.SegmentedControl, { options: ['Auto', 'Day', 'Night'], value: 'Auto', tone: 'sim', label: 'Light' })
+  ));
+</script>
+</body>
+</html>

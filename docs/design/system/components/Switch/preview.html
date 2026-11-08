@@ -1,0 +1,14 @@
+<!-- @dsCard group="Controls" height=72 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-row-wrap"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.Switch, { label: 'Off' }), h(A.Switch, { checked: true, label: 'On' }), h(A.Switch, { checked: true, tone: 'sim', label: 'Sim on' })
+  ));
+</script>
+</body>
+</html>

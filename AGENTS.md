@@ -62,6 +62,7 @@ roadmap files are written in German at the owner's request; everything else stay
 - [docs/hardware.md](docs/hardware.md): read before assigning pins, driving pumps, choosing power parts or changing CAD dimensions.
 - [docs/testing.md](docs/testing.md): read before writing tests or changing test configuration.
 - [docs/code-style.md](docs/code-style.md): read before writing or formatting code.
+- [docs/app-design.md](docs/app-design.md): read before building or styling app screens (themes, colours, type, components).
 - [docs/conventions.md](docs/conventions.md): read when naming things, adding components, defining API/NVS keys or committing.
 - `docs/research/`: background evidence. Read the matching file when a decision touches it:
   - [pot-size](docs/research/pot-size.md)
