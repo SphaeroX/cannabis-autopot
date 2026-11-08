@@ -66,6 +66,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - "Klarer Anstieg" braucht eine Schwelle. Annahme: mindestens das Doppelte der Hysterese, als Config-Feld.
 - Langes Drücken des Tasters für einen Reset des Provisionings wird ggf. in Task 14 ergänzt.
+- Aus Task 10: `WateringController` meldet `kNoRise` (→ TankEmpty) und hat den Eingang `pump_allowed` (false sperrt sofort, auch mitten im Lauf); `measure_now()` erzwingt eine Messung.
 - Aus Task 09: `LightGateOutput.fault` (`kNoDayNightChange`, `kSaturated`) löst den Alarm aus; bei dauerhaft dunklem Sensor bleibt Gießen erlaubt, der Alarm kommt trotzdem.
 - Aus Task 08: `MoistureReading.status` liefert `kTooLow`, `kTooHigh` oder `kReadError` als Sensorfehler (`firmware/lib/moisture/`).
 - Aus Task 06: GPIO13 ist die blaue Board-LED (beim Boot HIGH), GPIO2/12 sind Strapping-Pins, GPIO27/4 sind die Pumpen. GPIO13 ist jetzt die Status-LED (DIP 2 bleibt OFF). Den Taster auf einen anderen freien Pin legen und mit dem Nutzer abstimmen; in `firmware/src/board_pins.h` und `docs/hardware.md` eintragen.

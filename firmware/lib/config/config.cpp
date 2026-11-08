@@ -13,6 +13,7 @@ const std::array<ConfigField, kConfigFieldCount> kFields = {{
     {"moist_thr_mv", &Config::moist_thr_mv, 300, 3300, 1900, "mV"},
     {"moist_hyst_mv", &Config::moist_hyst_mv, 20, 500, 120, "mV"},
     {"moist_samples", &Config::moist_samples, 5, 31, 15, "count"},
+    {"rise_min_mv", &Config::rise_min_mv, 10, 1000, 50, "mV"},
     {"sens_min_mv", &Config::sens_min_mv, 0, 1000, 100, "mV"},
     {"sens_max_mv", &Config::sens_max_mv, 2000, 3300, 2900, "mV"},
     {"settle_s", &Config::settle_s, 60, 3600, 900, "s"},
@@ -28,6 +29,7 @@ const std::array<ConfigField, kConfigFieldCount> kFields = {{
     {"pump_max_run_s", &Config::pump_max_run_s, 1, kPumpRuntimeCeilingS, kPumpRuntimeCeilingS, "s"},
     {"pump_flow_mlmin", &Config::pump_flow_mlmin, 10, 500, 120, "ml/min"},
     {"portion_ml", &Config::portion_ml, 5, 500, 50, "ml"},
+    {"pump_ramp_ms", &Config::pump_ramp_ms, 0, 5000, 500, "ms"},
     {"air_on_min", &Config::air_on_min, 0, 120, 15, "min"},
     {"air_off_min", &Config::air_off_min, 1, 1440, 45, "min"},
 }};

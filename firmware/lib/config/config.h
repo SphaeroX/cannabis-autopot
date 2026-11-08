@@ -22,6 +22,7 @@ struct Config {
     int32_t moist_thr_mv;     // water when the median is above this (dry = high mV)
     int32_t moist_hyst_mv;    // hysteresis against flapping
     int32_t moist_samples;    // samples per measurement (median)
+    int32_t rise_min_mv;      // min drop after watering that counts as "moisture rose"
     int32_t sens_min_mv;      // below: sensor fault
     int32_t sens_max_mv;      // above: sensor fault
     int32_t settle_s;         // wait for the wet front before re-measuring
@@ -36,6 +37,7 @@ struct Config {
     int32_t pump_max_run_s;   // hard cap per pump run, <= kPumpRuntimeCeilingS
     int32_t pump_flow_mlmin;  // pump delivery rate (ml/min), measured in Task 24
     int32_t portion_ml;       // water per portion
+    int32_t pump_ramp_ms;     // soft start: linear ramp from 0 to 100 % power
     int32_t air_on_min;       // air pump duty cycle: on time
     int32_t air_off_min;      // air pump duty cycle: off time (> 0, never continuous)
 
@@ -53,7 +55,7 @@ struct ConfigField {
     const char* unit;
 };
 
-constexpr size_t kConfigFieldCount = 22;
+constexpr size_t kConfigFieldCount = 24;
 
 const std::array<ConfigField, kConfigFieldCount>& config_fields();
 

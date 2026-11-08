@@ -73,23 +73,25 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Nutzerauftrag 2026-11-08: Tasks 10–13 am Stück durcharbeiten; offene Fragen mit plausiblen Annahmen lösen und am Ende zusammenfassen.
+- Annahmen: eine Portion pro Zyklus; Portion länger als die Maximallaufzeit wird auf 30 s gekürzt (nicht geteilt); lineare Rampe 500 ms; "Feuchte gestiegen" ab 50 mV Abfall.
+- 17 Tests in `firmware/test/test_watering/`, 4 in `firmware/test/test_air_pump/`, zuerst rot (Header fehlten), dann im ersten Lauf grün. Gesamt 92 Tests grün. Build, Format, `pio check` sauber.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `firmware/lib/watering/`: `WateringController` (Zustände Idle, Pumping, Waiting, Cooldown; Measure/Evaluate innerhalb eines Ticks), Ereignisse `kMeasured`, `kDeferred`, `kBlocked`, `kPumpStarted`, `kPumpStopped`, `kMoistureRose`, `kNoRise`, `kSensorFault`; Interface `PumpDriver`; `portion_runtime_ms`, `ramp_power_pct`, `watering_settings(const Config&)`. Eingang `pump_allowed` ist schon da, damit Task 11 sperren kann. `firmware/lib/air_pump/` (Header-only `AirPumpSchedule`). Config: `rise_min_mv`, `pump_ramp_ms`.
+- **Learnings & Stolpersteine:** Der Controller misst bei ausstehendem Wasser (`pending`) und Dunkelheit sofort neu, statt auf den nächsten Zyklus zu warten; ist die Erde dann nicht mehr trocken, verfällt `pending`. Ein Tick-basiertes Design reicht: die Rampe wird pro Tick neu berechnet, die Auflösung hängt vom Tick-Intervall ab.
+- **Wichtige Entscheidungen und ihre Gründe:** Kürzen statt Teilen bei großer Portion: einfacher und sicher, Default passt unter 30 s. Hysterese als Band um `moist_thr_mv`. Pumpe wird bei `pump_allowed = false` auch mitten im Lauf sofort gestoppt.
+- **Auswirkungen auf Folge-Tasks:** Task 11 nutzt `kNoRise` für TankEmpty und setzt `pump_allowed`; `measure_now()` für sofortige Messung nach Quittung. Task 12/13 verdrahten Controller, Light-Gate und Luftpumpe in einer Laufzeit-Komponente. Task 24: PWM-Adapter implementiert `PumpDriver`, Rampe feinjustieren. Mit dem Nutzer noch klären: Portionen teilen statt kürzen?
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_watering -f test_air_pump`.

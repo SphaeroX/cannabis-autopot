@@ -49,6 +49,32 @@ The values here are defaults from the legacy research, not measurements.
      Block the pump, blink the status LED (L13) in the alarm pattern, send a Telegram alarm, show it in the app.
 6. Hysteresis ±100–150 counts against flapping.
 
+### Watering state machine (implemented, `firmware/lib/watering/`)
+
+`WateringController::tick(now_ms, {light_allows, pump_allowed})` runs periodically. Measure
+and Evaluate happen inside one tick; the controller drives the `PumpDriver` itself and every
+run goes through `PumpSafety` (hard cap `pump_max_run_s`, firmware ceiling 30 s).
+
+| State | Leaves when | To | Event |
+|---|---|---|---|
+| Idle / Cooldown | `cycle_s` elapsed (first tick measures at once), or pending water and dark | Measure | – |
+| Measure | sensor fault | Idle | `kSensorFault` |
+| Measure | not dry (demand off) | Idle, pending cleared | `kMeasured` |
+| Measure | dry, pump blocked (TankEmpty/fault) | Idle | `kBlocked` |
+| Measure | dry, not dark | Idle, `pending_water_ml = portion_ml` | `kDeferred` |
+| Measure | dry and dark | Pumping | `kPumpStarted` |
+| Pumping | granted runtime over, or pump blocked | Waiting (`settle_s`) | `kPumpStopped` |
+| Waiting | settle time over | Evaluate | – |
+| Evaluate | reading fell by ≥ `rise_min_mv` | Cooldown | `kMoistureRose` |
+| Evaluate | no clear fall | Cooldown | `kNoRise` (Task 11: TankEmpty) |
+| Evaluate | sensor fault | Cooldown | `kSensorFault` |
+
+- **Dry (demand):** on when the median is above `moist_thr_mv + moist_hyst_mv`, off below
+  `moist_thr_mv − moist_hyst_mv`, unchanged inside the band.
+- **One portion per cycle** (assumed). Runtime = `portion_ml` / `pump_flow_mlmin`, capped at
+  `pump_max_run_s` (a larger portion is cut, not split; assumed, default 50 ml ≈ 25 s).
+- **Soft start:** power rises linearly from 0 to 100 % over `pump_ramp_ms`.
+
 ## Leaving TankEmpty
 
 - Pressing the refill button acknowledges the alarm and resumes watering.
@@ -77,6 +103,7 @@ values are estimates until the real sensors and pumps are measured (Tasks 23/24)
 | `moist_thr_mv` | 1900 | 300–3300 | mV | water when the median is above this (dry = high mV), assumed |
 | `moist_hyst_mv` | 120 | 20–500 | mV | hysteresis against flapping |
 | `moist_samples` | 15 | 5–31 | count | samples per measurement (median) |
+| `rise_min_mv` | 50 | 10–1000 | mV | minimum fall after watering that counts as "moisture rose", assumed |
 | `sens_min_mv` | 100 | 0–1000 | mV | below: moisture sensor fault |
 | `sens_max_mv` | 2900 | 2000–3300 | mV | above: moisture sensor fault |
 | `settle_s` | 900 | 60–3600 | s | wait for the wet front before re-measuring |
@@ -91,6 +118,7 @@ values are estimates until the real sensors and pumps are measured (Tasks 23/24)
 | `pump_max_run_s` | 30 | 1–30 | s | hard cap per pump run; **30 s is a firmware ceiling** (owner, Task 07), the config can only lower it |
 | `pump_flow_mlmin` | 120 | 10–500 | ml/min | pump delivery rate, from [research/pumps.md](research/pumps.md), measured in Task 24 |
 | `portion_ml` | 50 | 5–500 | ml | water per portion (50 ml ≈ 25 s at 120 ml/min, below the 30 s cap) |
+| `pump_ramp_ms` | 500 | 0–5000 | ms | soft start ramp 0 → 100 % power, tuned in Task 24 |
 | `air_on_min` | 15 | 0–120 | min | air pump on time per period, assumed |
 | `air_off_min` | 45 | 1–1440 | min | air pump off time; ≥ 1 so it never runs continuously |
 
@@ -99,6 +127,8 @@ Fields for later tasks are added to the same table (`kFields` and `kConfigFieldC
 ## Air pump
 
 - Runs on a configurable duty cycle (on/off minutes). It never runs continuously by default.
+- Implemented in `firmware/lib/air_pump/` (`AirPumpSchedule`): on for `air_on_min`, off for
+  `air_off_min`, repeating from time 0. `air_on_min = 0` or `air_off_min = 0` means off.
 
 ## Alerts and app
 
