@@ -41,6 +41,7 @@ esp_timer_handle_t g_reconnect_timer = nullptr;
 bool g_provisioning_active = false;
 bool g_sntp_started = false;
 void (*g_on_connected)() = nullptr;
+volatile bool g_connected = false;
 
 void log_free_heap(const char* when) {
     ESP_LOGI(TAG, "free heap %s: %u bytes (min %u)", when,
@@ -164,8 +165,11 @@ void on_event(void* /*arg*/, esp_event_base_t base, int32_t id, void* data) {
     if (base == WIFI_EVENT) {
         if (id == WIFI_EVENT_STA_START) {
             esp_wifi_connect();
-        } else if (id == WIFI_EVENT_STA_DISCONNECTED && !g_provisioning_active) {
-            schedule_reconnect();
+        } else if (id == WIFI_EVENT_STA_DISCONNECTED) {
+            g_connected = false;
+            if (!g_provisioning_active) {
+                schedule_reconnect();
+            }
         }
         return;
     }
@@ -173,6 +177,7 @@ void on_event(void* /*arg*/, esp_event_base_t base, int32_t id, void* data) {
         const auto* event = static_cast<const ip_event_got_ip_t*>(data);
         ESP_LOGI(TAG, "connected, ip " IPSTR, IP2STR(&event->ip_info.ip));
         g_backoff.reset();
+        g_connected = true;
         start_sntp();
         if (g_on_connected != nullptr) {
             g_on_connected();
@@ -281,6 +286,10 @@ void start_network(void (*on_connected)()) {
         }
     }
     ESP_ERROR_CHECK(esp_wifi_start());
+}
+
+bool network_is_connected() {
+    return g_connected;
 }
 
 int32_t network_minutes_of_day() {

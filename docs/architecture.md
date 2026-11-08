@@ -40,7 +40,8 @@
   - `firmware/src/` holds ESP-IDF adapters and wiring:
     - ADC with `adc_cali`, motor PWM (LEDC), GPIO/button/status LED
     - NVS config, Wi-Fi, BLE provisioning, HTTP REST server, mDNS
-    - Telegram client (`esp_http_client` over TLS with the certificate bundle)
+    - Telegram client (`esp_http_client` over TLS with the certificate bundle), see
+      "Alarms and Telegram" below
     - OTA (`esp_https_ota`, two OTA slots)
 
     Adapters talk to the core through small interfaces (time source, sensor reader,
@@ -115,6 +116,19 @@
   - `src/api_state.h`: the control task writes a status/sim snapshot under a mutex every
     tick; handlers copy it. Sim PUTs are queued as `SimCommand`s and applied by the control
     task. Config PUTs are saved to NVS and apply after a restart.
+
+## Alarms and Telegram (Task 16)
+
+- `SafetySupervisor` raises/resolves alarms once per change (`Notifier`). The board's
+  `PushNotifier` (`src/control_loop.cpp`) logs them and feeds `lib/alarm_policy/`
+  (`AlarmPolicy`, real time): 30 s debounce, one message per raise, reminder every 12 h,
+  all-clear only after an announced raise, at most 6 messages per rolling hour (due ones
+  wait). Texts: `format_alarm_message`, English, `[SIM] ` prefix in sim mode, no secrets.
+- `src/telegram.*`: worker task (8 KB stack, priority 4) with a queue of 8 messages; POST
+  `https://api.telegram.org/bot<token>/sendMessage` via `esp_http_client` with
+  `esp_crt_bundle_attach`; waits for Wi-Fi (`network_is_connected()`), retries every 30 s on
+  network/5xx/429 errors, drops on other 4xx. Credentials: NVS `secrets` (`tg_token`,
+  `tg_chat`) or the `.env` bench defines. Token, URL and chat id are never logged.
 
 ## App
 

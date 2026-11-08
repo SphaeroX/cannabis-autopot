@@ -33,7 +33,7 @@ Stand: 2026-11-08 – Tasks 01–15 erledigt: CAD abgeschlossen (Druckprüfung b
 | 13 | Sim-Modus auf dem Board | erledigt |
 | 14 | WLAN- und BLE-Provisioning | erledigt |
 | 15 | REST-API v1, mDNS, docs/api.md | erledigt |
-| 16 | Telegram-Alarme | offen |
+| 16 | Telegram-Alarme | läuft (Handy-Test braucht Bot-Daten) |
 | 17 | App-Durchstich und BLE-Setup | offen |
 | 18 | Dashboard und Sim-Panel | offen |
 | 19 | Einstellungen und Kalibrierung | offen |

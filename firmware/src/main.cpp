@@ -8,6 +8,7 @@
 #include "network.h"
 #include "nvs_config_store.h"
 #include "nvs_flash.h"
+#include "telegram.h"
 
 namespace {
 
@@ -135,6 +136,7 @@ extern "C" void app_main() {
     ESP_LOGI(TAG, "pump safety: hard max runtime %lu ms per run",
              static_cast<unsigned long>(config.pump_max_run_ms()));
 
+    autopot::start_telegram();
     static autopot::ApiState* api = autopot::start_control_loop(config);
     autopot::start_network([] { autopot::start_http_api(api); });
 }

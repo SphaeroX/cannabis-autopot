@@ -70,6 +70,11 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Nutzer 2026-11-08: Rate-Limit 6/h und Wiederholung alle 12 h bestätigt. Annahme: Entprellung 30 s (Echtzeit).
+- 10 native Tests in `firmware/test/test_alarm_policy/`, zuerst rot, dann im ersten Lauf grün. Gesamt 182 Tests grün. Build (RAM 20,4 %, App 1,45 MB mit TLS), `sim`, Format, `pio check` sauber.
+- Board ohne Telegram-Daten (2026-11-08, Bench-WLAN): `telegram: not configured …`; `PUT /sim tank_empty` → 14,4 s `ALARM tank empty RAISED`, 44,5 s `push (not configured): [SIM] Autopot: tank empty. …` (genau 30 s Entprellung); `PUT /sim button` → 60,3 s `alarm tank empty resolved` und `push … [SIM] Autopot: tank refilled, watering resumes.`
+- **Offen:** echte Telegram-Nachricht auf dem Handy (Token und Chat-ID in `.env` nötig) und Heap-Werte während TLS.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".

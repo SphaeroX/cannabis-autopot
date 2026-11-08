@@ -1,5 +1,6 @@
 #include "control_loop.h"
 
+#include "alarm_policy.h"
 #include "connectivity.h"
 #include "esp_app_desc.h"
 #include "esp_log.h"
@@ -13,6 +14,7 @@
 #include "runtime.h"
 #include "sim_command.h"
 #include "sim_console.h"
+#include "telegram.h"
 
 namespace autopot {
 
@@ -98,16 +100,36 @@ bool is_routine(WateringEvent event) {
            event == WateringEvent::kBlocked;
 }
 
-// Logs alarms; Telegram replaces/extends this in Task 16.
-class LogNotifier : public Notifier {
+// Logs alarms and hands them to the push policy (debounce, rate limit, reminders) on real
+// time; poll_push() turns due messages into Telegram messages.
+class PushNotifier : public Notifier {
    public:
+    explicit PushNotifier(bool sim_mode) : sim_mode_(sim_mode), policy_(AlarmPolicySettings{}) {}
+
     void set_alarm(Alarm alarm, bool active) override {
         if (active) {
             ESP_LOGW(TAG, "ALARM %s RAISED", alarm_name(alarm));
         } else {
             ESP_LOGI(TAG, "alarm %s resolved", alarm_name(alarm));
         }
+        policy_.set_alarm(alarm, active, real_ms());
     }
+
+    void poll_push(uint64_t now_ms) {
+        AlarmMessage messages[kAlarmCount];
+        const size_t n = policy_.poll(now_ms, messages, kAlarmCount);
+        for (size_t i = 0; i < n; ++i) {
+            char text[200];
+            if (format_alarm_message(messages[i], sim_mode_, text, sizeof(text)) > 0) {
+                ESP_LOGI(TAG, "push%s: %s", telegram_configured() ? "" : " (not configured)", text);
+                telegram_enqueue(text);
+            }
+        }
+    }
+
+   private:
+    bool sim_mode_;
+    AlarmPolicy policy_;
 };
 
 struct ControlContext {
@@ -153,7 +175,7 @@ void control_task(void* arg) {
     static SimLightSensor light(model);
     static SimPumpDriver sim_pump(model);
     static NullPumpDriver null_pump;  // real mode until the LEDC adapter exists (Task 24)
-    static LogNotifier notifier;
+    static PushNotifier notifier(ctx->mode == OperatingMode::kSim);
     static IoPanel io;
     static ButtonDebouncer debouncer(kButtonDebounceMs);
     static LongPressDetector reset_gesture(kProvisioningResetHoldMs);
@@ -315,6 +337,7 @@ void control_task(void* arg) {
         sim.fault = current_fault(model);
         xSemaphoreGive(ctx->api->mutex);
 
+        notifier.poll_push(real_ms());
         io.set_status_led(led_on(out.status, now_real));
         vTaskDelay(pdMS_TO_TICKS(kTickMs));
     }

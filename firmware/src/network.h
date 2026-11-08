@@ -13,6 +13,9 @@ namespace autopot {
 // on_connected runs (in the event task) on every IP_EVENT_STA_GOT_IP.
 void start_network(void (*on_connected)());
 
+// True between IP_EVENT_STA_GOT_IP and the next disconnect.
+bool network_is_connected();
+
 // Local minutes after midnight once SNTP has synced, otherwise -1.
 int32_t network_minutes_of_day();
 

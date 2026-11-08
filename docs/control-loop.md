@@ -150,7 +150,9 @@ Fields for later tasks are added to the same table (`kFields` and `kConfigFieldC
 
 ## Alerts and app
 
-- **Telegram** is the only push channel when away from home.
+- **Telegram** is the only push channel when away from home. Push rules (debounce 30 s,
+  max 6 per hour, reminder every 12 h, all-clear) are in `docs/architecture.md`,
+  "Alarms and Telegram"; the values are confirmed by the owner (2026-11-08).
 - The app shows the same alarms when it reaches the pot on the local network.
 - Manual watering / pump test from the app must respect the TankEmpty and sensor-fault
   states. The user may override them explicitly.
