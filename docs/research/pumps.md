@@ -26,18 +26,22 @@ Status: legacy repo (2026-09-14/15), condensed 2026-11-07.
   on the motor driver.
 - At ~100–150 ml/min a 150–300 ml watering portion takes 1–3 min.
 
-## Air pump (tank aeration, motor output M2)
+## Air pump (tank aeration, board connector M1)
 
-- **Selected:** mini USB aquarium air pump with air stone, Amazon
-  [B0FXB5BMTT](https://www.amazon.de/dp/B0FXB5BMTT) (8.48 EUR).
-  - 5 V, ~1 W (0.2 A), < 35 dB.
-  - Comes with 1.15 m tubing and an air stone.
+- **Selected (owner, 2026-11-08):** 5 V USB mini aquarium air pump, Amazon
+  [B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF). This is the pump that was 3D-scanned
+  (silicone sleeve with a hanging eyelet). ⚠ Scope of delivery (tubing, air stone, check
+  valve) not verified, the product page could not be fetched.
+  - Expected for this class: 5 V, ~1 W (0.2 A), < 35 dB.
+  - Earlier candidate: B0FXB5BMTT (with 1.15 m tubing and air stone).
   - Measured (3D model `cad/reference/air_pump_body.step`): cylinder Ø 30 × 65, air hose
     outer Ø 4.7 at the bottom, cable at the top.
   - Alternatives: B093GPMT1Z, B0B82JX6Z4.
-- Cut off the USB plug and wire red/black to M2.
+- Cut off the USB plug and wire red/black to M1.
 - Fit a **check valve** in the air line.
 - Mount the pump **outside** the closed housing, because a diaphragm pump needs fresh air.
+  In V1 it hangs by its silicone eyelet in the open-bottom air pump bay next to the
+  electronics housing (vibration decoupling, see `docs/hardware.md`).
 - Time-controlled operation (duty cycle), not continuous. The PSU is not a limit here,
   but the time control keeps noise and wear low.
 

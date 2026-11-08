@@ -8,12 +8,14 @@
 |---|---|---|
 | Controller | "ESP-DO" ESP32 UNO-format board | [research/esp-do-board.md](research/esp-do-board.md) |
 | Power | 5 V DC power supply, **≥ 3 A**, plug **5.5 × 2.1 mm** (centre positive) on the barrel jack | No battery in V1, never > 6 V |
-| Watering pump | CONQUERALL 5 V peristaltic, on board connector **M2** (GPIO27) | [research/pumps.md](research/pumps.md) |
-| Air pump | 5 V USB aquarium pump + air stone + check valve, on board connector **M1** (GPIO4) | outside the housing |
-| Soil moisture | Capacitive v1.2 with LDO, 3.3 V, analog | [research/soil-moisture-sensor.md](research/soil-moisture-sensor.md) |
+| Watering pump | CONQUERALL 5 V peristaltic ([B0DHVMZ27Y](https://www.amazon.de/dp/B0DHVMZ27Y)), on board connector **M2** (GPIO27) | [research/pumps.md](research/pumps.md) |
+| Air pump | 5 V USB mini aquarium pump ([B093GPS7JF](https://www.amazon.de/dp/B093GPS7JF)) + air stone + check valve, on board connector **M1** (GPIO4) | hangs in the air pump bay next to the housing |
+| Soil moisture | Capacitive v1.2 with LDO, 3.3 V, analog: Aideepen ([B08GCRZVSR](https://www.amazon.de/dp/B08GCRZVSR)) | [research/soil-moisture-sensor.md](research/soil-moisture-sensor.md) |
 | Light sensor | Analog phototransistor breakout ALS-PT19 (Adafruit 2748 type) on a 3-wire cable | placed where the grow light hits; not bought yet |
 | Refill button | Momentary push button, 12 mm panel mount (assumed standard part) | acknowledges "tank refilled"; the board's reset button cannot do this |
 | LEDs | 5 mm LEDs, red = tank empty (blinking), green = status | visible from outside; not bought yet |
+
+The full shopping list with quantities is in the [README](../README.md#shopping-list-v1).
 
 No step-up converter is needed. The board takes 3–6 V and both pumps are 5 V types.
 A battery is out of scope for V1. If added later, use an external charger/power-path
