@@ -1,11 +1,13 @@
 #include "control_loop.h"
 
+#include "connectivity.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "io_panel.h"
+#include "network.h"
 #include "plant_sim.h"
 #include "runtime.h"
 #include "sim_command.h"
@@ -137,6 +139,7 @@ void control_task(void* arg) {
     static LogNotifier notifier;
     static IoPanel io;
     static ButtonDebouncer debouncer(kButtonDebounceMs);
+    static LongPressDetector reset_gesture(kProvisioningResetHoldMs);
     static AcceleratedClock clock(kDefaultSpeed);
 
     PumpDriver& pump = select_pump_driver(ctx->mode, sim_pump, null_pump);
@@ -187,12 +190,19 @@ void control_task(void* arg) {
         const uint64_t sim_ms = clock.now(now_real);
         model.advance(sim_ms);
 
-        const bool hw_press = debouncer.update(io.button_pressed(), now_real);
+        const bool raw_button = io.button_pressed();
+        if (reset_gesture.update(raw_button, now_real)) {
+            network_reset_and_restart();  // held 10 s: forget Wi-Fi/Telegram, re-provision
+        }
+        const bool hw_press = debouncer.update(raw_button, now_real);
         if (hw_press || serial_button) {
             ESP_LOGI(TAG, "refill button pressed (%s)", hw_press ? "GPIO" : "serial");
         }
-        const RuntimeOutput out =
-            runtime.tick(sim_ms, model.minutes_of_day(sim_ms), hw_press || serial_button);
+        // sim: the simulated day drives the clock; real: local time from SNTP (-1 until synced)
+        const int32_t clock_minutes = ctx->mode == OperatingMode::kSim
+                                          ? model.minutes_of_day(sim_ms)
+                                          : network_minutes_of_day();
+        const RuntimeOutput out = runtime.tick(sim_ms, clock_minutes, hw_press || serial_button);
 
         const int32_t m = model.minutes_of_day(sim_ms);
         if (out.refill_acknowledged) {

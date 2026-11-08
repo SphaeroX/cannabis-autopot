@@ -64,6 +64,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 ## Offene Fragen / Annahmen
 
+- Aus Task 14: ESP-IDF 6.1 enthält weder mDNS noch cJSON (beide in der ESP Component Registry: `espressif/mdns`, `espressif/cjson`); jede davon ist eine neue Abhängigkeit → Nutzer fragen, Eintrag in `docs/architecture.md` (Tabelle "Accepted dependencies") und `firmware/src/idf_component.yml`. REST erst nach `IP_EVENT_STA_GOT_IP` starten (`src/network.cpp`).
 - JSON-Bibliothek: cJSON ist Teil von ESP-IDF, für `native`-Tests aber nicht automatisch vorhanden. Der Nutzer entscheidet, ob ein eigener kleiner Serialisierer oder eine Bibliothek verwendet wird (neue Abhängigkeit → fragen).
 - Authentifizierung im LAN (keine oder Token): mit dem Nutzer klären, spätestens vor Task 21 (Pumpe) und Task 22 (OTA).
 - PC-Sim mit REST-Server (Wunsch des Nutzers, App ohne Board testen): Dafür braucht es eine neue Abhängigkeit für den PC. Nutzer fragen; wird sie abgelehnt, testet die App gegen den Board-Sim.

@@ -4,6 +4,7 @@
 
 #include "esp_console.h"
 #include "esp_log.h"
+#include "network.h"
 #include "sim_command.h"
 
 namespace autopot {
@@ -59,6 +60,12 @@ void start_sim_console(QueueHandle_t queue) {
     register_command("fault", "inject fault: fault none | moisture | light_sat | light_open");
     register_command("button", "press the refill button (substitute)");
     register_command("status", "print the current state");
+
+    esp_console_cmd_t reset = {};
+    reset.command = "wifi_reset";
+    reset.help = "forget Wi-Fi and Telegram credentials and restart into BLE provisioning";
+    reset.func = [](int /*argc*/, char** /*argv*/) -> int { network_reset_and_restart(); };
+    ESP_ERROR_CHECK(esp_console_cmd_register(&reset));
 
     ESP_ERROR_CHECK(esp_console_start_repl(repl));
     ESP_LOGI(TAG, "sim console ready: %s", kSimCommandHelp);

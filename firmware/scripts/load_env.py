@@ -13,6 +13,7 @@ KNOWN_KEYS = (
     "WIFI_PASSWORD",
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID",
+    "PROV_POP",
 )
 
 

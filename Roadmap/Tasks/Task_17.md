@@ -61,6 +61,8 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 ## Offene Fragen / Annahmen
 
+- Aus Task 14 (offen, hier nachholen): Provisionieren per BLE (Name `AUTOPOT_XXXX`, Security 1, PoP aus `PROV_POP` oder `pot-` + MAC, steht im Boot-Log), danach Payload `"<bot_token>\n<chat_id>"` an den Endpunkt `telegram`. Prüfen: automatische Verbindung nach Reboot mit IP-Log, freier Heap nach BT-Freigabe, Telegram-Daten gespeichert, Reset per 10-s-Tasterdruck.
+
 - Org-Name (reverse domain) für `flutter create` ist offen.
 - iOS: Unter Windows gibt es keinen iOS-Build. Gibt es einen Mac? Sonst wird iOS nur über Tests abgedeckt und der Gerätetest später nachgeholt.
 - Passt das gewählte BLE-Paket zum `wifi_provisioning`-Protokoll (Protobuf, Security1)? Im Rahmen der Paketwahl prüfen.

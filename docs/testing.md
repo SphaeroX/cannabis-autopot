@@ -64,6 +64,13 @@ with ×60 time-lapse; the dark phase (00:00) and the first watering come after �
 minutes. Commands at the `autopot>` prompt: `speed 600`, `tank empty`, `soil 2400`,
 `light dark`, `fault moisture`, `button`, `status`, `help`.
 
+**Wi-Fi / provisioning on the board** (Task 14): without stored credentials the boot log
+shows `BLE provisioning started` with the BLE name and the PoP. Bench Wi-Fi: put
+`WIFI_SSID`/`WIFI_PASSWORD` into `.env`, rebuild, flash; the log shows the SSID with the
+password masked. `wifi_reset` in the console erases the credentials and restarts. An
+end-to-end provisioning test needs a client (Espressif "ESP BLE Provisioning" app or the
+project app, Task 17).
+
 ## Which tests to run
 
 - Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.

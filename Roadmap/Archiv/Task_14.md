@@ -73,23 +73,32 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Nutzerentscheidungen 2026-11-08: neue Abhängigkeit `espressif/network_provisioning` angenommen (in ESP-IDF 6.1 gibt es `wifi_provisioning` nicht mehr); Kopplungscode (PoP) fest über `PROV_POP` in `.env`, sonst aus der MAC; **keine Ende-zu-Ende-Einrichtung mit App jetzt** ("so richtig testen kann ich es erst mit der App") → verschoben nach Task 17.
+- Annahmen: Zeitzone Europe/Berlin; BLE-Name `AUTOPOT_XXXX`; Telegram-Payload `"<token>\n<chat_id>"`; Reset-Geste 10 s Tasterdruck; Backoff 1–60 s.
+- 17 native Tests in `firmware/test/test_connectivity/`, zuerst rot, dann grün. Gesamt 153 Tests grün. Build (`esp32dev`: RAM 15,6 %, App 1,19 MB von 3 MB), `sim`, Format, `pio check` sauber.
+- Zusätzlich nötig: Partitionstabelle für 8 MB (die App passt mit WLAN + BLE nicht mehr in 1 MB), `sdkconfig.defaults` (BT/NimBLE, Security 1, Flash, Partitionen), `sdkconfig.esp32dev` neu erzeugt.
+- **On-Target 2026-11-08 (COM3):**
+  - Ohne Zugangsdaten: `BLE provisioning started`, `BLE name AUTOPOT_D9D8, PoP pot-bb84d9d8 (derived from MAC)`, freier Heap 133 KB; die Simulation läuft parallel weiter.
+  - Bench-Build mit Dummy-WLAN: `bench wifi ssid='NoSuchNet-Autopot' password=*** (14 chars)`, Wiederverbinden nach 1, 2, 4, 8, 16 s. Dummy-Passwort kommt weder in der Build- noch in der Boot-Ausgabe vor.
+  - `wifi_reset` (seriell): `resetting provisioning ...`, Neustart, danach wieder Provisioning.
+  - **Gefundener Fehler:** Der Bench-Pfad speicherte die Zugangsdaten über den WLAN-Treiber dauerhaft in NVS, beim nächsten Boot galten sie als "gespeichert". Behoben mit `esp_wifi_set_storage(WIFI_STORAGE_RAM)`; belegt: Bench-Firmware laufen lassen, dann normale Firmware → wieder `BLE provisioning started`.
+- **Offen (nach Task 17 verschoben):** Provisionieren mit einem Client, automatische Verbindung nach Reboot mit IP-Log, freier Heap nach BT-Freigabe im verbundenen Zustand, Telegram-Endpunkt, Reset per 10-s-Tasterdruck (Taster fehlt).
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `firmware/lib/connectivity/` (Provisioning-Entscheidung, Backoff, Secret-Maskierung, PoP/BLE-Name, Langdruck-Erkennung, Telegram-Payload-Parser, Uhrzeit-Gültigkeit), `firmware/src/network.*` (WLAN-STA, `network_provisioning` mit BLE/Security 1, Telegram-Endpunkt nach NVS `secrets`, BT-Freigabe, Backoff-Reconnect per `esp_timer`, SNTP + Zeitzone, Reset), `src/idf_component.yml`, `partitions.csv`, `sdkconfig.defaults`, `PROV_POP` in `.env.example` und im `.env`-Hook, Konsolenbefehl `wifi_reset`, Langdruck im Control-Loop. Abweichung: Ende-zu-Ende-Provisionierung nicht geprüft (Nutzer), Partitionstabelle schon jetzt.
+- **Learnings & Stolpersteine:** ESP-IDF 6.1 hat `wifi_provisioning`, mDNS und cJSON in die Component Registry ausgelagert. Security 1 ist dort per Default aus (`CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1`). `sdkconfig.defaults` greift nur für noch nicht gesetzte Werte: nach Änderungen `sdkconfig.esp32dev` löschen. `esp_wifi_set_config` speichert standardmäßig in NVS – für Bench-Werte RAM-Storage setzen. Die Shell-Arbeitsmappe in `managed_components/` sperrt unter Windows das Neuladen der Komponenten. Das Board läuft direkt nach dem Flashen einmal los, bevor man das Log mitliest.
+- **Wichtige Entscheidungen und ihre Gründe:** Security 1 mit PoP (von Espressif-Apps und Flutter-Paketen unterstützt) statt Security 2 (SRP, Benutzer/Passwort). Telegram-Daten in eigenem NVS-Namespace `secrets`. Bench-Zugangsdaten nur im RAM. Sim-Modus nutzt weiter die simulierte Uhrzeit, `real` die SNTP-Zeit.
+- **Auswirkungen auf Folge-Tasks:** Task 15: mDNS (`espressif/mdns`) und JSON (cJSON ist nicht mehr in ESP-IDF 6.1) sind neue Abhängigkeiten → Nutzer fragen; REST läuft erst nach `IP_EVENT_STA_GOT_IP`. Task 16 liest Token/Chat-ID aus NVS `secrets` (`tg_token`, `tg_chat`), Fallback `.env`-Defines. Task 17: Flutter-App provisioniert per BLE mit Security 1 + PoP (`AUTOPOT_XXXX`), sendet danach den `telegram`-Endpunkt; offene Prüfungen aus diesem Task dort nachholen. Task 20 nutzt die Partition `history`, Task 22 `ota_0/ota_1`.
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_connectivity`. Board: Boot-Log zeigt Provisioning; `wifi_reset` in `pio device monitor`. Bench-WLAN: Werte in `.env`, neu bauen und flashen.

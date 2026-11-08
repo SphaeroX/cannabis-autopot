@@ -1,0 +1,7 @@
+## ESP-IDF component manager manifest (Task 14). New entries only after asking the owner;
+## record accepted ones in docs/architecture.md.
+dependencies:
+  idf: ">=6.1"
+  # BLE Wi-Fi provisioning (successor of the IDF-internal wifi_provisioning). Accepted by
+  # the owner on 2026-11-08. Pulls espressif/json_generator transitively.
+  espressif/network_provisioning: "==1.3.2"

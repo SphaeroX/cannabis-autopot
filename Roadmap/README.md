@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–13 erledigt: CAD abgeschlossen (Druckprüfung beim Nutzer), Firmware-Logik komplett, Sim-Modus läuft auf dem Board und als PC-Programm. Prüfung von L13 und M1/M2 auf Nutzerwunsch nach Task 24/25 verschoben. Nächster Task: 14 (WLAN- und BLE-Provisioning).
+Stand: 2026-11-08 – Tasks 01–14 erledigt: CAD abgeschlossen (Druckprüfung beim Nutzer), Firmware-Logik komplett, Sim-Modus auf Board und PC, BLE-Provisioning auf dem Board (Ende-zu-Ende-Test mit App nach Task 17 verschoben). Nächster Task: 15 (REST-API v1, mDNS, docs/api.md).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -31,7 +31,7 @@ Stand: 2026-11-08 – Tasks 01–13 erledigt: CAD abgeschlossen (Druckprüfung b
 | 11 | Leertank, Fehlerreaktionen, Taster, Status-LED | erledigt |
 | 12 | Pflanzensimulator und PC-Sim | erledigt |
 | 13 | Sim-Modus auf dem Board | erledigt |
-| 14 | WLAN- und BLE-Provisioning | offen |
+| 14 | WLAN- und BLE-Provisioning | erledigt |
 | 15 | REST-API v1, mDNS, docs/api.md | offen |
 | 16 | Telegram-Alarme | offen |
 | 17 | App-Durchstich und BLE-Setup | offen |

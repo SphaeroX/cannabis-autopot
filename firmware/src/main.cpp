@@ -4,6 +4,7 @@
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "network.h"
 #include "nvs_config_store.h"
 #include "nvs_flash.h"
 
@@ -133,5 +134,6 @@ extern "C" void app_main() {
     ESP_LOGI(TAG, "pump safety: hard max runtime %lu ms per run",
              static_cast<unsigned long>(config.pump_max_run_ms()));
 
+    autopot::start_network();
     autopot::start_control_loop(config);
 }

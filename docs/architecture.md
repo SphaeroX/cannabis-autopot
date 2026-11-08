@@ -21,7 +21,13 @@
     (main component, globs `src/`), entry point `app_main` in `firmware/src/main.cpp`.
     Logic components in `firmware/lib/` are built by PlatformIO's library finder when
     `src/` includes them.
-  - Generated `firmware/sdkconfig.esp32dev` is versioned so builds are reproducible.
+  - Generated `firmware/sdkconfig.esp32dev` is versioned so builds are reproducible. It is
+    generated from **`firmware/sdkconfig.defaults`** (8 MB flash, custom partition table,
+    BLE-only Bluetooth with NimBLE, protocomm security 1). After changing the defaults, delete
+    `sdkconfig.esp32dev` and rebuild (existing values are not overwritten otherwise).
+  - **Partition table** `firmware/partitions.csv` (Task 14): nvs 0x9000 (24 KB, unchanged
+    offset), otadata, phy_init, **ota_0 / ota_1 3 MB each** (Task 22), `history` 1.9 MB raw
+    data partition (subtype 0x40) reserved for the measurement ring buffer (Task 20).
 - **Architecture: logic core + hardware adapters.**
   - `firmware/lib/<component>/` holds **hardware-independent logic**:
     - the watering state machine
@@ -79,10 +85,26 @@
     only logged (no air pump output yet). Adapter
     `src/nvs_config_store.*` implements `ConfigStore` on NVS; `app_main` initialises NVS
     (erases and re-inits on `NO_FREE_PAGES`/`NEW_VERSION_FOUND`), loads and logs the config.
-- **Provisioning:** ESP-IDF `wifi_provisioning` (BLE transport). Telegram token and chat
-  id go through a custom provisioning endpoint or the REST API, and are stored in NVS.
-  After provisioning, release the BT memory, because classic ESP32 RAM is tight with
-  Wi-Fi, BLE and TLS together.
+- **Provisioning** (Task 14, `src/network.*`, logic in `lib/connectivity/`):
+  - `wifi_provisioning` is no longer part of ESP-IDF 6.1; its successor
+    **`espressif/network_provisioning` 1.3.2** comes from the ESP Component Registry
+    (`firmware/src/idf_component.yml`, resolved versions in `firmware/dependencies.lock`).
+  - Decision at boot: stored Wi-Fi credentials → connect; else bench credentials from `.env`
+    (`AUTOPOT_WIFI_SSID/PASSWORD`, kept in Wi-Fi RAM storage only, never persisted) →
+    connect; else BLE provisioning.
+  - BLE: device name `AUTOPOT_XXXX` (last two MAC bytes), **security 1 with a proof of
+    possession**: `PROV_POP` from `.env` (not logged) or `pot-` + last four MAC bytes in hex
+    (printed in the boot log). Custom endpoint **`telegram`**: payload
+    `"<bot_token>\n<chat_id>"`, reply `ok`/`error`; stored in the NVS namespace **`secrets`**
+    (`tg_token`, `tg_chat`), separate from the config namespace.
+  - The BT memory is released when provisioning ends or is not needed (`FREE_BTDM`);
+    re-provisioning therefore needs a restart. Free heap is logged (≈ 190 KB before start,
+    ≈ 133 KB while BLE provisioning runs).
+  - Reconnect with exponential backoff 1 s → 60 s; SNTP (`pool.ntp.org`) with
+    `TZ = CET-1CEST,M3.5.0,M10.5.0/3` (Europe/Berlin) once connected. The light gate gets
+    local minutes from SNTP in `real` mode (`-1` until synced), the simulated day in `sim`.
+  - Reset: hold the refill button 10 s or type `wifi_reset` in the console → Wi-Fi and
+    Telegram credentials are erased (`esp_wifi_restore`, NVS `secrets`), restart.
 - **Local API:** REST/JSON over HTTP on the LAN, discovered via mDNS. It serves the app's
   status, history, config, manual pump and OTA endpoints.
 
@@ -127,6 +149,13 @@
     with empty values work unchanged. A verbose build (`pio run -v`) shows the compiler
     command line and therefore the values: do not share verbose logs of bench builds.
   - Never hard-code or log secrets.
+
+## Accepted dependencies
+
+| Dependency | Version | Source | Why | Accepted |
+|---|---|---|---|---|
+| `espressif/network_provisioning` | ==1.3.2 | ESP Component Registry | BLE Wi-Fi provisioning (successor of the IDF-internal `wifi_provisioning`) | owner, 2026-11-08 (Task 14) |
+| `espressif/json_generator` | ^2.0.0 (transitive) | ESP Component Registry | required by `network_provisioning` | with the above |
 
 ## First implementation steps (not executed during setup)
 

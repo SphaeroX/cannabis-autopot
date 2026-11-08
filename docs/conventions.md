@@ -16,7 +16,9 @@
   - Constants `kPascalCase`, enum values `kPascalCase`.
   - Namespace `autopot`.
 - ESP-IDF log tags: one per module, e.g. `static const char* TAG = "watering";`.
-- NVS: namespace `autopot`. Keys ≤ 15 characters (an NVS limit) in `snake_case`, e.g. `moist_dry_mv`.
+- NVS: namespace `autopot` for the config, namespace `secrets` for credentials (`tg_token`,
+  `tg_chat`; Wi-Fi credentials are stored by the Wi-Fi driver itself). Keys ≤ 15 characters
+  (an NVS limit) in `snake_case`, e.g. `moist_dry_mv`.
 - REST API: paths in `kebab-case` under `/api/v1/` (e.g. `/api/v1/pump-test`), JSON fields
   in `snake_case` with unit suffixes (`moisture_mv`, `pump_ms`).
 - Dart: files `snake_case.dart`, types `PascalCase`, members `camelCase`
