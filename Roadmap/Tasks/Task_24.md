@@ -7,14 +7,14 @@
 
 ## Ziel
 
-Die Peristaltikpumpe (M1) und die Luftpumpe (M2) laufen sicher am echten Board: PWM mit Softstart, verifizierte DIP-Zuordnung, kein Zucken beim Boot, kein Brownout beim 3-A-Anlauf. Die Fördermenge ist gemessen. Danach ist der Modus `real` vollständig.
+Die Peristaltikpumpe (Stecker M2, GPIO27) und die Luftpumpe (Stecker M1, GPIO4), beide nur vorwärts mit DIP 1/3 ON und DIP 2/4 OFF (Task 06), laufen sicher am echten Board: PWM mit Softstart, verifizierte DIP-Zuordnung, kein Zucken beim Boot, kein Brownout beim 3-A-Anlauf. Die Fördermenge ist gemessen. Danach ist der Modus `real` vollständig.
 
 ## Kontext & Abhängigkeiten
 
 - **Voraussetzung:** Task 23 archiviert.
 - **Relevantes Vorwissen:**
   - `docs/research/esp-do-board.md`: ⚠ Treiber-IC, Strombelastbarkeit, Versorgungsschiene, DIP-Zuordnung GPIO 2/4/13/27; Erkenntnisse aus Task 01 im Archiv.
-  - `docs/hardware.md`: Pumpe an M1, Luftpumpe an M2; GPIO2 ist Strapping-Pin; nie GPIO12 high beim Boot.
+  - `docs/hardware.md`: Zuordnung Pumpe/Stecker und DIP-Stellung laut Task 06; GPIO2 ist Strapping-Pin; nie GPIO12 high beim Boot.
   - `docs/research/pumps.md`: 5 V, 3 A Anlauf.
   - `pump_safety` (Task 06), Softstart-Profil (Task 10), `air_pump` (Task 10).
   - Neue Hardware (z. B. MOSFET-Modul) nur nach Rückfrage.
@@ -23,7 +23,7 @@ Die Peristaltikpumpe (M1) und die Luftpumpe (M2) laufen sicher am echten Board: 
 
 **Gehört dazu:**
 
-- LEDC-PWM-Adapter für M1 mit Softstart-Rampe und für M2 (Luftpumpe) in `firmware/src/`.
+- LEDC-PWM-Adapter für die Gießpumpe mit Softstart-Rampe und für die Luftpumpe in `firmware/src/`.
 - Prüfung beim Boot: Kein Zucken der Pumpe (GPIO2), Ausgänge LOW vor der LEDC-Initialisierung.
 - Brownout-Verhalten bei wiederholtem Anlauf prüfen; bei Problemen MOSFET-Lösung mit dem Nutzer entscheiden.
 - Fördermenge in ml/s messen und als Default übernehmen.
@@ -35,13 +35,13 @@ Die Peristaltikpumpe (M1) und die Luftpumpe (M2) laufen sicher am echten Board: 
 
 ## Umsetzungsschritte
 
-1. DIP-Zuordnung und Pins im Pin-Header final setzen und in `docs/hardware.md` spiegeln; ⚠-Punkte in `docs/research/esp-do-board.md` auflösen.
+1. Prüfen, ob die Pumpe beim Boot/Reset kurz vorwärts zuckt (Nutzer akzeptiert einen kleinen Ruckler, Task 06). Pins sind seit Task 06 gesetzt; ⚠-Punkte in `docs/research/esp-do-board.md` auflösen.
 2. On-Target-Test für einen kurzen Pumpenlauf schreiben (startet, stoppt spätestens nach der Maximallaufzeit), dann den PWM-Adapter implementieren.
 3. Rampe am echten Motor justieren; das Profil bleibt in der Config.
 4. 20 Starts hintereinander ohne Reset durchführen (Brownout-Test) und protokollieren.
 5. Boot und Reset mit angeschlossener Pumpe 10-mal prüfen: kein Zucken.
 6. Fördermenge messen (z. B. 60 s in einen Messbecher) und als Default übernehmen.
-7. Luftpumpe an M2 mit Duty-Cycle prüfen.
+7. Luftpumpe mit Duty-Cycle prüfen.
 8. Modus `real` freischalten; `docs/control-loop.md`, `docs/hardware.md` und `docs/project-brief.md` (Board-Verifikation, Pin-Map) aktualisieren.
 
 ## Tests

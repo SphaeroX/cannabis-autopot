@@ -24,6 +24,11 @@ Items still marked ⚠ are unverified. Build on them only with the assumption st
   board) with PCB antenna. Wi-Fi 2.4 GHz and Bluetooth Classic/BLE.
   ADC2 is unusable while Wi-Fi is on, so analog inputs must use ADC1.
 - USB-C for flashing (CH340-type USB-UART on the related board), reset button (EN).
+- **Confirmed on our board (Task 06, first flash 2026-11-08):** ESP32 chip revision v3.1,
+  **8 MB Winbond flash** (DIO, 40 MHz), USB-UART **CH340** (USB VID:PID 1A86:7523, needs the
+  WCH CH341SER driver on Windows; shows up as COM port "USB-SERIAL CH340"). Auto-reset into
+  the bootloader via DTR/RTS works with `pio run -t upload`. A reset via EN (button or RTS)
+  is reported as `ESP_RST_POWERON`, as usual on the classic ESP32.
 - **DC barrel jack labelled "DC 3–6 V"**, 5.5 × 2.1 mm (standard size, matches the 8.8 mm
   barrel in the model and the related board).
 - **Two motor outputs M1/M2** (2-pin + 6-pin encoder connectors) from one dual H-bridge.
@@ -67,18 +72,26 @@ headers. JST plugs at the front edge need ≈ 15 mm in front of the board.
 - **Supply:** VM is fed from **VIN**, the barrel-jack input. With our 5 V supply on the jack
   the motors therefore see ≈ 5 V. Not from the 3.3 V rail. ⚠ Our board's input is labelled
   3–6 V (no 5 V LDO behind the jack), so the jack voltage most likely is the 5 V rail itself.
-- **DIP / GPIO mapping** (related board, channels named M0/M1 there):
+- **DIP / GPIO mapping, read from our board's silkscreen (owner, 2026-11-08):**
 
-  | Our label ⚠ | Related board | IN1 (+) | IN2 (−) |
+  | Board connector | DIP switch | GPIO | Driver input (from the related schematic ⚠) |
   |---|---|---|---|
-  | M1 | M0 | **GPIO27** | **GPIO13** |
-  | M2 | M1 | **GPIO4** | **GPIO2** |
+  | **M2** | 1 | **GPIO27** | IN1 (+) |
+  | **M2** | 2 | **GPIO13** | IN2 (−) |
+  | **M1** | 3 | **GPIO4** | IN1 (+) |
+  | **M1** | 4 | **GPIO2** | IN2 (−) |
 
-  - GPIO13 also drives the onboard blue LED on the related board.
+  - The connector labels are the **reverse** of the earlier assumption (which took the
+    related board's channel order): GPIO27/13 drive the connector labelled **M2**.
+  - GPIO13 also drives the onboard blue LED. Observed in Task 06: the LED is off while the
+    firmware runs and while reset is held, but **lights up briefly right after reset is
+    released**, i.e. GPIO13 goes high during ROM/second-stage boot before `app_main` drives
+    it LOW. With DIP 2 ON this reaches the driver's IN2. Resolution: DIP 2 and 4 OFF,
+    forward-only drive via IN1 (see `docs/hardware.md`).
   - The encoder ports share these pins, so encoders cannot be used together with the motors.
 - **Owner's decision (2026-11-08):** the board's driver is accepted for both pumps;
   no continuity measurement was done. Confirm the mapping during the first firmware run
-  (Task 06) and the load behaviour in Task 24.
+  (Task 06) and the load behaviour in Task 24. Silkscreen mapping confirmed in Task 06.
 
 ## Pin map read from the silkscreen ⚠
 
@@ -94,8 +107,9 @@ headers. JST plugs at the front edge need ≈ 15 mm in front of the board.
 
 - **Power: a 5 V supply rated ≥ 3 A with a 5.5 × 2.1 mm plug on the barrel jack.**
   Never feed more than 6 V (jack label).
-- **Pump on M1 (GPIO27/13), air pump on M2 (GPIO4/2).** The watering pump thus avoids the
-  GPIO2 strapping pin. If the air pump twitches at boot, that is harmless.
+- **Watering pump on GPIO27 (connector M2), air pump on GPIO4 (connector M1)**, forward only,
+  DIP 1/3 ON and DIP 2/4 OFF. This keeps the boot-time pull-up on GPIO13 and the GPIO2
+  strapping pin away from the driver.
 - **Inrush:** the pump's 3 A stall/inrush current can reach the driver's overcurrent trip.
   Ramp the PWM over a few hundred ms (soft start); the driver protects itself and retries
   if it trips. Load test in Task 24.

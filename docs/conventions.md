@@ -32,8 +32,9 @@
 - New firmware logic → a new component in `firmware/lib/<component>/` with its test
   folder `firmware/test/test_<component>/`.
 - Hardware access → `firmware/src/` behind an interface declared in the logic component.
-- **Pin numbers and hardware constants live in exactly one firmware header** and are
-  mirrored in `docs/hardware.md`.
+- **Pin numbers and hardware constants live in exactly one firmware header**,
+  `firmware/src/board_pins.h` (namespace `autopot::pins`, `kPascalCase` constants of type
+  `gpio_num_t`), and are mirrored in `docs/hardware.md`.
 - **The API contract between firmware and app** (endpoints, JSON fields, BLE provisioning
   data) is documented in `docs/api.md` when the first endpoint is created. Change firmware,
   app and that file together.

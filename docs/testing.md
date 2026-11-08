@@ -45,6 +45,11 @@ whose `mingw64\bin` is on the user `PATH`. Shells opened before the install do n
 With no tests, the expected output is `Nothing to build ... put your test suites`.
 The first native build per session takes about a minute; later runs are faster.
 
+**Static analysis:** `pio check -e esp32dev` runs cppcheck on `src/` and `lib/` only
+(`check_src_filters`). `check_skip_packages = yes` is required: the bundled cppcheck 2.11
+cannot parse the GCC 15 headers of the ESP-IDF 6.1 toolchain ("syntax error" in
+`c++config.h`).
+
 ## Which tests to run
 
 - Changes in `firmware/lib/<component>/` → `pio test -e native -f test_<component>`.

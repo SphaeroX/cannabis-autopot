@@ -29,10 +29,20 @@ show the old side bulge and battery. The authoritative dimensions are in
 ## Getting started (development)
 
 ```bash
-python -m venv .venv
+python -m venv .venv    # Python 3.11–3.14; ESP-IDF 6.1 does not build with 3.15 yet
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
 cp .env.example .env    # optional bench defaults for Wi-Fi/Telegram
+cd firmware && ../.venv/Scripts/pio.exe run -e esp32dev -t upload -t monitor
 ```
+
+## Board setup (ESP-DO)
+
+- **USB driver:** the board uses a CH340 USB-serial chip. On Windows install WCH's
+  CH341SER driver; the board then shows up as a COM port ("USB-SERIAL CH340").
+- **DIP switches ("Motor conduction selector"): 1 and 3 ON, 2 and 4 OFF.** The pumps only
+  run forward; this keeps the boot-time pull-up on GPIO13 away from the motor driver.
+- **Connectors:** watering pump on **M2**, air pump on **M1** (as printed on the board).
+- Details: [docs/hardware.md](docs/hardware.md#pin-assignment).
 
 The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).
 

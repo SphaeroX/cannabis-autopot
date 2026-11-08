@@ -8,8 +8,8 @@
 |---|---|---|
 | Controller | "ESP-DO" ESP32 UNO-format board | [research/esp-do-board.md](research/esp-do-board.md) |
 | Power | 5 V DC power supply, **≥ 3 A**, plug **5.5 × 2.1 mm** (centre positive) on the barrel jack | No battery in V1, never > 6 V |
-| Watering pump | CONQUERALL 5 V peristaltic, on **M1** | [research/pumps.md](research/pumps.md) |
-| Air pump | 5 V USB aquarium pump + air stone + check valve, on **M2** | outside the housing |
+| Watering pump | CONQUERALL 5 V peristaltic, on board connector **M2** (GPIO27) | [research/pumps.md](research/pumps.md) |
+| Air pump | 5 V USB aquarium pump + air stone + check valve, on board connector **M1** (GPIO4) | outside the housing |
 | Soil moisture | Capacitive v1.2 with LDO, 3.3 V, analog | [research/soil-moisture-sensor.md](research/soil-moisture-sensor.md) |
 | Light sensor | Analog phototransistor breakout ALS-PT19 (Adafruit 2748 type) on a 3-wire cable | placed where the grow light hits; not bought yet |
 | Refill button | Momentary push button, 12 mm panel mount (assumed standard part) | acknowledges "tank refilled"; the board's reset button cannot do this |
@@ -21,14 +21,35 @@ module that feeds the 5 V input.
 
 ## Pin assignment
 
-**Open decision.** It is fixed once the board has been checked (⚠ items in
-[research/esp-do-board.md](research/esp-do-board.md)). The rules that already apply:
+Provisional mapping (Task 06). The firmware header is `firmware/src/board_pins.h`.
+⚠ = from the related board's schematic, not yet confirmed on our board.
+
+| Function | GPIO | Notes |
+|---|---|---|
+| Watering pump, connector M2, IN1 (forward) | 27 | DIP 1 **ON** |
+| (M2 IN2, reverse) | 13 | DIP 2 **OFF**: not connected to the driver; GPIO13 is the blue onboard LED, driven LOW |
+| Air pump, connector M1, IN1 (forward) | 4 | DIP 3 **ON** |
+| (M1 IN2, reverse) | 2 | DIP 4 **OFF**: not connected; GPIO2 (strapping pin) stays unused |
+| Moisture, light, refill button, LEDs | open | assigned in Tasks 08, 09 and 11 |
+
+**DIP switch setting (required): 1 and 3 ON, 2 and 4 OFF.** Both pumps only run forward,
+so each uses only its IN1 input. Why (Task 06): GPIO13 has a pull-up after reset and goes
+high during boot (the blue LED flashes) before the firmware runs; with DIP 2 ON this would
+drive M2 backwards for a fraction of a second. With DIP 2/4 OFF the open IN2 inputs are
+held LOW by the driver's internal 150 kΩ pull-downs (DRV8833 datasheet; assumed for the
+AT8833). A short forward twitch via IN1 at boot is accepted by the owner and checked with
+the real pump in Task 24.
+
+At boot `app_main` first drives GPIO27, GPIO4 and GPIO13 LOW (pumps off, LED off). Measured
+in Task 06 (USB power only): 0 V on the motor outputs while running.
+
+The rules that apply to every assignment:
 
 - Analog inputs (moisture, light) only on **ADC1: GPIO32–39**.
 - Sensors are powered from a GPIO only during the measurement.
-- Pumps use the M1/M2 driver pins selected by the DIP switch: **M1 = GPIO27/13 (watering
-  pump), M2 = GPIO4/2 (air pump)** ⚠ taken from the related board's schematic, confirm in
-  Task 06.
+- Pumps use the driver pins selected by the DIP switches (silkscreen, confirmed in Task 06):
+  **connector M2 = GPIO27 (DIP 1, watering pump), connector M1 = GPIO4 (DIP 3, air pump)**,
+  forward only. DIP 2 (GPIO13) and DIP 4 (GPIO2) stay OFF.
 - **Never pull GPIO12 high at boot** (it sets the flash voltage). Avoid other strapping
   pins (0, 2, 5, 15) for inputs that may be driven at reset.
 - Record the final mapping in this file **and** in one firmware header. The header is the

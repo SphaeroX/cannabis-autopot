@@ -66,6 +66,7 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 - Konkrete Wertebereiche je Feld stehen nicht in den Docs. Der Agent schlägt plausible Bereiche vor, markiert sie als Annahme und fragt den Nutzer bei kritischen Werten (Maximallaufzeit).
 - Für die Fördermenge (ml/s) gilt bis Task 24 der Wert aus `docs/research/pumps.md` als Default.
+- Aus Task 06: `firmware/lib/pump_safety/` (`PumpSafety(max_runtime_ms)`) existiert; die harte Maximallaufzeit aus der Config dort übergeben. Plattform ist ESP-IDF 6.1 (`nvs_flash`-API daraus).
 
 ## Notizen zu diesem Task
 

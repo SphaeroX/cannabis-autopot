@@ -15,6 +15,13 @@
 
 - **Framework:** ESP-IDF via PlatformIO (`firmware/platformio.ini`), language **C++17**.
   The board is the "ESP-DO" (classic ESP32, `board = esp32dev`).
+  - Platform pinned to **`platformio/espressif32 @ 8.0.0`** (ESP-IDF 6.1.0, Xtensa GCC 15.2).
+    Change it only on purpose and rebuild everything.
+  - Project layout: `firmware/CMakeLists.txt` (ESP-IDF project), `firmware/src/CMakeLists.txt`
+    (main component, globs `src/`), entry point `app_main` in `firmware/src/main.cpp`.
+    Logic components in `firmware/lib/` are built by PlatformIO's library finder when
+    `src/` includes them.
+  - Generated `firmware/sdkconfig.esp32dev` is versioned so builds are reproducible.
 - **Architecture: logic core + hardware adapters.**
   - `firmware/lib/<component>/` holds **hardware-independent logic**:
     - the watering state machine
@@ -61,21 +68,29 @@
 - **Python tooling venv:** `.venv/` in the repo root holds PlatformIO and clang-format
   (pinned in `requirements-dev.txt`). Always run them from `.venv`, never from a global
   install. Windows: `.venv/Scripts/pio.exe`; Linux/macOS: `.venv/bin/pio`.
+  - **Create `.venv` with Python ≤ 3.14.** PlatformIO builds ESP-IDF's own Python env
+    with the interpreter that runs `pio`, and ESP-IDF 6.1 needs `pydantic-core`, which
+    does not support Python 3.15 yet (the build fails with "No module named
+    'idf_component_manager'"). On this machine `.venv` is created from PlatformIO's bundled
+    Python 3.11: `~/.platformio/python3/python.exe -m venv .venv`, then the usual
+    `pip install -r requirements-dev.txt`. After switching the interpreter, delete
+    `~/.platformio/penv/.espidf-*` so PlatformIO recreates it.
 - **Flutter SDK:** the global Flutter stable install (3.47 at setup). Pin the version in
   `app/pubspec.yaml` (`environment`) when the app is created.
 - **Secrets:** at runtime, Wi-Fi and Telegram credentials live only in NVS and are entered
   through the app.
   - For bench development, optional defaults come from the root `.env`. The template is
     [`.env.example`](../.env.example) and lists the variables.
-  - A PlatformIO `extra_scripts` hook passes them as build flags. Builds without `.env`
-    must still work. That hook is part of the first firmware step.
+  - The PlatformIO hook `firmware/scripts/load_env.py` (`extra_scripts = pre:…`, env
+    `esp32dev` only) turns every non-empty known variable into a define
+    `AUTOPOT_<NAME>` (string). It prints only variable names. Builds without `.env` or
+    with empty values work unchanged. A verbose build (`pio run -v`) shows the compiler
+    command line and therefore the values: do not share verbose logs of bench builds.
   - Never hard-code or log secrets.
 
 ## First implementation steps (not executed during setup)
 
-1. Firmware ESP-IDF skeleton: in `firmware/`, create the CMake files ESP-IDF needs
-   (`CMakeLists.txt`, `src/CMakeLists.txt`) and pin the `espressif32` platform version in
-   `platformio.ini` after the first successful build.
+1. ~~Firmware ESP-IDF skeleton~~ done in Task 06 (see Firmware above).
 2. App: `flutter create --org <reverse-domain> --platforms android,ios app`, then add
    `mocktail` as a dev dependency and keep `flutter_lints`.
 3. CAD: create the SolidCraft design and the `cad/` folder.

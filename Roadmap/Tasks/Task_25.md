@@ -26,7 +26,7 @@ Der fertige Topf läuft mit Pflanze im Echtbetrieb: Alle gedruckten Teile sind m
 - Echter Leertank-Test: Tank leeren → TankEmpty, rote LED, Telegram, Banner in der App; nachfüllen, Taster → normaler Betrieb.
 - Nachkalibrierung des eingebauten Sensors, falls nötig.
 - Betriebsanleitung `docs/user-guide.md` (englisch): Einrichtung per App, Pflege, Regeln, Alarme und ihre Bedeutung, Fehlersuche.
-- Root-`README.md` aktualisieren (echte Fotos optional, Status V1).
+- Root-`README.md` aktualisieren (echte Fotos optional, Status V1). Die Abschnitte "Board setup" (CH340-Treiber, **DIP 1/3 ON, 2/4 OFF**, Stecker M2 = Gießpumpe, M1 = Luftpumpe) aus Task 06 übernehmen bzw. in die Anleitung ausbauen (Nutzerwunsch).
 
 **Gehört nicht dazu:**
 

@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–05 erledigt, CAD abgeschlossen (die Druckprüfung übernimmt der Nutzer, siehe Auffälligkeiten). Als nächster Task ist Task 06 (Firmware-Durchstich) begonnen; der Nutzer setzt die Firmware später fort.
+Stand: 2026-11-08 – Tasks 01–06 erledigt (CAD abgeschlossen, Druckprüfung beim Nutzer; Firmware-Skeleton läuft auf dem Board). Nächster Task: 07 (Konfiguration und NVS).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -23,7 +23,7 @@ Stand: 2026-11-08 – Tasks 01–05 erledigt, CAD abgeschlossen (die Druckprüfu
 | 03 | Erdtopf, Filtergitter, Kragen | erledigt |
 | 04 | Tropfring und Pumpen-/Schlauchführung | erledigt |
 | 05 | Elektronikgehäuse und Sensorhalter | erledigt |
-| 06 | Firmware-Durchstich | läuft |
+| 06 | Firmware-Durchstich | erledigt |
 | 07 | Konfiguration und NVS | offen |
 | 08 | Feuchtemessung und Kalibrierung | offen |
 | 09 | Light-Gate | offen |
@@ -57,7 +57,7 @@ Globale Informationen, Architekturentscheidungen und Wissen, das für das gesamt
 - **[Roadmap-Planung] Neue Abhängigkeiten** (PlatformIO-Libs, ESP-IDF-Komponenten außerhalb von ESP-IDF, pub-Pakete) nur nach Rückfrage beim Nutzer. Angenommene Abhängigkeiten in `docs/architecture.md` festhalten.
 - **[Task 01] Referenzkörper für CAD:** Board, Peristaltikpumpe und Luftpumpe liegen als reverse-engineerte STEP-Modelle (3D-Scan des Nutzers) in `cad/reference/`. Maße stehen in `docs/hardware.md` ("Measured part dimensions"). SolidCraft darf nur in seinem Temp-Ordner öffnen: Dateien vorher dorthin kopieren.
 - **[Task 01] Board ist 53,2 × 83,45 mm** (nicht UNO-Format 69 × 53). Lochbild 4 × Ø 3,2, unsymmetrisch. DC-Buchse (5,5 × 2,1) und USB-C an derselben Schmalseite, PCB-Antenne vermutlich auch dort.
-- **[Task 01] Motortreiber und Pins (⚠ aus dem Schaltplan des verwandten Boards NULLLAB ESP32-UNO):** AT8833 (DRV8833-Typ), VM aus der DC-Buchse. M1 = GPIO27/13 → Gießpumpe, M2 = GPIO4/2 → Luftpumpe. In Task 06 beim ersten Lauf bestätigen.
+- **[Task 01] Motortreiber und Pins (⚠ aus dem Schaltplan des verwandten Boards NULLLAB ESP32-UNO):** AT8833 (DRV8833-Typ), VM aus der DC-Buchse. GPIO27/13 → Gießpumpe, GPIO4/2 → Luftpumpe. **Korrektur Task 06:** Laut Aufdruck heißt der Stecker für GPIO27/13 **M2** und der für GPIO4/2 **M1**.
 - **[Task 01] Entscheidung MOSFET-Reserve: nein.** Der Nutzer hat den Board-Treiber für beide Pumpen freigegeben. Begründung: AT8833/DRV8833 liefert 1,5 A RMS / 2 A Spitze pro Brücke bei 5 V, die Pumpe zieht im Lauf 0,4 A. Den 3-A-Anlauf begrenzt der PWM-Softstart; trippt der Überstromschutz (2–3,3 A) doch, schaltet der Treiber nur kurz ab und läuft wieder an. Das Gehäuse (Task 05) sieht keinen MOSFET-Platz vor. Der Nutzer testet den Anlauf in Task 24 unter Laborbedingungen (Labornetzteil mit Strombegrenzung); das Risiko eines defekten Boards trägt er bewusst. Falls Task 24 doch einen Treiberengpass zeigt, kommt ein kleines Modul außen an das Gehäuse (Rückfrage beim Nutzer).
 - **[Task 01] Standardteile noch nicht gekauft:** Lichtsensor (ALS-PT19-Breakout), 12-mm-Taster, 5-mm-LEDs und das Netzteil (5 V ≥ 3 A, 5,5 × 2,1) sind als typische Teile angenommen. Beim Kauf Maße in `docs/hardware.md` prüfen.
 - **[Task 02] Stapelbauweise und Luftspalt:** Tank → Filtergitter auf der Innenkante → `air_gap_ring` (eigenes Teil auf dem Tankrand, Lippe hält das Gitter) → Erdtopf steht auf der Ringoberkante (z = 135,8 mm). Der Erdtopf braucht also keine Füße; Task 03 baut auf dieser Schnittstelle auf.
@@ -77,11 +77,12 @@ Globale Informationen, Architekturentscheidungen und Wissen, das für das gesamt
 
 Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkungen, kleinere Details. Wird laufend ergänzt.
 
-- **Board-Fakten mit ⚠** in `docs/research/esp-do-board.md` sind unbestätigt (Treiber-IC, Strombelastbarkeit, Versorgungsschiene M1/M2, DIP-Zuordnung, Maße). Wer darauf aufbaut, nennt die Annahme ausdrücklich. Task 01 und Task 24 lösen sie auf.
+- **Board-Fakten mit ⚠** in `docs/research/esp-do-board.md` sind unbestätigt (Treiber-IC, Strombelastbarkeit, Versorgungsschiene M1/M2, Maße; DIP-Zuordnung seit Task 06 vom Aufdruck bestätigt). Wer darauf aufbaut, nennt die Annahme ausdrücklich. Task 01 und Task 24 lösen sie auf.
 - **GPIO12 nie beim Boot high treiben** (Flash-Spannungs-Strap). GPIO2 hängt am Motor-Selector: prüfen, dass die Pumpe beim Boot nicht zuckt.
 - **ADC2 ist mit aktivem WLAN unbrauchbar.** Analoge Sensoren nur an ADC1 (GPIO32–39).
 - **RAM ist knapp** (klassischer ESP32 mit WLAN + BLE + TLS). Den BT-Speicher nach dem Provisioning freigeben (Task 14).
 - **iOS-Builds brauchen macOS/Xcode.** Entwickelt wird unter Windows. App-Tests laufen plattformunabhängig, echte Geräte-Tests zunächst auf Android (Task 17).
 - **Refill-Taster (entschieden 2026-11-08):** eigener 12-mm-Einbautaster in der Gehäusewand. Der Board-Taster ist Reset (EN), nicht als Eingang lesbar, und ein Neustart sieht auf dem klassischen ESP32 aus wie ein Power-On. Der Nutzer hat zugestimmt.
 - **[Task 05] Druckprüfung offen:** Tasks 02–05 wurden ohne Probedruck abgeschlossen (Nutzerentscheidung). Der Nutzer druckt alles in schwarzem PETG. Zu prüfen: Tank dicht, Deckel und Belüftung, Ring-Lippe und Topf-Sitz, Blähton hält, Schlauchwege, Board/Taster/LEDs passen, Stecker von unten steckbar, Luftpumpe hängt frei. Befunde → Korrektur in `cad/autopot.sc`; spätestens in Task 25 abhaken.
+- **[Task 06] Erster Flash bestätigt:** USB-UART ist ein CH340 (Windows braucht den WCH-Treiber CH341SER, Board = COM3). Flash ist **8 MB**, die Firmware nutzt bisher nur 4 MB (Warnung `Detected size(8192k) larger…` im Boot-Log). Für Verlauf (Task 20) und OTA (Task 22) die Flash-Größe in `sdkconfig` auf 8 MB stellen und eine eigene Partitionstabelle anlegen. Ein Reset über EN/RTS meldet `power-on`, nicht `external pin`. **Motorstecker laut Aufdruck: GPIO27/13 (DIP 1/2) = M2, GPIO4/2 (DIP 3/4) = M1** (umgekehrt zur alten Annahme). GPIO13 (blaue LED) hat nach Reset einen Pull-up und blitzt beim Booten. **Entscheidung (Nutzer): Pumpen nur vorwärts, DIP 1/3 ON, DIP 2/4 OFF**; Gießpumpe an M2 (GPIO27), Luftpumpe an M1 (GPIO4). Ein kleiner Vorwärts-Ruckler beim Boot ist akzeptiert (Prüfung mit echter Pumpe in Task 24). In der späteren Anleitung (Task 25) erwähnen.
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).
