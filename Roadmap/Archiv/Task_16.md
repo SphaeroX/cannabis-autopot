@@ -73,25 +73,29 @@ Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergrei
 - Nutzer 2026-11-08: Rate-Limit 6/h und Wiederholung alle 12 h bestätigt. Annahme: Entprellung 30 s (Echtzeit).
 - 10 native Tests in `firmware/test/test_alarm_policy/`, zuerst rot, dann im ersten Lauf grün. Gesamt 182 Tests grün. Build (RAM 20,4 %, App 1,45 MB mit TLS), `sim`, Format, `pio check` sauber.
 - Board ohne Telegram-Daten (2026-11-08, Bench-WLAN): `telegram: not configured …`; `PUT /sim tank_empty` → 14,4 s `ALARM tank empty RAISED`, 44,5 s `push (not configured): [SIM] Autopot: tank empty. …` (genau 30 s Entprellung); `PUT /sim button` → 60,3 s `alarm tank empty resolved` und `push … [SIM] Autopot: tank refilled, watering resumes.`
-- **Offen:** echte Telegram-Nachricht auf dem Handy (Token und Chat-ID in `.env` nötig) und Heap-Werte während TLS.
+- **Prüfprotokoll mit Telegram 2026-11-08** (Bot-Daten vom Nutzer in `.env`):
+  - Log: `bench defaults: wifi=present telegram=present`, `telegram: credentials from .env bench defaults`.
+  - `PUT /sim tank_empty` → 14,3 s `ALARM tank empty RAISED`, 44,3 s `push: [SIM] Autopot: tank empty. …`, 48,1 s `telegram: sent (93 chars), free heap 162252, min 117464`.
+  - `PUT /sim button` → 60,4 s `alarm tank empty resolved`, `push: [SIM] Autopot: tank refilled, watering resumes.`, 61,5 s `telegram: sent (47 chars)`.
+  - **Nutzer bestätigt:** genau diese zwei Nachrichten auf dem Handy erhalten.
+  - Token und Chat-ID: 0 Treffer im seriellen Log und im Build-Log (grep).
+  - Heap: minimal 117 KB frei während TLS, danach ≈ 162 KB; keine Puffer-Anpassung nötig.
 
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".
 
-- [ ] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
-- [ ] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
-- [ ] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
-- [ ] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
+- [x] Alle Akzeptanzkriterien erfüllt, Tests liegen permanent in den Test-Ordnern (siehe `AGENTS.md`, Abschnitt 5) und laufen grün
+- [x] Abschnitt "Erkenntnisse für Folge-Agenten" unten ausgefüllt
+- [x] Folge-Tasks und `Roadmap/README.md` geprüft und bei Bedarf angepasst
+- [x] Datei ohne `RUN_` nach `Roadmap/Archiv/` verschoben
 
 ## Erkenntnisse für Folge-Agenten
 
-<!-- ERKENNTNISSE-OFFEN: Vor der Archivierung ausfüllen und diese Zeile löschen. -->
-
 Vor der Archivierung vom Agenten auszufüllen. Schreibe so, dass ein Agent, der diesen Task nie gesehen hat, davon bei späteren Tasks profitiert:
 
-- **Umgesetzt (und Abweichungen vom Plan):**
-- **Learnings & Stolpersteine:**
-- **Wichtige Entscheidungen und ihre Gründe:**
-- **Auswirkungen auf Folge-Tasks:**
-- **Hinweise zu Tests und Befehlen:**
+- **Umgesetzt (und Abweichungen vom Plan):** `firmware/lib/alarm_policy/` (`AlarmPolicy`: Entprellung 30 s, eine Nachricht pro Eintritt, Erinnerung alle 12 h, Entwarnung nur nach gemeldetem Alarm, max. 6 pro rollender Stunde; `format_alarm_message` mit `[SIM]`-Präfix), `firmware/src/telegram.*` (Worker-Task, Queue mit 8 Nachrichten, HTTPS über `esp_http_client` + Zertifikats-Bundle, wartet auf WLAN, Wiederholung alle 30 s), `PushNotifier` im Control-Loop statt `LogNotifier`, `network_is_connected()`. Abweichung: keine.
+- **Learnings & Stolpersteine:** Die Alarm-Policy läuft auf Echtzeit, nicht auf Zeitraffer-Zeit (sonst würden 30 s Entprellung bei ×600 zu 50 ms). Nach dem Löschen von `managed_components/` muss CMake neu konfigurieren (`touch firmware/CMakeLists.txt`), sonst fehlen `mdns.h` und `network_provisioning/manager.h`. Telegram nimmt eine Nachricht erst an, wenn man dem Bot einmal geschrieben hat.
+- **Wichtige Entscheidungen und ihre Gründe:** 4xx-Antworten (außer 429) werden verworfen, weil Wiederholen bei falschem Token nicht hilft; Netzfehler, 5xx und 429 werden alle 30 s wiederholt. URL, Token und Chat-ID werden nie geloggt, nur Länge und Heap.
+- **Auswirkungen auf Folge-Tasks:** Task 17: Die App setzt Token/Chat-ID über den BLE-Endpunkt `telegram` (NVS `secrets` hat Vorrang vor `.env`). Für den App-Test die Bench-Werte aus `.env` entfernen, sonst überspringt die Firmware die BLE-Einrichtung. Task 18: Alarme lokal über `GET /api/v1/status`. Task 25: Echtbetrieb ohne `[SIM]`.
+- **Hinweise zu Tests und Befehlen:** `cd firmware && ../.venv/Scripts/pio.exe test -e native -f test_alarm_policy`. Board: `curl -X PUT -d '{"tank_empty": true}' http://autopot.local/api/v1/sim`, nach 30 s kommt die Nachricht; `{"tank_empty": false, "button": true}` schickt die Entwarnung.

@@ -14,7 +14,7 @@ Ein vollständig 3D-gedruckter, selbstgießender Topf für eine kleine Cannabisp
 
 ## Aktueller Status
 
-Stand: 2026-11-08 – Tasks 01–15 erledigt: CAD abgeschlossen (Druckprüfung beim Nutzer), Firmware-Logik komplett, Sim-Modus auf Board und PC, BLE-Provisioning (App-Test nach Task 17), REST-API v1 mit mDNS (`autopot.local`, am Board geprüft). Nächster Task: 16 (Telegram-Alarme).
+Stand: 2026-11-08 – Tasks 01–16 erledigt: CAD abgeschlossen (Druckprüfung beim Nutzer), Firmware komplett im Sim-Modus (Regelung, BLE-Provisioning, REST-API mit mDNS, Telegram-Alarme am Handy bestätigt). Nächster Task: 17 (App-Durchstich und BLE-Setup).
 
 | Task | Titel | Status |
 |---|---|---|
@@ -33,7 +33,7 @@ Stand: 2026-11-08 – Tasks 01–15 erledigt: CAD abgeschlossen (Druckprüfung b
 | 13 | Sim-Modus auf dem Board | erledigt |
 | 14 | WLAN- und BLE-Provisioning | erledigt |
 | 15 | REST-API v1, mDNS, docs/api.md | erledigt |
-| 16 | Telegram-Alarme | läuft (Handy-Test braucht Bot-Daten) |
+| 16 | Telegram-Alarme | erledigt |
 | 17 | App-Durchstich und BLE-Setup | offen |
 | 18 | Dashboard und Sim-Panel | offen |
 | 19 | Einstellungen und Kalibrierung | offen |
@@ -89,4 +89,5 @@ Dinge, die global noch zu beachten sind: Besonderheiten, bekannte Einschränkung
 - **[Task 07] Pumpen-Maximallaufzeit 30 s** (Nutzerentscheidung) ist eine feste Firmware-Obergrenze (`kPumpRuntimeCeilingS`); die Config kann sie nur senken. Config-Keys stehen in `docs/control-loop.md`; ungesetzte Keys = Default, ungültige werden geloggt und gelöscht.
 - **[Task 13] Sim-Konsole auf dem Board:** `pio device monitor -p COM3`, Prompt `autopot>`, Befehle `speed`, `tank`, `soil`, `light`, `fault`, `button`, `status`, `help`. Start bei Sim-Zeit 20:00 mit ×60; erstes Gießen nach ≈ 4 min echt. Bis die App existiert, ist das der Weg, die Regelung am Board zu beobachten.
 - **[Task 15] Windows blockiert gelegentlich frisch gebaute Test-Programme** (`WinError 4551`, Anwendungssteuerung): eine zufällige Suite zeigt `ERRORED` ohne Compilerfehler. Einzeln mit `-f` wiederholen. Nach Änderungen an `firmware/src/idf_component.yml` ggf. `firmware/managed_components/` löschen (PermissionError).
+- **[Task 16] Bench-Betrieb:** `.env` enthält WLAN und Telegram; damit baut jede Firmware die Werte ein und überspringt die BLE-Einrichtung. Für den App-Test (Task 17) WLAN-Werte aus `.env` entfernen und am Board `wifi_reset` ausführen.
 - **Pumpe:** Sie ist bei Boot und nach Fehlern immer AUS, und jeder Lauf hat eine harte Maximallaufzeit (Root-`AGENTS.md`, Boundaries).

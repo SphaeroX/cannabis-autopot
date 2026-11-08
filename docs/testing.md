@@ -79,8 +79,9 @@ project app, Task 17).
 sometimes blocks a freshly built native test program, so a random suite shows `ERRORED`
 without a compiler error. Re-run that suite with `-f test_<name>`; it is not a test failure.
 
-**Component manager "PermissionError"** after changing `src/idf_component.yml`: delete
-`firmware/managed_components/` (it is regenerated) and build again.
+**Component manager "PermissionError"** (often on `espressif__json_generator\include`): delete
+`firmware/managed_components/` and run `touch firmware/CMakeLists.txt` so CMake reconfigures and
+fetches the components again; otherwise `mdns.h` / `network_provisioning/manager.h` are missing.
 
 ## Which tests to run
 
