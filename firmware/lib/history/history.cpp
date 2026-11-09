@@ -167,4 +167,14 @@ size_t HistoryLog::read_since(uint32_t since, HistoryRecord* out, size_t max, bo
     return n;
 }
 
+int64_t history_time_base(int64_t wall_base, uint64_t control_ms, uint32_t newest_ts,
+                          bool continue_timeline) {
+    if (wall_base < 0 || !continue_timeline || newest_ts == 0) {
+        return wall_base;
+    }
+    const int64_t control_s = static_cast<int64_t>(control_ms / 1000);
+    const int64_t after_newest = static_cast<int64_t>(newest_ts) + 1 - control_s;
+    return wall_base > after_newest ? wall_base : after_newest;
+}
+
 }  // namespace autopot

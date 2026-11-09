@@ -64,7 +64,10 @@ void test_plant_sim_pumped_water_lowers_mv_only_after_delay() {
     model.advance(25 * 1000 + p.wet_front_delay_ms - kMinuteMs);
     TEST_ASSERT_EQUAL_INT32(p.start_soil_mv, model.soil_mv());
     model.advance(25 * 1000 + p.wet_front_delay_ms + kMinuteMs);
-    TEST_ASSERT_TRUE(model.soil_mv() < p.start_soil_mv - 200);
+    // 40 of the 50 ml are absorbed (20 % runoff); derived from the model parameters.
+    const int32_t drop = 50 * (100 - p.runoff_pct) / 100 * p.mv_per_ml;
+    TEST_ASSERT_TRUE(drop >= 50);  // still a clear rise for the evaluation (rise_min_mv)
+    TEST_ASSERT_TRUE(model.soil_mv() <= p.start_soil_mv - drop + 2);
 }
 
 void test_plant_sim_pumping_lowers_tank_and_runoff_returns() {
@@ -77,6 +80,20 @@ void test_plant_sim_pumping_lowers_tank_and_runoff_returns() {
     TEST_ASSERT_INT32_WITHIN(1, 950, model.tank_ml());
     model.advance(25 * 1000 + p.wet_front_delay_ms + kMinuteMs);
     TEST_ASSERT_INT32_WITHIN(1, 960, model.tank_ml());  // 20 % of 50 ml back
+}
+
+void test_plant_sim_only_the_absorbed_share_wets_the_soil() {
+    PlantSimParams p = params();
+    p.dry_rate_light_mv_h = 0;
+    p.dry_rate_dark_mv_h = 0;
+    PlantModel model(p);
+    model.set_pump_power(100);
+    model.advance(25 * 1000);  // 50 ml
+    model.set_pump_power(0);
+    model.advance(25 * 1000 + p.wet_front_delay_ms + kMinuteMs);
+    // 20 % runs back to the tank, so only 40 ml reach the soil (not the full 50 ml).
+    const int32_t expected = p.start_soil_mv - 50 * (100 - p.runoff_pct) / 100 * p.mv_per_ml;
+    TEST_ASSERT_INT32_WITHIN(2, expected, model.soil_mv());
 }
 
 void test_plant_sim_empty_tank_delivers_no_water() {
@@ -221,6 +238,7 @@ int main() {
     RUN_TEST(test_plant_sim_soil_dries_faster_in_light);
     RUN_TEST(test_plant_sim_pumped_water_lowers_mv_only_after_delay);
     RUN_TEST(test_plant_sim_pumping_lowers_tank_and_runoff_returns);
+    RUN_TEST(test_plant_sim_only_the_absorbed_share_wets_the_soil);
     RUN_TEST(test_plant_sim_empty_tank_delivers_no_water);
     RUN_TEST(test_plant_sim_half_power_delivers_half_flow);
     RUN_TEST(test_plant_sim_photoperiod_18_6);

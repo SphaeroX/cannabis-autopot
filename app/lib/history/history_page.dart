@@ -159,6 +159,7 @@ class MoistureChart extends StatelessWidget {
     final maxX = records.length > 1 ? x(records.last) : 1.0;
     return LineChart(
       LineChartData(
+        clipData: const FlClipData.all(),
         minX: 0,
         maxX: maxX <= 0 ? 1 : maxX,
         minY: usePct ? 0 : null,

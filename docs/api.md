@@ -142,8 +142,12 @@ invalid numbers fall back to the defaults. Example: [`history.json`](../tests/ap
 | `newest` | int | newest seq on the pot; lower than the client's last seq = the pot's history was erased |
 
 `ts` is wall-clock seconds (UTC) from SNTP at boot plus control time, so in sim mode the
-timeline runs time-lapsed. `ts` 0 = time unknown (recorded before the clock was synced);
-clients leave such records out of time-based charts.
+timeline runs time-lapsed. In sim mode a timeline that ran ahead of the wall clock continues
+after the newest stored record when the pot restarts (`history_time_base`), so `ts` does not
+jump back. In real mode, and after switching from sim to real, `ts` follows the wall clock
+and can be lower than older sim records: clients chart only the newest continuous run of
+records (the app's `chartWindow` stops at the first backward step). `ts` 0 = time unknown
+(recorded before the clock was synced); clients leave such records out of time-based charts.
 
 ## `GET /api/v1/sim`
 

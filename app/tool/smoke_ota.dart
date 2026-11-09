@@ -5,7 +5,7 @@ import 'package:autopot/api/api_client.dart';
 import 'package:autopot/api/models.dart';
 
 /// Live OTA check against a pot (Task 22):
-///   dart run tool/smoke_ota.dart <host> <firmware.bin> [force]
+///   `dart run tool/smoke_ota.dart <host> <firmware.bin> [force]`
 /// Uploads with progress, then polls the status until the pot runs the new version.
 Future<void> main(List<String> args) async {
   if (args.length < 2) {
