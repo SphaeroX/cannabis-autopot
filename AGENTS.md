@@ -60,6 +60,7 @@ roadmap files are written in German at the owner's request; everything else stay
 - [docs/architecture.md](docs/architecture.md): read before structural changes, new components, dependencies or the first scaffolding steps.
 - [docs/control-loop.md](docs/control-loop.md): read before touching watering, light-gate, empty-tank, alarm or air-pump logic.
 - [docs/hardware.md](docs/hardware.md): read before assigning pins, driving pumps, choosing power parts or changing CAD dimensions.
+- [docs/wiring.md](docs/wiring.md): read when plugging or soldering cables to the board, or when a pin assignment changes (keep it in sync).
 - [docs/testing.md](docs/testing.md): read before writing tests or changing test configuration.
 - [docs/code-style.md](docs/code-style.md): read before writing or formatting code.
 - [docs/app-design.md](docs/app-design.md): read before building or styling app screens (themes, colours, type, components).

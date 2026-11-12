@@ -84,6 +84,7 @@ cd firmware && ../.venv/Scripts/pio.exe run -e esp32dev -t upload -t monitor
 - **DIP switches ("Motor conduction selector"): 1 and 3 ON, 2 and 4 OFF.** The pumps only
   run forward; this keeps the boot-time pull-up on GPIO13 away from the motor driver.
 - **Connectors:** watering pump on **M2**, air pump on **M1** (as printed on the board).
+- **Which cable goes where:** [docs/wiring.md](docs/wiring.md) (wiring diagram and table).
 - Details: [docs/hardware.md](docs/hardware.md#pin-assignment).
 
 The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).

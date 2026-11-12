@@ -34,7 +34,13 @@ Provisional mapping (Task 06). The firmware header is `firmware/src/board_pins.h
 | (M1 IN2, reverse) | 2 | DIP 4 **OFF**: not connected; GPIO2 (strapping pin) stays unused |
 | Status LED (onboard L13) | 13 | the same GPIO13 as above; free for the LED because DIP 2 is OFF |
 | Refill button | 16 | provisional (Task 11): to GND, internal pull-up; part not bought yet |
-| Moisture sensor, light sensor | open | ADC1 only, assigned in Task 23 |
+| Moisture sensor AOUT | 32 | provisional (header A4, ADC1); final in Task 23 |
+| Moisture sensor supply | 26 | provisional: switched sensor VCC, on only while measuring; final in Task 23 |
+| Light sensor OUT | 33 | provisional (header A5, ADC1); final in Task 23 |
+| Light sensor supply | 25 | provisional: switched sensor VIN, on only while measuring; final in Task 23 |
+
+The step-by-step cable guide (which wire goes where) is [wiring.md](wiring.md).
+The sensor pins are not in `board_pins.h` yet; Task 23 adds them there.
 
 **DIP switch setting (required): 1 and 3 ON, 2 and 4 OFF.** Both pumps only run forward,
 so each uses only its IN1 input. Why (Task 06): GPIO13 has a pull-up after reset and goes

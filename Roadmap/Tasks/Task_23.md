@@ -68,6 +68,8 @@ Der Task gilt erst als fertig, wenn alle Punkte erfüllt und durch Tests oder ei
 
 Taskspezifische Informationen während der Arbeit hier festhalten. Taskübergreifendes gehört in `Roadmap/README.md`.
 
+- Vorläufige Sensor-Pins stehen schon in `docs/wiring.md` und `docs/hardware.md` (2026-11-12): Feuchte AOUT GPIO32 (A4), Versorgung GPIO26; Licht OUT GPIO33 (A5), Versorgung GPIO25. In Schritt 1 übernehmen oder bewusst ändern, dann in `board_pins.h` eintragen und in `docs/wiring.md` 🟡 durch ✅ ersetzen.
+
 ## Abschluss-Checkliste
 
 Reihenfolge und Details stehen in `AGENTS.md`, Abschnitt "Abschluss- und Archivierungs-Workflow".

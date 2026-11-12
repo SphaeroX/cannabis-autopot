@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <title>Autopot wiring (logical, not to scale)</title>
+  <rect width="900" height="560" fill="#ffffff"/>
+
+  <!-- Board -->
+  <rect x="300" y="40" width="300" height="480" rx="12" fill="#1f5f99" stroke="#123a5e" stroke-width="2"/>
+  <text x="450" y="72" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">ESP-DO board</text>
+  <text x="450" y="92" text-anchor="middle" fill="#cfe3f5" font-size="12">logical view, not the physical layout</text>
+
+  <!-- DIP -->
+  <rect x="345" y="110" width="210" height="58" rx="6" fill="#0f3a61"/>
+  <text x="450" y="130" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">DIP switch</text>
+  <g font-size="12" text-anchor="middle">
+    <rect x="360" y="138" width="40" height="22" rx="3" fill="#3fae5a"/><text x="380" y="154" fill="#fff">1 ON</text>
+    <rect x="407" y="138" width="40" height="22" rx="3" fill="#b0b8c0"/><text x="427" y="154" fill="#222">2 OFF</text>
+    <rect x="454" y="138" width="40" height="22" rx="3" fill="#3fae5a"/><text x="474" y="154" fill="#fff">3 ON</text>
+    <rect x="501" y="138" width="40" height="22" rx="3" fill="#b0b8c0"/><text x="521" y="154" fill="#222">4 OFF</text>
+  </g>
+
+  <!-- Board-side connector labels (left = motor/power, right = headers) -->
+  <g fill="#fff" font-size="13">
+    <rect x="300" y="200" width="120" height="44" fill="#0f3a61"/>
+    <text x="310" y="218" font-weight="bold">M2</text><text x="310" y="236" font-size="11" fill="#cfe3f5">GPIO27 (DIP 1)</text>
+    <rect x="300" y="290" width="120" height="44" fill="#0f3a61"/>
+    <text x="310" y="308" font-weight="bold">M1</text><text x="310" y="326" font-size="11" fill="#cfe3f5">GPIO4 (DIP 3)</text>
+    <rect x="300" y="420" width="120" height="44" fill="#0f3a61"/>
+    <text x="310" y="438" font-weight="bold">DC jack</text><text x="310" y="456" font-size="11" fill="#cfe3f5">5.5 × 2.1, 5 V</text>
+
+    <rect x="480" y="190" width="120" height="70" fill="#0f3a61"/>
+    <text x="490" y="208" font-weight="bold">A4 = GPIO32</text>
+    <text x="490" y="226" font-weight="bold">26</text>
+    <text x="490" y="244" font-weight="bold">GND</text>
+    <rect x="480" y="290" width="120" height="70" fill="#0f3a61"/>
+    <text x="490" y="308" font-weight="bold">A5 = GPIO33</text>
+    <text x="490" y="326" font-weight="bold">25</text>
+    <text x="490" y="344" font-weight="bold">GND</text>
+    <rect x="480" y="410" width="120" height="52" fill="#0f3a61"/>
+    <text x="490" y="428" font-weight="bold">16</text>
+    <text x="490" y="446" font-weight="bold">GND</text>
+  </g>
+  <text x="450" y="500" text-anchor="middle" fill="#ffd27a" font-size="12">Status LED L13 (GPIO13) is on the board: nothing to wire</text>
+
+  <!-- Left parts -->
+  <g font-size="13">
+    <rect x="20" y="190" width="200" height="64" rx="8" fill="#eef4ea" stroke="#5a8a4a"/>
+    <text x="30" y="212" font-weight="bold">Watering pump</text>
+    <text x="30" y="230" font-size="12">peristaltic, 5 V</text>
+    <text x="30" y="246" font-size="11" fill="#555">soldered leads</text>
+    <rect x="20" y="280" width="200" height="64" rx="8" fill="#eef4ea" stroke="#5a8a4a"/>
+    <text x="30" y="302" font-weight="bold">Air pump</text>
+    <text x="30" y="320" font-size="12">USB plug cut off</text>
+    <text x="30" y="336" font-size="11" fill="#555">red / black</text>
+    <rect x="20" y="410" width="200" height="64" rx="8" fill="#f5f0e6" stroke="#8a6a3a"/>
+    <text x="30" y="432" font-weight="bold">Power supply</text>
+    <text x="30" y="450" font-size="12">5 V, ≥ 3 A, centre +</text>
+    <text x="30" y="466" font-size="11" fill="#b00">never more than 6 V</text>
+  </g>
+  <g stroke-width="4" fill="none">
+    <path d="M220 214 H300" stroke="#d62728"/><path d="M220 232 H300" stroke="#222"/>
+    <path d="M220 304 H300" stroke="#d62728"/><path d="M220 322 H300" stroke="#222"/>
+    <path d="M220 442 H300" stroke="#8a6a3a"/>
+  </g>
+
+  <!-- Right parts -->
+  <g font-size="13">
+    <rect x="680" y="180" width="200" height="90" rx="8" fill="#eaf1f8" stroke="#3a6a9a"/>
+    <text x="690" y="202" font-weight="bold">Moisture sensor</text>
+    <text x="690" y="222" font-size="12">AOUT → GPIO32</text>
+    <text x="690" y="240" font-size="12">VCC → GPIO26 (switched)</text>
+    <text x="690" y="258" font-size="12">GND → GND</text>
+    <rect x="680" y="280" width="200" height="90" rx="8" fill="#eaf1f8" stroke="#3a6a9a"/>
+    <text x="690" y="302" font-weight="bold">Light sensor ALS-PT19</text>
+    <text x="690" y="322" font-size="12">OUT → GPIO33</text>
+    <text x="690" y="340" font-size="12">VIN → GPIO25 (switched)</text>
+    <text x="690" y="358" font-size="12">GND → GND</text>
+    <rect x="680" y="400" width="200" height="70" rx="8" fill="#f3eef8" stroke="#6a4a9a"/>
+    <text x="690" y="422" font-weight="bold">Refill button</text>
+    <text x="690" y="442" font-size="12">wire A → GPIO16</text>
+    <text x="690" y="460" font-size="12">wire B → GND</text>
+  </g>
+  <g stroke-width="3" fill="none">
+    <path d="M600 204 H680" stroke="#2ca02c"/><path d="M600 222 H680" stroke="#d62728"/><path d="M600 240 H680" stroke="#222"/>
+    <path d="M600 304 H680" stroke="#2ca02c"/><path d="M600 322 H680" stroke="#d62728"/><path d="M600 340 H680" stroke="#222"/>
+    <path d="M600 424 H680" stroke="#9467bd"/><path d="M600 442 H680" stroke="#222"/>
+  </g>
+
+  <text x="450" y="548" text-anchor="middle" fill="#666" font-size="12">GPIO32/33/26/25 are provisional until Task 23 · see docs/wiring.md</text>
+</svg>
