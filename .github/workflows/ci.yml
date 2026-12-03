@@ -73,7 +73,7 @@ jobs:
         with:
           path: ~/.platformio
           key: pio-esp32-${{ hashFiles('firmware/platformio.ini', 'firmware/sdkconfig.defaults') }}
-      - name: Build (no .env in CI: no bench defaults)
+      - name: "Build (no .env in CI, no bench defaults)"
         working-directory: firmware
         run: ../.venv/bin/pio run -e esp32dev
       - uses: actions/upload-artifact@v4
