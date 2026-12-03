@@ -1,0 +1,14 @@
+# Project defaults; sdkconfig.esp32dev is generated from these (delete it to regenerate).
+# Flash and partitions (Task 14): 8 MB board, two OTA slots, history area.
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# Bluetooth for provisioning only: BLE with the lighter NimBLE host.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BTDM_CTRL_MODE_BLE_ONLY=y
+# Provisioning security 1 (Curve25519 + AES-CTR with a proof of possession); off by default in IDF 6.1.
+CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1=y
+# OTA rollback (Task 22): a new image boots as "pending verify"; the self-test marks it
+# valid, otherwise the bootloader returns to the previous slot.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

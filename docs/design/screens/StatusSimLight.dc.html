@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Status, simulation, light</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/autopot/tokens.css">
+<link rel="stylesheet" href="ds/autopot/components/bundle.css">
+<script src="ds/autopot/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<dc-import name="Main" screen-state="sim" theme="light" hint-size="390px,1250px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+/* Autopot — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --canvas: #0d110e;
+  --surface: #151b17;
+  --surface-high: #1d2520;
+  --border: #27322b;
+  --ink: #e7eee8;
+  --ink-muted: #97a59c;
+  --on-accent: #07210f;
+  --leaf: #5fd97e;
+  --leaf-soft: #1b3a24;
+  --water: #52b4ea;
+  --water-soft: #163245;
+  --sun: #f4c552;
+  --sun-soft: #3d3216;
+  --danger: #ff6b5e;
+  --danger-soft: #3f1d1a;
+  --warning: #f5a524;
+  --sim: #a98bfa;
+  --sim-soft: #2a2342;
+}
+[data-theme="light"] {
+  --canvas: #f3f6f2;
+  --surface: #ffffff;
+  --surface-high: #e8eee7;
+  --border: #d5ded4;
+  --ink: #14201a;
+  --ink-muted: #56675c;
+  --on-accent: #ffffff;
+  --leaf: #1a7a3b;
+  --leaf-soft: #dcf2e2;
+  --water: #1670b0;
+  --water-soft: #ddedf8;
+  --sun: #a87a00;
+  --sun-soft: #faefcf;
+  --danger: #b92b20;
+  --danger-soft: #fce4e1;
+  --warning: #8f5900;
+  --sim: #6a46d6;
+  --sim-soft: #ece6fd;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.value-display { font-family: var(--font-sans); font-size: 44px; line-height: 48px; font-weight: 800; letter-spacing: -1px; }
+.title-lg { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px; }
+.title-md { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
+.label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 0.8px; }

@@ -1,0 +1,433 @@
+{
+  "@@locale": "en",
+  "appTitle": "Autopot",
+  "navStatus": "Status",
+  "navHistory": "History",
+  "navSettings": "Settings",
+  "connectTitle": "Connect to your pot",
+  "connectSearching": "Searching the local network…",
+  "connectFound": "Found {name}",
+  "@connectFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectNotFound": "No pot found on this network. Enter its address or set up a new pot.",
+  "connectManualLabel": "Address",
+  "connectManualHint": "autopot.local or 192.168.x.x",
+  "connectButton": "Connect",
+  "connectSetupNew": "Set up a new pot",
+  "connectRetry": "Search again",
+  "setupTitle": "Set up a new pot",
+  "setupScanning": "Looking for pots nearby…",
+  "setupNoDevices": "No pot in Bluetooth range. Power the pot and keep the phone close.",
+  "setupBluetoothOff": "Bluetooth is off. Turn it on to set up the pot.",
+  "setupPermissionDenied": "Bluetooth permission is missing. Allow it in the system settings.",
+  "setupPopLabel": "Pairing code",
+  "setupPopHelp": "Shown in the pot's boot log, e.g. pot-1a2b3c4d",
+  "setupSsidLabel": "Wi-Fi name",
+  "setupPasswordLabel": "Wi-Fi password",
+  "setupWifiHelp": "2.4 GHz network",
+  "setupTelegramTitle": "Telegram alarms (optional)",
+  "setupTokenLabel": "Bot token",
+  "setupChatLabel": "Chat ID",
+  "setupStart": "Set up pot",
+  "setupFieldInvalid": "Check this value",
+  "setupStepSession": "Pairing securely…",
+  "setupStepWifi": "Sending Wi-Fi details…",
+  "setupStepTelegram": "Sending Telegram details…",
+  "setupStepApply": "Joining the Wi-Fi…",
+  "setupStepWaiting": "Waiting for the pot to connect…",
+  "setupDone": "The pot is online at {ip}",
+  "@setupDone": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "setupOpenDashboard": "Open status",
+  "setupErrorWrongPop": "The pairing code is wrong. Check it in the pot's boot log and try again.",
+  "setupErrorWifiAuth": "The Wi-Fi password is wrong. Restart the pot and try again.",
+  "setupErrorWifiNotFound": "The pot cannot find this Wi-Fi. Use a 2.4 GHz network in range.",
+  "setupErrorTelegram": "The Telegram details were rejected. Check token and chat ID.",
+  "setupErrorTimeout": "The pot did not report back in time. Check its log and try again.",
+  "setupErrorTransport": "The Bluetooth connection failed. Move closer and try again.",
+  "setupTryAgain": "Try again",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonRetry": "Retry",
+  "connectManualTitle": "Enter the address",
+  "connectFoundTitle": "Pots on this network",
+  "statusConnected": "Connected · {host}",
+  "@statusConnected": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOffline": "Offline · last seen {ago}",
+  "@statusOffline": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOfflineNever": "Offline · cannot reach {host}",
+  "@statusOfflineNever": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "chipNormal": "Healthy",
+  "chipWatering": "Watering",
+  "chipTankEmpty": "Tank empty",
+  "chipFault": "Fault",
+  "chipOffline": "Offline",
+  "chipSim": "Simulation",
+  "bannerTankEmptyTitle": "Tank empty",
+  "bannerTankEmptyBody": "Watering is blocked. Refill the tank, then press the refill button.",
+  "bannerMoistureFaultTitle": "Moisture sensor fault",
+  "bannerMoistureFaultBody": "Watering is blocked. Check the sensor and its cable.",
+  "bannerLightFaultTitle": "Light sensor implausible",
+  "bannerLightFaultBody": "Watering follows the failsafe window. Check the light sensor.",
+  "bannerOfflineTitle": "Pot not reachable",
+  "bannerOfflineBody": "Check that the pot has power and is on the same Wi-Fi.",
+  "moistureTitle": "Soil moisture",
+  "moistureRaw": "{mv} mV raw · threshold {thr} mV",
+  "@moistureRaw": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      },
+      "thr": {
+        "type": "String"
+      }
+    }
+  },
+  "moistureUnknown": "No measurement yet",
+  "nextRefill": "Refill the tank, then press the refill button",
+  "nextSensor": "Check the moisture sensor",
+  "nextPumping": "Watering now",
+  "nextWaiting": "Waiting for the water to reach the sensor",
+  "nextPending": "Dry · waters in the next dark phase ({ml} ml)",
+  "@nextPending": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDry": "Dry · waters at the next check",
+  "nextFine": "Moist enough",
+  "tileLight": "Light",
+  "tileTank": "Tank",
+  "tileWatering": "Watering",
+  "tileAirPump": "Air pump",
+  "lightBright": "Bright",
+  "lightDark": "Dark",
+  "lightFailsafe": "Failsafe",
+  "tankOk": "OK",
+  "tankEmpty": "Empty",
+  "wateringIdle": "Idle",
+  "wateringPumping": "Pumping",
+  "wateringWaiting": "Settling",
+  "wateringCooldown": "Resting",
+  "on": "On",
+  "off": "Off",
+  "footer": "{mode} · firmware {version} · up {uptime}",
+  "@footer": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "uptime": {
+        "type": "String"
+      }
+    }
+  },
+  "modeSim": "Simulation",
+  "modeReal": "Real",
+  "simTitle": "Simulation",
+  "simSpeed": "Time-lapse",
+  "simTank": "Tank",
+  "simEmptyTank": "Empty tank",
+  "simFillTank": "Fill tank",
+  "simLight": "Grow light",
+  "simLightAuto": "Auto",
+  "simLightBright": "Bright",
+  "simLightDark": "Dark",
+  "simFault": "Fault",
+  "simFaultNone": "None",
+  "simFaultMoisture": "Moisture",
+  "simFaultLightSat": "Light sat.",
+  "simFaultLightOpen": "Light open",
+  "simButton": "Press refill button",
+  "simDry": "Dry the soil",
+  "actionFailed": "The pot did not accept the change. Try again.",
+  "historyComingSoon": "History",
+  "settingsTitle": "Settings",
+  "cfg_opMode": "Operating mode",
+  "cfg_moistDryMv": "Dry point",
+  "cfg_moistWetMv": "Wet point",
+  "cfg_moistThrMv": "Watering threshold",
+  "cfg_moistHystMv": "Hysteresis",
+  "cfg_moistSamples": "Samples per reading",
+  "cfg_riseMinMv": "Minimum rise after watering",
+  "cfg_refillDropMv": "Rise that counts as refilled",
+  "cfg_sensMinMv": "Sensor fault below",
+  "cfg_sensMaxMv": "Sensor fault above",
+  "cfg_settleS": "Wait before re-measuring",
+  "cfg_cycleS": "Measuring interval",
+  "cfg_lightDarkPct": "Dark below",
+  "cfg_lightConfirm": "Readings to confirm dark",
+  "cfg_lightFailsafe": "Failsafe",
+  "cfg_lightDarkMv": "Always dark below",
+  "cfg_lightSatMv": "Saturated at",
+  "cfg_fsWinStart": "Failsafe window start",
+  "cfg_fsWinEnd": "Failsafe window end",
+  "cfg_pumpMaxRunS": "Maximum pump run",
+  "cfg_pumpFlowMlmin": "Pump flow",
+  "cfg_portionMl": "Portion",
+  "cfg_pumpRampMs": "Soft start",
+  "cfg_airOnMin": "Air pump on",
+  "cfg_airOffMin": "Air pump off",
+  "settingsAppearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsWatering": "Watering",
+  "settingsLightGate": "Light gate",
+  "settingsAirPump": "Air pump",
+  "settingsSensor": "Sensor",
+  "settingsDevice": "Device",
+  "settingsCalibrate": "Calibrate the moisture sensor",
+  "settingsRestart": "Restart the pot",
+  "settingsForget": "Forget this pot",
+  "settingsRestartHint": "Restart the pot to apply the changes.",
+  "settingsRestarting": "The pot is restarting…",
+  "settingsLoadFailed": "The settings could not be loaded. Check the connection and try again.",
+  "editAllowed": "Allowed: {min} – {max} {unit}",
+  "@editAllowed": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "editInvalidNumber": "Enter a whole number",
+  "editServerError": "The pot rejected this value ({reason}).",
+  "@editServerError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "valueModeSim": "Simulation",
+  "valueModeReal": "Real hardware",
+  "valueFailsafeWindow": "Time window",
+  "valueFailsafeBlock": "Block",
+  "calTitle": "Calibrate the moisture sensor",
+  "calIntro": "Take two readings: one with the sensor dry in air, one in the watered substrate after it drained for 30 minutes.",
+  "calDryStep": "1. Sensor dry, in the air",
+  "calWetStep": "2. Sensor in watered substrate",
+  "calTakeDry": "Take dry reading",
+  "calTakeWet": "Take wet reading",
+  "calSaved": "Saved: {mv} mV",
+  "@calSaved": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrDryNotAboveWet": "Rejected ({mv} mV): the dry point must be higher than the wet point.",
+  "@calErrDryNotAboveWet": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrSpan": "Rejected ({mv} mV): dry and wet are too close together (at least 300 mV).",
+  "@calErrSpan": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrRange": "Rejected ({mv} mV): the reading is outside the allowed range.",
+  "@calErrRange": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calErrSensor": "The sensor reports a fault ({mv} mV). Check the cable and try again.",
+  "@calErrSensor": {
+    "placeholders": {
+      "mv": {
+        "type": "String"
+      }
+    }
+  },
+  "calRestart": "Restart the pot to apply",
+  "historyTitle": "History",
+  "historyEmpty": "No history yet. The pot records a value every 10 minutes.",
+  "range24h": "24 h",
+  "range7d": "7 d",
+  "range30d": "30 d",
+  "historyWaterings": "{count, plural, =1{1 watering} other{{count} waterings}} · {ml} ml",
+  "@historyWaterings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMoisture": "Soil moisture",
+  "historyLight": "Grow light",
+  "historyMoistureAxisPct": "%",
+  "historyMoistureAxisMv": "mV",
+  "historyUpdated": "Updated {ago} ago",
+  "@historyUpdated": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "historyOffline": "Showing saved history; the pot is not reachable.",
+  "trendTitle": "Last 24 hours",
+  "waterTitle": "Manual watering",
+  "waterHint": "Runs the pump once now. The pot's safety limits still apply.",
+  "waterNow": "Water now",
+  "waterDialogTitle": "Water now?",
+  "waterAmount": "Amount (ml)",
+  "waterAmountInvalid": "Enter 1 to 500 ml.",
+  "waterCancel": "Cancel",
+  "waterConfirm": "Water",
+  "waterStarted": "Pumping {ml} ml ({seconds} s).",
+  "@waterStarted": {
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "waterClamped": "Pumping for {seconds} s, the hard maximum. Less water than requested.",
+  "@waterClamped": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "waterBusy": "The pot is already watering. Try again in a moment.",
+  "waterOverrideTitle": "Safety lock active",
+  "waterBlockedTank": "The pot reports an empty tank. Pumping dry can damage the pump.",
+  "waterBlockedSensor": "The moisture sensor reports a fault, so the pot cannot check the soil.",
+  "waterOverrideQuestion": "Pump anyway? Only do this if you have checked the pot.",
+  "waterOverride": "Pump anyway",
+  "settingsFirmware": "Firmware update",
+  "otaTitle": "Firmware update",
+  "otaCurrent": "Running on the pot: {version}",
+  "@otaCurrent": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaCurrentUnknown": "Running on the pot: unknown (not reachable)",
+  "otaHint": "Choose firmware.bin from a build (pio run -e esp32dev). The pot installs it into its second slot, restarts and checks itself; if the check fails it returns to the current version.",
+  "otaPick": "Choose file",
+  "otaFile": "{name} · {size} KB · version {version}",
+  "@otaFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "int"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaNewer": "Newer than the running version.",
+  "otaSameOrOlder": "Same or older than the running version. Installing needs a confirmation.",
+  "otaUnknownVersion": "The versions cannot be compared. Installing needs a confirmation.",
+  "otaInstall": "Install",
+  "otaInstallAnyway": "Install anyway",
+  "otaConfirmTitle": "Install this version?",
+  "otaConfirmBody": "The pot runs {current}. The file contains {next}. Install it anyway?",
+  "@otaConfirmBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "otaCancel": "Cancel",
+  "otaUploading": "Uploading… {percent} %",
+  "@otaUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "otaRestarting": "Installed. The pot restarts, please wait…",
+  "otaDone": "Done: the pot runs {version}. It checks itself for up to 2 minutes and returns to the old version if something fails.",
+  "@otaDone": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaRolledBack": "The pot went back to {version}: the new firmware failed its self-test.",
+  "@otaRolledBack": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "otaErrInvalid": "This file is not a firmware for this pot.",
+  "otaErrEmpty": "The file is empty.",
+  "otaErrTooLarge": "The file is larger than the pot's firmware slot (3 MB).",
+  "otaErrNeedsConfirm": "The pot refused an older or unknown version without confirmation.",
+  "otaErrOffline": "The pot is not reachable.",
+  "otaErrTimeout": "The pot did not come back within 2 minutes. Check it and the Wi-Fi.",
+  "otaErrServer": "The update failed on the pot. The current firmware keeps running."
+}

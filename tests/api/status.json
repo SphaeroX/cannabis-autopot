@@ -1,0 +1,21 @@
+{
+  "api_version": 1,
+  "firmware_version": "84b084e",
+  "mode": "sim",
+  "uptime_s": 3600,
+  "clock_minutes": 1215,
+  "status": "normal",
+  "moisture_mv": 2100,
+  "moisture_pct": 36,
+  "moisture_status": "ok",
+  "light_mv": 2200,
+  "light_gate": "bright",
+  "light_fault": "none",
+  "watering_state": "idle",
+  "pump_on": false,
+  "air_pump_on": true,
+  "pending_water_ml": 50,
+  "tank_empty": false,
+  "moisture_fault": false,
+  "light_sensor_fault": false
+}

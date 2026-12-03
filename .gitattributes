@@ -3,3 +3,4 @@
 *.png binary
 *.stl binary
 *.step text eol=lf
+*.sc binary

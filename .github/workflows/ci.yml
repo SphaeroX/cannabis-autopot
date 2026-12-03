@@ -1,0 +1,83 @@
+# Continuous integration: the checks from docs/testing.md ("Definition of done") on every
+# push and pull request. Runs on GitHub's Linux runners, so it does not depend on the
+# Windows dev machine (Smart App Control blocks flutter_tester.exe there).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App (analyze, format, test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9  # same as the dev machine
+          cache: true
+      - run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test  # test/board is skipped without AUTOPOT_HOST
+
+  firmware-tests:
+    name: Firmware (native tests, format)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tooling into the project venv
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-native-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Format
+        run: git ls-files "firmware/*.cpp" "firmware/*.h" | xargs .venv/bin/clang-format --dry-run --Werror
+      - name: Native tests
+        working-directory: firmware
+        run: ../.venv/bin/pio test -e native
+
+  firmware-build:
+    name: Firmware (ESP32 build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tooling into the project venv
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-esp32-${{ hashFiles('firmware/platformio.ini', 'firmware/sdkconfig.defaults') }}
+      - name: Build (no .env in CI: no bench defaults)
+        working-directory: firmware
+        run: ../.venv/bin/pio run -e esp32dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-bin
+          path: firmware/.pio/build/esp32dev/firmware.bin
+          retention-days: 14

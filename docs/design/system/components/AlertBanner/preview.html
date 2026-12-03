@@ -1,0 +1,14 @@
+<!-- @dsCard group="Status" height=220 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.AlertBanner, { kind: 'danger', title: 'Tank empty' }, 'Moisture did not rise after watering, so the pump is blocked. Refill the tank, then press the refill button on the pot.'), h(A.AlertBanner, { kind: 'warning', title: 'Pot not reachable' }, 'Check that your phone is on the same Wi-Fi as the pot. Alarms still arrive via Telegram.')
+  ));
+</script>
+</body>
+</html>

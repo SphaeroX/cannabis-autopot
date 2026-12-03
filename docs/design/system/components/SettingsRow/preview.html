@@ -1,0 +1,14 @@
+<!-- @dsCard group="Settings" height=150 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="ap-stack"></div>
+<script>
+  var A = window.Autopot, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(A.SettingsGroup, null, h(A.SettingsRow, { label: 'Operating mode', caption: 'Pumps are never switched', value: 'Simulation', valueTone: 'sim' }), h(A.SettingsRow, { label: 'Calibrate moisture sensor', caption: 'Dry 2 650 mV · Wet 1 120 mV' }))
+  ));
+</script>
+</body>
+</html>

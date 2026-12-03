@@ -1,0 +1,36 @@
+<!-- @dsCard height=300 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Cover</title>
+<style>
+  html, body { margin: 0; height: 100%; background: var(--canvas); }
+  .cv { position: relative; width: 960px; height: 300px; overflow: hidden; }
+  .cv svg { position: absolute; left: 480px; top: 0; }
+  .t { position: absolute; left: 40px; bottom: 40px; max-width: 440px; }
+  .t h1 { margin: 0; font-family: var(--font-sans); font-weight: 800; font-size: 112px; line-height: .92; letter-spacing: -3px; color: var(--ink); }
+  .t p { margin: 16px 0 0; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+  .b-water { fill: var(--water); } .b-leaf { fill: var(--leaf); } .b-sun { fill: var(--sun); } .b-sim { fill: var(--sim); } .b-soft { fill: var(--leaf-soft); }
+  .drop { fill: var(--water-soft); }
+</style></head>
+<body>
+<div class="cv">
+  <!-- blocks: water slab 216x348 (bleeds top/bottom), leaf 216x128, leaf-soft 112x124, sun disc r44, sim pill 88x40; corners radius-lg 24, pills radius-full (half the short side)
+       arrangement: one tall water slab with satellites stacked to its right, space-4 16 gaps
+       pattern: concentric rings cut into the water slab at space-4 pitch, from the moisture ring gauge, the system's signature shape
+       steps and radii: space-4 16, space-6 24, radius-lg 24, radius-full -->
+  <svg width="480" height="300" viewBox="0 0 480 300" aria-hidden="true">
+    <rect class="b-water" x="16" y="-24" width="216" height="348" rx="24"/>
+    <circle class="drop" cx="124" cy="190" r="88"/>
+    <circle class="b-water" cx="124" cy="190" r="72"/>
+    <circle class="drop" cx="124" cy="190" r="56"/>
+    <circle class="b-water" cx="124" cy="190" r="40"/>
+    <circle class="drop" cx="124" cy="190" r="24"/>
+    <rect class="b-leaf" x="248" y="16" width="216" height="128" rx="24"/>
+    <rect class="b-soft" x="248" y="160" width="112" height="124" rx="24"/>
+    <circle class="b-sun" cx="420" cy="204" r="44"/>
+    <rect class="b-sim" x="376" y="260" width="88" height="40" rx="20"/>
+  </svg>
+  <div class="t"><h1>Autopot</h1><p>Self-watering pot for one plant. Water, light and leaf, at a glance.</p></div>
+</div>
+</body>
+</html>
