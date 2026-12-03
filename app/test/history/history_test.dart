@@ -157,6 +157,22 @@ void main() {
       expect(day.last.seq, 200);
     });
 
+    test('a timeline that jumps back (restart, mode switch) shows only the newest part', () {
+      // seq 1..50 ran time-lapsed far ahead; after a restart the clock restarts
+      // 2 days earlier and seq 51..80 continue from there.
+      final ahead = [
+        for (var i = 1; i <= 50; i++) rec(i, ts: 1794300000 + i * 600),
+      ];
+      final after = [
+        for (var i = 51; i <= 80; i++) rec(i, ts: 1794100000 + i * 600),
+      ];
+      final day = chartWindow([...ahead, ...after], const Duration(hours: 24));
+      expect(day.map((r) => r.seq), [for (var i = 51; i <= 80; i++) i]);
+      for (var i = 1; i < day.length; i++) {
+        expect(day[i].ts, greaterThan(day[i - 1].ts));
+      }
+    });
+
     test('moisture percent from the calibration', () {
       expect(moisturePercent(1900, dry: 2600, wet: 1200), 50);
       expect(moisturePercent(3000, dry: 2600, wet: 1200), 0);

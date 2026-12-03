@@ -7,6 +7,7 @@
 #include "plant_sim.h"
 #include "runtime.h"
 #include "sim_command.h"
+#include "sim_step.h"
 
 using autopot::AcceleratedClock;
 using autopot::OperatingMode;
@@ -247,6 +248,78 @@ void test_runtime_manual_run_does_not_trigger_tank_empty() {
     TEST_ASSERT_FALSE(rig.runtime.safety().tank_empty());
 }
 
+// --- sim stepping at any time-lapse factor ----------------------------------------
+
+namespace {
+
+struct StepRig {
+    PlantModel model{PlantSimParams{}};
+    autopot::SimSensorReader sensor{model};
+    autopot::SimLightSensor light{model};
+    autopot::SimPumpDriver pump{model};
+    FakeNotifier notifier;
+    autopot::Runtime runtime{autopot::default_config(), sensor, light, pump, notifier};
+    int starts = 0;
+    int stops = 0;
+
+    // Calls step_sim like the board loop: every 100 ms real time at the given factor.
+    void run(uint64_t until_ms, uint64_t factor) {
+        const uint64_t step = 100 * factor;
+        for (uint64_t t = 0; t < until_ms; t += step) {
+            const autopot::RuntimeOutput out =
+                autopot::step_sim(model, runtime, t, t + step, false);
+            if (out.watering.event == autopot::WateringEvent::kPumpStarted) {
+                ++starts;
+            }
+            if (out.watering.event == autopot::WateringEvent::kPumpStopped) {
+                ++stops;
+            }
+        }
+    }
+};
+
+void check_waters_correctly_at(uint64_t factor) {
+    StepRig rig;
+    rig.model.set_light_override(autopot::LightOverride::kDark);
+    rig.model.set_soil_mv(2130);
+    rig.run(50 * kMinuteMs, factor);  // one watering, settle and evaluation
+    TEST_ASSERT_TRUE_MESSAGE(rig.starts >= 1, "no watering");
+    TEST_ASSERT_EQUAL_MESSAGE(rig.starts, rig.stops, "start/stop events lost");
+    TEST_ASSERT_INT32_WITHIN_MESSAGE(3, 50 * rig.starts, rig.model.pumped_total_ml(),
+                                     "pumped volume differs from the portions");
+    TEST_ASSERT_FALSE_MESSAGE(rig.runtime.safety().tank_empty(), "false TankEmpty");
+    TEST_ASSERT_TRUE(rig.model.soil_mv() < 2130);
+}
+
+}  // namespace
+
+void test_runtime_step_sim_waters_correctly_at_x60() {
+    check_waters_correctly_at(60);
+}
+
+void test_runtime_step_sim_waters_correctly_at_x600() {
+    check_waters_correctly_at(600);
+}
+
+void test_runtime_step_sim_waters_correctly_at_x3600() {
+    check_waters_correctly_at(3600);
+}
+
+void test_runtime_step_sim_passes_the_button_once() {
+    StepRig rig;
+    rig.model.set_tank_ml(0);
+    rig.model.set_light_override(autopot::LightOverride::kDark);
+    rig.model.set_soil_mv(2400);
+    rig.run(60 * kMinuteMs, 600);
+    TEST_ASSERT_TRUE(rig.runtime.safety().tank_empty());
+    rig.model.set_tank_ml(1600);
+    const uint64_t t = 60 * kMinuteMs;
+    const autopot::RuntimeOutput out =
+        autopot::step_sim(rig.model, rig.runtime, t, t + 60000, true);
+    TEST_ASSERT_TRUE(out.refill_acknowledged);
+    TEST_ASSERT_FALSE(rig.runtime.safety().tank_empty());
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_runtime_missing_mode_in_nvs_selects_sim);
@@ -267,5 +340,9 @@ int main() {
     RUN_TEST(test_runtime_manual_run_blocked_by_moisture_fault_without_override);
     RUN_TEST(test_runtime_manual_run_rejected_while_pumping);
     RUN_TEST(test_runtime_manual_run_does_not_trigger_tank_empty);
+    RUN_TEST(test_runtime_step_sim_waters_correctly_at_x60);
+    RUN_TEST(test_runtime_step_sim_waters_correctly_at_x600);
+    RUN_TEST(test_runtime_step_sim_waters_correctly_at_x3600);
+    RUN_TEST(test_runtime_step_sim_passes_the_button_once);
     return UNITY_END();
 }

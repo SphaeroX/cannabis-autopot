@@ -61,8 +61,10 @@
     real time and stay with the caller. Light is sampled every 60 s of control time.
 - **Simulation** (`lib/plant_sim/`, hardware-free):
   - `PlantModel`: soil drying (30 mV/h with light, 10 mV/h dark), pumped water arrives at
-    the sensor after 10 min (6 mV per ml), tank volume (1600 ml of 1650), 20 % runoff back
-    to the tank, photoperiod 18/6 from 06:00 with override, fault injection (moisture
+    the sensor after 10 min (2 mV per absorbed ml: the ~1700 mV sensor range spans ~850 ml,
+    so the plant uses ~300 ml/day as in `docs/research/pot-size.md`; a 50 ml portion lowers
+    the reading by ~80 mV; a full tank lasts ~5½ days, checked with the PC sim over 8 days), tank volume (1600 ml of 1650), 20 % runoff back
+    to the tank (only the other 80 % wets the soil), photoperiod 18/6 from 06:00 with override, fault injection (moisture
     unplugged 20 mV, light saturated 3300 mV / open 0 mV). All values are estimates.
   - `AcceleratedClock` (time-lapse factor, continuous across changes) and the adapters
     `SimSensorReader`, `SimLightSensor`, `SimPumpDriver` (never touch hardware).
@@ -72,8 +74,12 @@
   - `app_main` (boot, pins LOW, NVS, config) then `start_control_loop(config)`
     (`src/control_loop.*`): one FreeRTOS task "control" (6 KB stack, priority 5) ticks every
     100 ms real time. Control time = `AcceleratedClock` over `esp_timer` (default ×60).
-    Per tick: apply queued console commands, `PlantModel::advance`, debounce the refill
-    button (real time), `Runtime::tick`, log every state change with the simulated time,
+    Per tick: apply queued console commands, debounce the refill button (real time), then
+    in sim mode `step_sim` (`lib/runtime/sim_step.*`): one model advance + `Runtime::tick`,
+    but while the pump runs steps of 100 ms control time, so the pumped volume, soft start
+    and hard maximum stay exact at ×600/×3600 (one real tick is 60 s/360 s of control time
+    there; before this fix the pump delivered nothing and the evaluation raised a false
+    TankEmpty). Real mode: `Runtime::tick`. Then manual runs, log every state change with the simulated time,
     drive the status LED L13 with `led_on(status, real time)`.
   - **Modes** (`op_mode`): `sim` (default) wires the simulated plant; the pump GPIOs are
     never driven. `real` uses `NullPumpDriver` and logs that the hardware adapters are

@@ -26,8 +26,10 @@ void PlantModel::schedule(uint64_t at_ms, double ml) {
 void PlantModel::apply_arrivals() {
     for (Arrival& a : arrivals_) {
         if (a.used && a.at_ms <= t_ms_) {
-            soil_mv_ -= a.ml * p_.mv_per_ml;
-            tank_ml_ += a.ml * p_.runoff_pct / 100.0;
+            // The runoff share drains back to the tank; only the rest wets the soil.
+            const double runoff_ml = a.ml * p_.runoff_pct / 100.0;
+            soil_mv_ -= (a.ml - runoff_ml) * p_.mv_per_ml;
+            tank_ml_ += runoff_ml;
             if (tank_ml_ > p_.tank_capacity_ml) {
                 tank_ml_ = p_.tank_capacity_ml;
             }

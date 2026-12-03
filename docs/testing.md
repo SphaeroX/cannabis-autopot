@@ -80,6 +80,11 @@ sometimes blocks a freshly built native test program, so a random suite shows `E
 without a compiler error. Re-run that suite with `-f test_<name>`; it is not a test failure.
 If the same suite stays blocked, delete `firmware/.pio/build/native` (PowerShell
 `Remove-Item -Recurse -Force .pio\build\native`) and run it again.
+Smart App Control can also block Flutter's unsigned `flutter_tester.exe`
+(`~/flutter/bin/cache/artifacts/engine/windows-x64/`), so every `flutter test` file fails to
+load with "An Application Control policy ... has blocked execution" (seen 2026-11-09). That
+needs the owner to allow the Flutter SDK in Windows Security; agents never change security
+settings.
 
 **Component manager "PermissionError"** (often on `espressif__json_generator\include`): delete
 `firmware/managed_components/` and run `touch firmware/CMakeLists.txt` so CMake reconfigures and
@@ -100,6 +105,21 @@ in `tests/api/`.
 **Security-1 reference vector:** `~/.platformio/penv/.espidf-6.1.0/Scripts/python.exe
 app/tool/gen_security1_vector.py` regenerates `app/test/setup/security1_vector.json`
 (ESP-IDF's Python ships `cryptography`).
+
+## Continuous integration (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on every push to `main`, every pull request and by hand
+(`workflow_dispatch`), on Linux runners:
+
+- **App:** `dart format` check, `flutter analyze`, `flutter test` (Flutter 3.47.9 stable,
+  same as the dev machine; bump both together).
+- **Firmware tests:** clang-format check and `pio test -e native` (tools from
+  `requirements-dev.txt` in a `.venv`, like locally).
+- **Firmware build:** `pio run -e esp32dev` without `.env` (no bench defaults); the
+  `firmware.bin` is kept 14 days as the artifact `firmware-bin` (usable for OTA).
+
+CI is the reference when the Windows machine cannot run a suite (Smart App Control).
+Results: `gh run list` / `gh run view --log-failed`.
 
 ## Which tests to run
 

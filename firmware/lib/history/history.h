@@ -84,6 +84,13 @@ class HistoryLog {
     uint32_t oldest_seq_ = 0;
 };
 
+// Wall-clock base for record timestamps (ts = base + control time in s). wall_base is the
+// wall clock minus control time (-1 = not synced yet). With continue_timeline (sim mode) a
+// timeline that ran ahead of the wall clock (time-lapse) continues after the newest stored
+// record (newest_ts, 0 = none) instead of jumping back after a restart.
+int64_t history_time_base(int64_t wall_base, uint64_t control_ms, uint32_t newest_ts,
+                          bool continue_timeline);
+
 // When to take a sample (every interval of control time) and the water pumped meanwhile.
 class HistorySampler {
    public:

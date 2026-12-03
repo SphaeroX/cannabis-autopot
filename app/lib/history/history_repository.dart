@@ -120,13 +120,21 @@ class HistoryRepository extends ChangeNotifier {
   }
 }
 
-/// Records with a known time (ts > 0) within [range] before the newest one.
+/// Records with a known time (ts > 0) within [range] before the newest one, from the newest
+/// continuous timeline only.
 List<HistoryRecord> chartWindow(List<HistoryRecord> records, Duration range) {
   final known = records.where((r) => r.ts > 0).toList();
   if (known.isEmpty) return const [];
-  final end = known.last.ts;
-  final start = end - range.inSeconds;
-  return known.where((r) => r.ts >= start).toList();
+  final start = known.last.ts - range.inSeconds;
+  // Walk back from the newest record while time keeps falling: a jump forward in this walk
+  // (backwards in seq order) means a restart or a sim/real switch started a new timeline.
+  var first = known.length - 1;
+  while (first > 0 &&
+      known[first - 1].ts < known[first].ts &&
+      known[first - 1].ts >= start) {
+    first--;
+  }
+  return known.sublist(first);
 }
 
 /// 0 % at the dry point, 100 % at the wet point; null for "no measurement".

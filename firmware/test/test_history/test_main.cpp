@@ -239,6 +239,24 @@ void test_history_mount_reads_in_blocks_not_per_record() {
     TEST_ASSERT_TRUE_MESSAGE(flash.reads <= 8192 / 32, "mount must read whole blocks");
 }
 
+void test_history_time_base_follows_the_wall_clock() {
+    // Real mode, or no stored record: wall clock minus control time, unchanged.
+    TEST_ASSERT_EQUAL_INT64(1000000, autopot::history_time_base(1000000, 60000, 2000000, false));
+    TEST_ASSERT_EQUAL_INT64(1000000, autopot::history_time_base(1000000, 60000, 0, true));
+    // Unknown wall clock stays unknown.
+    TEST_ASSERT_EQUAL_INT64(-1, autopot::history_time_base(-1, 60000, 2000000, true));
+}
+
+void test_history_time_base_continues_a_sim_timeline_after_a_restart() {
+    // The time-lapse ran ahead: the newest stored record is at 2 000 000 s, the wall clock
+    // says 1 000 000 s. The next record (control time 60 s) must come after it.
+    const int64_t base = autopot::history_time_base(1000000, 60000, 2000000, true);
+    TEST_ASSERT_TRUE(base + 60 > 2000000);
+    TEST_ASSERT_TRUE(base + 60 <= 2000000 + 600);
+    // A timeline behind the wall clock is not moved.
+    TEST_ASSERT_EQUAL_INT64(3000000, autopot::history_time_base(3000000, 60000, 2000000, true));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_history_record_is_16_bytes);
@@ -254,5 +272,7 @@ int main() {
     RUN_TEST(test_history_flags_round_trip);
     RUN_TEST(test_history_sampler_is_due_every_interval_and_sums_pumped_water);
     RUN_TEST(test_history_mount_reads_in_blocks_not_per_record);
+    RUN_TEST(test_history_time_base_follows_the_wall_clock);
+    RUN_TEST(test_history_time_base_continues_a_sim_timeline_after_a_restart);
     return UNITY_END();
 }

@@ -18,6 +18,7 @@
 #include "runtime.h"
 #include "sim_command.h"
 #include "sim_console.h"
+#include "sim_step.h"
 #include "telegram.h"
 
 namespace autopot {
@@ -205,6 +206,7 @@ void control_task(void* arg) {
     SystemStatus last_status = SystemStatus::kNormal;
     bool last_air = false;
     bool first = true;
+    uint64_t last_sim_ms = 0;
     WateringEvent last_routine = WateringEvent::kNone;
     uint64_t last_routine_ms = 0;
     bool has_reading = false;
@@ -269,7 +271,27 @@ void control_task(void* arg) {
         }
 
         const uint64_t sim_ms = clock.now(now_real);
-        model.advance(sim_ms);
+
+        const bool raw_button = io.button_pressed();
+        if (reset_gesture.update(raw_button, now_real)) {
+            network_reset_and_restart();  // held 10 s: forget Wi-Fi/Telegram, re-provision
+        }
+        const bool hw_press = debouncer.update(raw_button, now_real);
+        if (hw_press || serial_button) {
+            ESP_LOGI(TAG, "refill button pressed (%s)", hw_press ? "GPIO" : "serial");
+        }
+        // sim: the simulated day drives the clock; real: local time from SNTP (-1 until synced)
+        const int32_t clock_minutes = ctx->mode == OperatingMode::kSim
+                                          ? model.minutes_of_day(sim_ms)
+                                          : network_minutes_of_day();
+        const bool pressed = hw_press || serial_button;
+        RuntimeOutput out;
+        if (ctx->mode == OperatingMode::kSim) {
+            out = step_sim(model, runtime, last_sim_ms, sim_ms, pressed);
+        } else {
+            out = runtime.tick(sim_ms, clock_minutes, pressed);
+        }
+        last_sim_ms = sim_ms;
 
         ManualRequest manual;
         if (xQueueReceive(ctx->api->manual_requests, &manual, 0) == pdTRUE) {
@@ -284,20 +306,6 @@ void control_task(void* arg) {
                      outcome.clamped ? " (clamped)" : "");
             xQueueOverwrite(ctx->api->manual_replies, &outcome);
         }
-
-        const bool raw_button = io.button_pressed();
-        if (reset_gesture.update(raw_button, now_real)) {
-            network_reset_and_restart();  // held 10 s: forget Wi-Fi/Telegram, re-provision
-        }
-        const bool hw_press = debouncer.update(raw_button, now_real);
-        if (hw_press || serial_button) {
-            ESP_LOGI(TAG, "refill button pressed (%s)", hw_press ? "GPIO" : "serial");
-        }
-        // sim: the simulated day drives the clock; real: local time from SNTP (-1 until synced)
-        const int32_t clock_minutes = ctx->mode == OperatingMode::kSim
-                                          ? model.minutes_of_day(sim_ms)
-                                          : network_minutes_of_day();
-        const RuntimeOutput out = runtime.tick(sim_ms, clock_minutes, hw_press || serial_button);
 
         const int32_t m = model.minutes_of_day(sim_ms);
         if (out.refill_acknowledged) {
@@ -364,8 +372,27 @@ void control_task(void* arg) {
             struct tm local = {};
             localtime_r(&wall, &local);
             if (clock_is_valid(local.tm_year + 1900)) {
-                epoch_at_control_zero =
+                const int64_t wall_base =
                     static_cast<int64_t>(wall) - static_cast<int64_t>(sim_ms / 1000);
+                // sim: continue a time-lapsed timeline after a restart (no jump back)
+                uint32_t newest_ts = 0;
+                if (ctx->api->history != nullptr) {
+                    xSemaphoreTake(ctx->api->history_mutex, portMAX_DELAY);
+                    const uint32_t newest = ctx->api->history->newest_seq();
+                    HistoryRecord last{};
+                    bool more = false;
+                    if (newest > 0 &&
+                        ctx->api->history->read_since(newest - 1, &last, 1, &more) == 1) {
+                        newest_ts = last.ts;
+                    }
+                    xSemaphoreGive(ctx->api->history_mutex);
+                }
+                epoch_at_control_zero = history_time_base(wall_base, sim_ms, newest_ts,
+                                                          ctx->mode == OperatingMode::kSim);
+                if (epoch_at_control_zero != wall_base) {
+                    ESP_LOGI(TAG, "history timeline continues after ts %lu (time-lapse ahead)",
+                             static_cast<unsigned long>(newest_ts));
+                }
             }
         }
         if (ctx->api->history != nullptr && sampler.due(sim_ms)) {

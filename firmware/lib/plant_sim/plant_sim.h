@@ -18,7 +18,9 @@ struct PlantSimParams {
     int32_t soil_dry_limit_mv = 2800;  // driest possible reading
     int32_t dry_rate_light_mv_h = 30;  // drying while the grow light is on
     int32_t dry_rate_dark_mv_h = 10;   // drying in the dark phase
-    int32_t mv_per_ml = 6;             // soil reading falls per ml arriving at the sensor
+    // soil reading falls per ml absorbed: the sensor range (~1700 mV) spans ~850 ml, about the
+    // plant-available water of a 3-5 L pot; with the drying rates ~300 ml/day (pot-size.md)
+    int32_t mv_per_ml = 2;
     uint64_t wet_front_delay_ms = 10ULL * 60ULL * 1000ULL;
     int32_t tank_ml = 1600;  // tank modelled in CAD: ~1.65 L
     int32_t tank_capacity_ml = 1650;
